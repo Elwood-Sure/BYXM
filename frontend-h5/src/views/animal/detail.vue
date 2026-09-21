@@ -1,0 +1,381 @@
+<template>
+  <div class="page">
+    <van-nav-bar title="动物详情" left-text="返回" left-arrow @click-left="$router.back()" placeholder>
+      <template #right>
+        <van-icon
+          :name="isFavorited ? 'heart' : 'heart-o'"
+          :size="22"
+          :color="isFavorited ? '#ee0a24' : '#c8c9cc'"
+          @click="handleFavorite"
+        />
+      </template>
+    </van-nav-bar>
+    <div v-if="loading" class="loading-container">
+      <van-loading type="spinner" size="32" />
+      <p>加载中...</p>
+    </div>
+    <div v-else-if="error" class="error-container">
+      <van-empty description="加载失败，请稍后重试">
+        <van-button type="primary" size="small" @click="fetchDetail">重试</van-button>
+      </van-empty>
+    </div>
+    <div v-else-if="animal" class="detail-container">
+      <!-- 图片轮播 -->
+      <van-swipe v-if="imageList.length > 0" :autoplay="0" indicator-color="#1989fa" class="detail-swipe">
+        <van-swipe-item v-for="(img, idx) in imageList" :key="idx">
+          <van-image :src="img" width="100%" height="300" fit="cover" />
+        </van-swipe-item>
+      </van-swipe>
+      <van-image v-else src="" width="100%" height="300" fit="cover" class="detail-placeholder">
+        <template #error>暂无图片</template>
+      </van-image>
+
+      <!-- 基本信息 -->
+      <div class="detail-section">
+        <h3 class="animal-name">{{ animal.name }}</h3>
+        <van-cell-group inset>
+          <van-cell title="种类" :value="animal.species || '未知'" />
+          <van-cell title="品种" :value="animal.breed || '未知'" />
+          <van-cell title="年龄" :value="animal.age || '未知'" />
+          <van-cell title="性别" :value="animal.gender || '未知'" />
+          <van-cell title="体型" :value="animal.size || '未知'" />
+          <van-cell title="健康状况" :value="animal.healthStatus || '未知'" />
+          <van-cell title="疫苗" :value="animal.vaccinated === '是' ? '已完成' : '未完成'" />
+          <van-cell title="绝育" :value="animal.sterilized === '是' ? '已完成' : '未完成'" />
+          <van-cell title="所在地" :value="animal.shelterLocation || '未知'" />
+          <!-- 救助站位置地图：有坐标才显示 -->
+          <div v-if="hasCoord" class="detail-map" ref="mapRef"></div>
+          <div v-if="hasCoord && mapLoading" class="detail-map-loading">
+            <van-loading size="16" vertical>地图加载中...</van-loading>
+          </div>
+          <van-cell title="状态">
+            <template #default>
+              <van-tag :type="animal.status === '待领养' ? 'primary' : 'success'">
+                {{ animal.status }}
+              </van-tag>
+            </template>
+          </van-cell>
+        </van-cell-group>
+      </div>
+
+      <!-- 描述 -->
+      <div class="detail-section" v-if="animal.description">
+        <h4>详情描述</h4>
+        <p class="description-text">{{ animal.description }}</p>
+      </div>
+
+      <!-- 底部操作栏 -->
+      <div class="action-footer">
+        <div class="action-btn" @click="showShare = true">
+          <van-icon name="share-o" size="20" />
+          <span>分享</span>
+        </div>
+        <van-button
+          v-if="animal.status === '待领养'"
+          type="primary"
+          round
+          class="adopt-btn"
+          :disabled="hasPendingApply"
+          @click="goApply"
+        >
+          {{ hasPendingApply ? '已提交申请，请等待审核' : '申请领养' }}
+        </van-button>
+        <van-button
+          v-else
+          type="success"
+          round
+          class="adopt-btn"
+          disabled
+        >
+          已被领养
+        </van-button>
+      </div>
+    </div>
+
+    <!-- 分享面板 -->
+    <van-action-sheet
+      v-model:show="showShare"
+      :actions="shareActions"
+      cancel-text="取消"
+      @select="onShareSelect"
+    />
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { getAnimalDetailApi } from '@/api/animal'
+import { getToken } from '@/utils/auth'
+import request from '@/api/request'
+import { loadAMap, createMap, isValidCoord } from '@/utils/amap'
+import { useFavoriteStore } from '@/stores/favorite'
+import { showToast } from 'vant'
+
+const route = useRoute()
+const router = useRouter()
+const animalId = route.params.id
+
+const animal = ref(null)
+const loading = ref(false)
+const error = ref(false)
+const hasPendingApply = ref(false)
+const showShare = ref(false)
+
+// 收藏相关
+const favoriteStore = useFavoriteStore()
+const isFavorited = computed(() => favoriteStore.favoriteIds.has(Number(animalId)))
+
+// 地图相关
+const mapRef = ref(null)
+const mapLoading = ref(false)
+let mapInstance = null
+const hasCoord = computed(() => {
+  const a = animal.value
+  return !!(a && isValidCoord(a.lng, a.lat))
+})
+
+const imageList = computed(() => {
+  if (!animal.value?.imageUrls) return []
+  return animal.value.imageUrls.split(',').filter(Boolean)
+})
+
+// 分享选项
+const shareActions = [
+  { name: '微信好友', icon: 'wechat' },
+  { name: '朋友圈', icon: 'friends-o' },
+  { name: '复制链接', icon: 'link-o' },
+  { name: '保存图片', icon: 'photo-o' }
+]
+
+function getShareUrl() {
+  return window.location.href
+}
+
+async function copyToClipboard(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text)
+      return true
+    }
+    // 降级方案
+    const textarea = document.createElement('textarea')
+    textarea.value = text
+    textarea.style.position = 'fixed'
+    textarea.style.opacity = '0'
+    document.body.appendChild(textarea)
+    textarea.select()
+    const success = document.execCommand('copy')
+    document.body.removeChild(textarea)
+    return success
+  } catch {
+    return false
+  }
+}
+
+async function onShareSelect(action) {
+  const url = getShareUrl()
+  switch (action.name) {
+    case '复制链接':
+      {
+        const success = await copyToClipboard(url)
+        if (success) {
+          showToast('链接已复制到剪贴板')
+        } else {
+          showToast('复制失败，请手动复制')
+        }
+      }
+      break
+    case '微信好友':
+    case '朋友圈':
+    case '保存图片':
+      // 当前环境不支持原生分享，统一复制链接
+      {
+        const success = await copyToClipboard(url)
+        if (success) {
+          showToast('链接已复制到剪贴板')
+        } else {
+          showToast('分享功能暂不支持')
+        }
+      }
+      break
+    default:
+      break
+  }
+}
+
+async function checkPendingApply() {
+  // 仅对已登录用户校验是否已提交待审核申请
+  if (!getToken()) return
+  try {
+    const res = await request.get('/api/adoption/my', { params: { page: 1, size: 100 } })
+    if (res.code === 200 && res.data?.records) {
+      hasPendingApply.value = res.data.records.some(
+        (a) => Number(a.animalId) === Number(animalId) && a.status === '待审核'
+      )
+    }
+  } catch {
+    // 查询失败不影响详情展示，静默忽略
+  }
+}
+
+function fetchDetail() {
+  loading.value = true
+  error.value = false
+  getAnimalDetailApi(animalId)
+    .then((res) => {
+      if (res.code === 200) {
+        animal.value = res.data
+        if (hasCoord.value) {
+          nextTick(() => initPositionMap())
+        }
+      }
+    })
+    .catch(() => {
+      error.value = true
+    })
+    .finally(() => {
+      loading.value = false
+    })
+}
+
+function goApply() {
+  if (hasPendingApply.value) {
+    return
+  }
+  router.push(`/adoption/apply/${animalId}`)
+}
+
+async function handleFavorite() {
+  if (!getToken()) {
+    showToast('请先登录')
+    router.push('/login')
+    return
+  }
+  await favoriteStore.toggleFavorite(animalId)
+}
+
+// 初始化救助站位置地图
+async function initPositionMap() {
+  if (!mapRef.value || mapInstance) return
+  const a = animal.value
+  if (!a) return
+  mapLoading.value = true
+  try {
+    const AMap = await loadAMap()
+    mapInstance = await createMap(mapRef.value, {
+      zoom: 12,
+      center: [Number(a.lng), Number(a.lat)]
+    })
+    const marker = new AMap.Marker({
+      position: [Number(a.lng), Number(a.lat)],
+      title: a.name,
+      label: { content: a.shelterLocation || a.name, direction: 'top', offset: new AMap.Pixel(-14, -4) }
+    })
+    mapInstance.add(marker)
+    if (AMap.BezierCurve) { /* noop */ }
+  } catch (e) {
+    console.error('详情地图加载失败:', e)
+  } finally {
+    mapLoading.value = false
+  }
+}
+
+onMounted(() => {
+  fetchDetail()
+  checkPendingApply()
+  if (getToken()) {
+    favoriteStore.loadStatus(animalId)
+  }
+})
+
+onBeforeUnmount(() => {
+  if (mapInstance) {
+    mapInstance.destroy()
+    mapInstance = null
+  }
+})
+</script>
+
+<style scoped>
+.detail-container {
+  padding-bottom: 80px;
+}
+.detail-swipe {
+  height: 300px;
+}
+.detail-placeholder {
+  height: 300px;
+  background-color: #f7f8fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.detail-section {
+  margin-top: 16px;
+  padding: 0 16px;
+}
+.detail-section h4 {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+.animal-name {
+  font-size: 22px;
+  margin: 0 0 12px;
+}
+.description-text {
+  color: #666;
+  line-height: 1.6;
+  font-size: 14px;
+}
+.action-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12px 16px;
+  background: #fff;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #646566;
+  font-size: 12px;
+  gap: 2px;
+  padding: 0 8px;
+  cursor: pointer;
+}
+.adopt-btn {
+  flex: 1;
+}
+.detail-map {
+  height: 200px;
+  margin: 12px 16px;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+  background-color: #f7f8fa;
+}
+.detail-map-loading {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(247, 248, 250, 0.85);
+  z-index: 1;
+}
+.loading-container,
+.error-container {
+  padding: 60px 0;
+  text-align: center;
+}
+</style>

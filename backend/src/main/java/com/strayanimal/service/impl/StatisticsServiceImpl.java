@@ -1,0 +1,136 @@
+package com.strayanimal.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.strayanimal.dto.DashboardStatsDTO;
+import com.strayanimal.entity.AdoptionApply;
+import com.strayanimal.entity.Animal;
+import com.strayanimal.entity.RescueReport;
+import com.strayanimal.entity.User;
+import com.strayanimal.mapper.AdoptionApplyMapper;
+import com.strayanimal.mapper.AnimalMapper;
+import com.strayanimal.mapper.RescueReportMapper;
+import com.strayanimal.mapper.UserMapper;
+import com.strayanimal.service.StatisticsService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 数据统计服务实现
+ */
+@Service
+@RequiredArgsConstructor
+public class StatisticsServiceImpl implements StatisticsService {
+
+    private final AnimalMapper animalMapper;
+    private final AdoptionApplyMapper adoptionApplyMapper;
+    private final RescueReportMapper rescueReportMapper;
+    private final UserMapper userMapper;
+
+    @Override
+    public DashboardStatsDTO getDashboardStats() {
+        DashboardStatsDTO dto = new DashboardStatsDTO();
+
+        // 待领养动物
+        dto.setPendingAnimals(animalMapper.selectCount(
+                new LambdaQueryWrapper<Animal>().eq(Animal::getStatus, "待领养")));
+        // 已领养动物
+        dto.setAdoptedAnimals(animalMapper.selectCount(
+                new LambdaQueryWrapper<Animal>().eq(Animal::getStatus, "已领养")));
+        // 待审核领养
+        dto.setPendingAdoptions(adoptionApplyMapper.selectCount(
+                new LambdaQueryWrapper<AdoptionApply>().eq(AdoptionApply::getStatus, "待审核")));
+        // 待处理救助
+        dto.setPendingRescues(rescueReportMapper.selectCount(
+                new LambdaQueryWrapper<RescueReport>().eq(RescueReport::getStatus, "待处理")));
+        // 注册用户总数
+        dto.setTotalUsers(userMapper.selectCount(null));
+
+        // 动物总数（用于领养率计算）
+        long totalAnimals = animalMapper.selectCount(null);
+
+        // 领养率：已领养 / 动物总数 × 100
+        long adopted = dto.getAdoptedAnimals();
+        dto.setAdoptionRate(totalAnimals == 0 ? 0.0
+                : Math.round(adopted * 1000.0 / totalAnimals) / 10.0);
+
+        // 救助完成率：已救助 + 已结案 / 救助上报总数 × 100
+        long rescued = rescueReportMapper.selectCount(
+                new LambdaQueryWrapper<RescueReport>()
+                        .in(RescueReport::getStatus, "已救助", "已结案"));
+        long totalRescues = rescueReportMapper.selectCount(null);
+        dto.setRescueCompletionRate(totalRescues == 0 ? 0.0
+                : Math.round(rescued * 1000.0 / totalRescues) / 10.0);
+
+        // 近6个月动物新增趋势
+        dto.setAnimalTrend(buildAnimalTrend());
+        // 近6个月领养完成趋势（审核通过数量）
+        dto.setAdoptionTrend(buildAdoptionTrend());
+        // 近6个月用户增长趋势
+        dto.setUserTrend(buildUserTrend());
+
+        return dto;
+    }
+
+    /**
+     * 近6个月按自然月的新注册用户数量趋势
+     */
+    private List<Long> buildUserTrend() {
+        List<Long> trend = new ArrayList<>();
+        YearMonth now = YearMonth.now();
+        for (int i = 5; i >= 0; i--) {
+            YearMonth month = now.minusMonths(i);
+            LocalDateTime start = month.atDay(1).atStartOfDay();
+            LocalDateTime end = month.atEndOfMonth().atTime(23, 59, 59);
+            long count = userMapper.selectCount(
+                    new LambdaQueryWrapper<User>()
+                            .ge(User::getCreateTime, start)
+                            .le(User::getCreateTime, end));
+            trend.add(count);
+        }
+        return trend;
+    }
+
+    /**
+     * 近6个月按月的动物新增数量趋势
+     */
+    private List<Long> buildAnimalTrend() {
+        List<Long> trend = new ArrayList<>();
+        YearMonth now = YearMonth.now();
+        for (int i = 5; i >= 0; i--) {
+            YearMonth month = now.minusMonths(i);
+            LocalDateTime start = month.atDay(1).atStartOfDay();
+            LocalDateTime end = month.atEndOfMonth().atTime(23, 59, 59);
+            long count = animalMapper.selectCount(
+                    new LambdaQueryWrapper<Animal>()
+                            .ge(Animal::getCreateTime, start)
+                            .le(Animal::getCreateTime, end));
+            trend.add(count);
+        }
+        return trend;
+    }
+
+    /**
+     * 近6个月按月的领养审核通过数量趋势
+     */
+    private List<Long> buildAdoptionTrend() {
+        List<Long> trend = new ArrayList<>();
+        YearMonth now = YearMonth.now();
+        for (int i = 5; i >= 0; i--) {
+            YearMonth month = now.minusMonths(i);
+            LocalDateTime start = month.atDay(1).atStartOfDay();
+            LocalDateTime end = month.atEndOfMonth().atTime(23, 59, 59);
+            long count = adoptionApplyMapper.selectCount(
+                    new LambdaQueryWrapper<AdoptionApply>()
+                            .eq(AdoptionApply::getStatus, "审核通过")
+                            .ge(AdoptionApply::getReviewTime, start)
+                            .le(AdoptionApply::getReviewTime, end));
+            trend.add(count);
+        }
+        return trend;
+    }
+}

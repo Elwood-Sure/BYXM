@@ -1,0 +1,380 @@
+<template>
+  <div class="adoption-management">
+    <h2 class="page-title">领养审核</h2>
+
+    <el-card shadow="never" class="search-card">
+      <SearchForm :form="searchForm" @search="handleSearch" @reset="handleReset">
+        <el-form-item label="关键词">
+          <el-input v-model="searchForm.keyword" placeholder="申请人/手机号/动物名称" clearable style="width:200px" />
+        </el-form-item>
+        <el-form-item label="状态">
+          <el-select v-model="searchForm.status" placeholder="全部" clearable style="width:140px">
+            <el-option label="待审核" value="待审核" />
+            <el-option label="审核通过" value="审核通过" />
+            <el-option label="已拒绝" value="已拒绝" />
+            <el-option label="已签署协议" value="已签署协议" />
+          </el-select>
+        </el-form-item>
+      </SearchForm>
+    </el-card>
+
+    <el-card shadow="never">
+      <div class="table-header">
+        <div class="header-right">
+          <el-button type="success" :icon="Download" :loading="exportLoading" @click="handleExport">导出</el-button>
+        </div>
+      </div>
+
+      <el-alert v-if="selectedRows.length > 0" type="info" :closable="false" class="batch-bar">
+        <div class="batch-bar-content">
+          <span>已选择 <b>{{ selectedRows.length }}</b> 项</span>
+          <div class="batch-bar-actions">
+            <el-button type="success" @click="handleBatchReview('审核通过')">批量通过</el-button>
+            <el-button type="danger" @click="openBatchReject">批量拒绝</el-button>
+            <el-button text @click="clearSelection">取消选择</el-button>
+          </div>
+        </div>
+      </el-alert>
+
+      <el-table :data="list" v-loading="loading" stripe style="width:100%"
+        ref="tableRef" @selection-change="handleSelectionChange">
+        <el-table-column type="selection" width="50" />
+        <el-table-column prop="id" label="ID" width="70" />
+        <el-table-column prop="applicantName" label="申请人" width="120" />
+        <el-table-column prop="phone" label="联系电话" width="130" />
+        <el-table-column label="申请动物" width="120">
+          <template #default="{ row }">{{ row.animalName || '—' }}</template>
+        </el-table-column>
+        <el-table-column prop="housingType" label="住房类型" width="100" />
+        <el-table-column prop="hasExperience" label="养宠经验" width="100" />
+        <el-table-column prop="status" label="状态" width="110">
+          <template #default="{ row }">
+            <el-tag :type="statusType(row.status)">{{ row.status }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="createTime" label="申请时间" width="170" />
+        <el-table-column label="操作" width="260">
+          <template #default="{ row }">
+            <el-button size="small" type="primary" @click="openDetail(row)">详情</el-button>
+            <el-button v-if="row.status === '待审核'" size="small" type="success" @click="handleReview(row, '审核通过')">通过</el-button>
+            <el-button v-if="row.status === '待审核'" size="small" type="danger" @click="handleReview(row, '已拒绝')">拒绝</el-button>
+            <el-button v-if="row.status === '审核通过'" size="small" type="warning" @click="handleSign(row)">签署协议</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <el-pagination
+        v-model:page="page" v-model:size="size" :total="total"
+        :page-sizes="[10, 20, 50]"
+        :layout="isMobile ? 'prev, pager, next' : 'total, sizes, prev, pager, next, jumper'"
+        :small="isMobile"
+        @change="fetchList" class="pagination"
+      />
+    </el-card>
+
+    <!-- 详情弹窗 -->
+    <el-dialog v-model="detailVisible" title="领养申请详情" :width="isMobile ? '92%' : '650px'">
+      <el-descriptions :column="2" border v-if="currentRow">
+        <el-descriptions-item label="申请编号" :span="2">{{ currentRow.id }}</el-descriptions-item>
+        <el-descriptions-item label="申请人">{{ currentRow.applicantName }}</el-descriptions-item>
+        <el-descriptions-item label="联系电话">{{ currentRow.phone }}</el-descriptions-item>
+        <el-descriptions-item label="邮箱">{{ currentRow.email || '—' }}</el-descriptions-item>
+        <el-descriptions-item label="地址">{{ currentRow.address || '—' }}</el-descriptions-item>
+        <el-descriptions-item label="住房类型">{{ currentRow.housingType || '—' }}</el-descriptions-item>
+        <el-descriptions-item label="养宠经验">{{ currentRow.hasExperience || '—' }}</el-descriptions-item>
+        <el-descriptions-item label="申请动物" :span="2">{{ currentRow.animalName || '—' }}</el-descriptions-item>
+        <el-descriptions-item label="领养理由" :span="2">{{ currentRow.reason }}</el-descriptions-item>
+        <el-descriptions-item label="当前状态" :span="2">
+          <el-tag :type="statusType(currentRow.status)">{{ currentRow.status }}</el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item v-if="currentRow.reviewComment" label="审核意见" :span="2">{{ currentRow.reviewComment }}</el-descriptions-item>
+      </el-descriptions>
+    </el-dialog>
+
+    <!-- 审核弹窗 -->
+    <el-dialog v-model="reviewVisible" title="领养审核" :width="isMobile ? '92%' : '500px'">
+      <el-form :model="reviewForm" :rules="reviewRules" ref="reviewFormRef" label-width="80px">
+        <el-form-item label="审核结果" prop="status">
+          <el-radio-group v-model="reviewForm.status">
+            <el-radio value="审核通过">审核通过</el-radio>
+            <el-radio value="已拒绝">已拒绝</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="审核意见" prop="comment">
+          <el-input v-model="reviewForm.comment" type="textarea" :rows="4" placeholder="请填写审核意见（拒绝时必填）" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="reviewVisible = false">取消</el-button>
+        <el-button type="primary" :loading="reviewLoading" @click="submitReview">确认提交</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 批量拒绝弹窗 -->
+    <el-dialog v-model="batchRejectVisible" title="批量拒绝" :width="isMobile ? '92%' : '500px'">
+      <el-form :model="batchRejectForm" :rules="batchRejectRules" ref="batchRejectFormRef" label-width="80px">
+        <el-form-item label="拒绝原因" prop="comment">
+          <el-input v-model="batchRejectForm.comment" type="textarea" :rows="4" placeholder="请填写拒绝原因（必填）" />
+        </el-form-item>
+        <div class="batch-tip">本次将批量拒绝 <b>{{ selectedRows.length }}</b> 条申请</div>
+      </el-form>
+      <template #footer>
+        <el-button @click="batchRejectVisible = false">取消</el-button>
+        <el-button type="danger" :loading="batchRejectLoading" @click="submitBatchReject">确认拒绝</el-button>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, onMounted } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { Download } from '@element-plus/icons-vue'
+import { getAdoptionListApi, reviewAdoptionApi, signAdoptionApi, batchReviewAdoptionsApi, exportAdoptionsApi } from '@/api/adoption'
+import { useMobile } from '@/composables/useMobile'
+import { downloadBlob } from '@/utils/download'
+import SearchForm from '@/components/SearchForm.vue'
+
+const { isMobile } = useMobile()
+
+const loading = ref(false)
+const exportLoading = ref(false)
+const list = ref([])
+const page = ref(1)
+const size = ref(10)
+const total = ref(0)
+
+// 多选相关
+const tableRef = ref(null)
+const selectedRows = ref([])
+
+const handleSelectionChange = (selection) => {
+  selectedRows.value = selection
+}
+
+const clearSelection = () => {
+  tableRef.value?.clearSelection()
+}
+
+const searchForm = reactive({
+  keyword: '',
+  status: ''
+})
+
+const fetchList = async () => {
+  loading.value = true
+  try {
+    const params = { page: page.value, size: size.value }
+    if (searchForm.keyword) params.keyword = searchForm.keyword
+    if (searchForm.status) params.status = searchForm.status
+    const res = await getAdoptionListApi(params)
+    if (res.code === 200) {
+      list.value = res.data.records
+      total.value = res.data.total
+    }
+  } catch (e) {
+    ElMessage.error('获取列表失败')
+  } finally {
+    loading.value = false
+  }
+}
+
+const handleSearch = () => {
+  page.value = 1
+  fetchList()
+}
+
+const handleReset = () => {
+  searchForm.keyword = ''
+  searchForm.status = ''
+  page.value = 1
+  fetchList()
+}
+
+const statusType = (status) => {
+  const map = { '待审核': 'warning', '审核通过': 'success', '已拒绝': 'danger', '已签署协议': '' }
+  return map[status] || 'info'
+}
+
+const detailVisible = ref(false)
+const currentRow = ref(null)
+const openDetail = (row) => {
+  currentRow.value = row
+  detailVisible.value = true
+}
+
+const reviewVisible = ref(false)
+const reviewLoading = ref(false)
+const reviewTarget = ref(null)
+const reviewFormRef = ref(null)
+const reviewForm = reactive({ status: '', comment: '' })
+const reviewRules = {
+  status: [{ required: true, message: '请选择审核结果', trigger: 'change' }]
+}
+
+const handleReview = (row, status) => {
+  if (status === '已拒绝') {
+    reviewForm.status = '已拒绝'
+    reviewForm.comment = ''
+    reviewTarget.value = row
+    reviewVisible.value = true
+  } else {
+    ElMessageBox.confirm('确认通过此领养申请？通过后动物状态将变为"已领养"', '提示')
+      .then(() => submitDirect(row.id, '审核通过'))
+      .catch(() => {})
+  }
+}
+
+const submitDirect = async (id, status) => {
+  try {
+    await reviewAdoptionApi(id, { status, comment: '' })
+    ElMessage.success('审核通过')
+    fetchList()
+  } catch (e) {
+    ElMessage.error(e?.message || '操作失败')
+  }
+}
+
+const submitReview = async () => {
+  if (!reviewFormRef.value) return
+  await reviewFormRef.value.validate(async (valid) => {
+    if (!valid) return
+    if (reviewForm.status === '已拒绝' && !reviewForm.comment) {
+      ElMessage.warning('拒绝时必须填写审核意见')
+      return
+    }
+    reviewLoading.value = true
+    try {
+      await reviewAdoptionApi(reviewTarget.value.id, {
+        status: reviewForm.status,
+        comment: reviewForm.comment
+      })
+      ElMessage.success('审核操作成功')
+      reviewVisible.value = false
+      fetchList()
+    } catch (e) {
+      ElMessage.error(e?.message || '操作失败')
+    } finally {
+      reviewLoading.value = false
+    }
+  })
+}
+
+const handleSign = (row) => {
+  ElMessageBox.confirm('确认签署此领养协议？签署后状态将变为"已签署协议"', '签署协议确认')
+    .then(async () => {
+      try {
+        await signAdoptionApi(row.id)
+        ElMessage.success('协议签署成功')
+        fetchList()
+      } catch (e) {
+        ElMessage.error(e?.message || '签署失败')
+      }
+    })
+    .catch(() => {})
+}
+
+// ---------- 批量审核 ----------
+const batchRejectVisible = ref(false)
+const batchRejectLoading = ref(false)
+const batchRejectFormRef = ref(null)
+const batchRejectForm = reactive({ comment: '' })
+const batchRejectRules = {
+  comment: [{ required: true, message: '请填写拒绝原因', trigger: 'blur' }]
+}
+
+const handleBatchReview = (status) => {
+  const ids = selectedRows.value.map(r => r.id)
+  if (ids.length === 0) return
+  ElMessageBox.confirm(`确认批量通过选中的 ${ids.length} 条领养申请？通过后动物状态将变为"已领养"`, '批量审核确认')
+    .then(async () => {
+      try {
+        await batchReviewAdoptionsApi(ids, status, '')
+        ElMessage.success('批量审核通过成功')
+        clearSelection()
+        fetchList()
+      } catch (e) {
+        ElMessage.error(e?.message || '操作失败')
+      }
+    })
+    .catch(() => {})
+}
+
+const openBatchReject = () => {
+  if (selectedRows.value.length === 0) return
+  batchRejectForm.comment = ''
+  batchRejectVisible.value = true
+  batchRejectFormRef.value?.clearValidate()
+}
+
+const submitBatchReject = async () => {
+  if (!batchRejectFormRef.value) return
+  await batchRejectFormRef.value.validate(async (valid) => {
+    if (!valid) return
+    const ids = selectedRows.value.map(r => r.id)
+    batchRejectLoading.value = true
+    try {
+      await batchReviewAdoptionsApi(ids, '已拒绝', batchRejectForm.comment)
+      ElMessage.success('批量拒绝成功')
+      batchRejectVisible.value = false
+      clearSelection()
+      fetchList()
+    } catch (e) {
+      ElMessage.error(e?.message || '操作失败')
+    } finally {
+      batchRejectLoading.value = false
+    }
+  })
+}
+
+// ---------- 导出 ----------
+const buildExportParams = () => {
+  const params = {}
+  if (searchForm.keyword) params.keyword = searchForm.keyword
+  if (searchForm.status) params.status = searchForm.status
+  return params
+}
+
+const handleExport = () => {
+  ElMessageBox.confirm('确定导出当前筛选条件下的数据吗？', '导出确认')
+    .then(async () => {
+      exportLoading.value = true
+      try {
+        const params = buildExportParams()
+        const res = await exportAdoptionsApi(params)
+        const timestamp = new Date().getTime()
+        downloadBlob(res.data, `领养列表_${timestamp}.xlsx`)
+        ElMessage.success('导出成功')
+      } catch (e) {
+        ElMessage.error('导出失败')
+      } finally {
+        exportLoading.value = false
+      }
+    })
+    .catch(() => {})
+}
+
+onMounted(() => fetchList())
+</script>
+
+<style scoped>
+.page-title { font-size: 20px; color: #303133; margin-bottom: 20px; }
+.search-card { margin-bottom: 16px; }
+.table-header { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+.header-right { display: flex; gap: 10px; }
+.pagination { margin-top: 20px; justify-content: flex-end; }
+.batch-bar { margin-bottom: 12px; }
+.batch-bar-content { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.batch-bar-actions { display: flex; gap: 10px; align-items: center; }
+.batch-bar-actions b { color: #409eff; margin: 0 2px; }
+.batch-tip { color: #909399; font-size: 13px; margin-top: -4px; }
+.batch-tip b { color: #f56c6c; }
+@media (max-width: 768px) {
+  .page-title { font-size: 17px; margin-bottom: 12px; }
+  .search-form :deep(.el-form-item) { margin-bottom: 10px; display: block; }
+  .search-form :deep(.el-form-item__content) { width: 100%; }
+  .search-form :deep(.el-select) { width: 100% !important; }
+  :deep(.el-descriptions__body) { font-size: 13px; }
+  :deep(.el-descriptions__table) { table-layout: auto; }
+}
+</style>

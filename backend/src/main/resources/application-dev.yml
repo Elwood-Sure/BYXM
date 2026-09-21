@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    druid:
+      stat-view-servlet:
+        enabled: true
+        login-username: admin
+        login-password: admin123
+
+logging:
+  level:
+    com.strayanimal: debug
+    org.springframework.security: debug

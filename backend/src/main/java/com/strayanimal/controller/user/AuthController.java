@@ -1,0 +1,186 @@
+package com.strayanimal.controller.user;
+
+import com.strayanimal.common.CaptchaService;
+import com.strayanimal.common.Result;
+import com.strayanimal.common.VerificationCodeService;
+import com.strayanimal.dto.CaptchaVO;
+import com.strayanimal.dto.ForgetPasswordRequest;
+import com.strayanimal.dto.LoginRequest;
+import com.strayanimal.dto.RegisterRequest;
+import com.strayanimal.exception.BusinessException;
+import com.strayanimal.security.JwtTokenManager;
+import com.strayanimal.security.JwtUtil;
+import com.strayanimal.security.SecurityUtil;
+import com.strayanimal.entity.LoginLog;
+import com.strayanimal.service.LoginLogService;
+import com.strayanimal.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.util.StringUtils;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+@Slf4j
+@Tag(name = "认证接口")
+@RestController
+@RequestMapping("/api/auth")
+@RequiredArgsConstructor
+public class AuthController {
+
+    private final UserService userService;
+    private final JwtUtil jwtUtil;
+    private final JwtTokenManager jwtTokenManager;
+    private final VerificationCodeService verificationCodeService;
+    private final CaptchaService captchaService;
+    private final LoginLogService loginLogService;
+
+    @Operation(summary = "用户登录")
+    @PostMapping("/login")
+    public Result<Object> login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
+        // 图形验证码校验（可选，前端不传则跳过）
+        if (StringUtils.hasText(request.getCaptchaKey())) {
+            if (!captchaService.verifyCaptcha(request.getCaptchaKey(), request.getCaptchaCode())) {
+                throw new BusinessException(400, "图形验证码错误");
+            }
+        }
+
+        String ip = getClientIp(httpRequest);
+        String userAgent = httpRequest.getHeader("User-Agent");
+        try {
+            Object data = userService.login(request);
+            // 登录成功后登记 token，供注销/黑名单管理定位
+            Map<?, ?> map = (Map<?, ?>) data;
+            if (map != null && map.get("token") != null) {
+                jwtTokenManager.register(map.get("token").toString());
+            }
+            // 记录登录成功日志
+            try {
+                Object userInfo = map != null ? map.get("userInfo") : null;
+                if (userInfo instanceof com.strayanimal.entity.User) {
+                    com.strayanimal.entity.User user = (com.strayanimal.entity.User) userInfo;
+                    loginLogService.recordLogin(user.getId(), user.getUsername(), user.getRole(), ip, userAgent, true, null);
+                }
+            } catch (Exception e) {
+                log.error("记录登录成功日志失败", e);
+            }
+            return Result.ok(data);
+        } catch (Exception e) {
+            // 记录登录失败日志
+            try {
+                loginLogService.recordLogin(null, request.getUsername(), null, ip, userAgent, false, e.getMessage());
+            } catch (Exception logEx) {
+                log.error("记录登录失败日志失败", logEx);
+            }
+            throw e;
+        }
+    }
+
+    @Operation(summary = "用户注册")
+    @PostMapping("/register")
+    public Result<Void> register(@Valid @RequestBody RegisterRequest request) {
+        // 校验短信验证码
+        if (!verificationCodeService.verify(request.getPhone(), request.getCode())) {
+            throw new BusinessException(400, "验证码错误或已过期");
+        }
+        userService.register(request);
+        return Result.ok();
+    }
+
+    @Operation(summary = "发送短信验证码")
+    @PostMapping("/send-code")
+    public Result<String> sendCode(@RequestBody Map<String, String> body) {
+        String phone = body.get("phone");
+        if (phone == null || !phone.matches("^1[3-9]\\d{9}$")) {
+            throw new BusinessException(400, "手机号格式不正确");
+        }
+        String code = verificationCodeService.sendVerificationCode(phone);
+        return Result.ok(code);
+    }
+
+    @Operation(summary = "获取图形验证码")
+    @GetMapping("/captcha")
+    public Result<CaptchaVO> captcha() {
+        CaptchaVO captchaVO = captchaService.generateCaptcha();
+        return Result.ok(captchaVO);
+    }
+
+    @Operation(summary = "忘记密码重置")
+    @PostMapping("/forget-password")
+    public Result<Void> forgetPassword(@Valid @RequestBody ForgetPasswordRequest request) {
+        // 校验短信验证码
+        if (!verificationCodeService.verify(request.getPhone(), request.getCode())) {
+            throw new BusinessException("验证码错误或已过期");
+        }
+        // 重置密码
+        userService.resetPasswordByPhone(request.getPhone(), request.getNewPassword());
+        return Result.ok();
+    }
+
+    @Operation(summary = "登出（令牌失效）")
+    @PostMapping("/logout")
+    public Result<Void> logout(@RequestHeader(value = "Authorization", required = false) String authorization,
+                               HttpServletRequest httpRequest) {
+        if (authorization != null && authorization.startsWith("Bearer ")) {
+            jwtTokenManager.blacklist(authorization.substring(7));
+        }
+        // 记录登出日志
+        try {
+            Long userId = SecurityUtil.getCurrentUserId();
+            String username = SecurityUtil.getCurrentUsername();
+            String role = SecurityUtil.getCurrentRole();
+            String ip = getClientIp(httpRequest);
+            String userAgent = httpRequest.getHeader("User-Agent");
+            if (userId != null) {
+                LoginLog logoutLog = new LoginLog();
+                logoutLog.setUserId(userId);
+                logoutLog.setUsername(username);
+                logoutLog.setRole(role);
+                logoutLog.setLoginType("登出");
+                logoutLog.setIpAddress(ip);
+                logoutLog.setUserAgent(userAgent);
+                logoutLog.setStatus("成功");
+                loginLogService.save(logoutLog);
+            }
+        } catch (Exception e) {
+            log.error("记录登出日志失败", e);
+        }
+        return Result.ok();
+    }
+
+    @Operation(summary = "刷新Token")
+    @GetMapping("/refresh")
+    public Result<String> refresh(@RequestHeader(value = "Authorization", required = false) String authorization) {
+        Long userId = SecurityUtil.getCurrentUserId();
+        if (userId == null) {
+            throw new BusinessException(401, "未登录或登录已过期，请重新登录");
+        }
+        String token = jwtUtil.generateToken(
+                userId,
+                SecurityUtil.getCurrentUsername(),
+                SecurityUtil.getCurrentRole());
+        jwtTokenManager.register(token);
+        return Result.ok(token);
+    }
+
+    /**
+     * 获取客户端IP地址
+     * 优先从 X-Forwarded-For 头部获取，其次使用 getRemoteAddr()
+     */
+    private String getClientIp(HttpServletRequest request) {
+        String xForwardedFor = request.getHeader("X-Forwarded-For");
+        if (StringUtils.hasText(xForwardedFor)) {
+            // 多个代理时，第一个为真实客户端IP
+            int commaIndex = xForwardedFor.indexOf(',');
+            if (commaIndex > 0) {
+                return xForwardedFor.substring(0, commaIndex).trim();
+            }
+            return xForwardedFor.trim();
+        }
+        return request.getRemoteAddr();
+    }
+}

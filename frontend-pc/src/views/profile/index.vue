@@ -1,0 +1,312 @@
+<template>
+  <div class="page">
+    <el-header class="pc-header">
+      <div class="header-container">
+        <h1 class="logo" @click="$router.push('/')">流浪动物救助领养平台</h1>
+        <div class="header-menu">
+          <el-button text @click="$router.push('/')">首页</el-button>
+        </div>
+      </div>
+    </el-header>
+
+    <el-main class="main-content">
+      <!-- 用户信息卡片 -->
+      <el-card class="profile-card" shadow="never">
+        <template #header>
+          <div class="profile-header">
+            <el-avatar :size="64" :src="userStore.userInfo?.avatarUrl || ''">
+              {{ (userStore.userInfo?.username || 'U')[0] }}
+            </el-avatar>
+            <div class="profile-info">
+              <h2>{{ userStore.userInfo?.username || '未登录' }}</h2>
+              <p>{{ userStore.userInfo?.email || '未填写邮箱' }}</p>
+            </div>
+          </div>
+        </template>
+        <el-descriptions :column="2" border>
+          <el-descriptions-item label="用户名">{{ userStore.userInfo?.username || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="手机号">{{ userStore.userInfo?.phone || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="邮箱">{{ userStore.userInfo?.email || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="角色">
+            <el-tag>{{ userStore.userInfo?.role || 'USER' }}</el-tag>
+          </el-descriptions-item>
+        </el-descriptions>
+        <div class="profile-actions">
+          <el-button type="primary" @click="$router.push('/favorites')">我的收藏</el-button>
+          <el-button type="primary" @click="editVisible = true">编辑资料</el-button>
+          <el-button type="primary" @click="$router.push('/profile/password')">修改密码</el-button>
+          <el-button type="danger" @click="handleLogout">退出登录</el-button>
+        </div>
+      </el-card>
+
+      <!-- 我的申请 -->
+      <el-card class="section-card" shadow="never">
+        <template #header>
+          <div class="section-header"><h3>我的领养申请</h3><el-button text type="primary" @click="fetchAdoptions">刷新</el-button></div>
+        </template>
+        <el-table v-if="adoptionList.length" :data="adoptionList" stripe>
+          <el-table-column label="动物ID" prop="animalId" width="90" />
+          <el-table-column label="姓名" prop="applicantName" width="100" />
+          <el-table-column label="状态" width="110">
+            <template #default="{ row }">
+              <el-tag :type="adoptionStatusType(row.status)">{{ row.status }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="申请时间" prop="createTime" min-width="170" :formatter="formatTime" />
+        </el-table>
+        <el-empty v-else description="暂无申请记录" :image-size="80" />
+      </el-card>
+
+      <!-- 我的救助 -->
+      <el-card class="section-card" shadow="never">
+        <template #header>
+          <div class="section-header"><h3>我的救助上报</h3><el-button text type="primary" @click="fetchRescues">刷新</el-button></div>
+        </template>
+        <el-table v-if="rescueList.length" :data="rescueList" stripe>
+          <el-table-column label="位置" prop="location" width="160" />
+          <el-table-column label="描述" prop="description" show-overflow-tooltip />
+          <el-table-column label="状态" width="100">
+            <template #default="{ row }">
+              <el-tag :type="rescueStatusType(row.status)">{{ row.status }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="上报时间" prop="createTime" width="170" :formatter="formatTime" />
+        </el-table>
+        <el-empty v-else description="暂无救助记录" :image-size="80" />
+      </el-card>
+    </el-main>
+
+    <!-- 编辑弹窗 -->
+    <el-dialog v-model="editVisible" title="编辑个人信息" width="450px">
+      <el-form :model="editForm" label-width="80px">
+        <el-form-item label="头像">
+          <el-upload
+            class="avatar-uploader"
+            :show-file-list="false"
+            :before-upload="beforeAvatarUpload"
+            :http-request="handleAvatarUpload"
+            accept="image/*"
+          >
+            <el-avatar :size="80" :src="editForm.avatarUrl || ''">
+              {{ (editForm.username || 'U')[0] }}
+            </el-avatar>
+            <template #tip>
+              <div class="avatar-tip">点击上传头像，建议尺寸 200x200，支持 JPG/PNG 格式</div>
+            </template>
+          </el-upload>
+        </el-form-item>
+        <el-form-item label="手机号">
+          <el-input v-model="editForm.phone" />
+        </el-form-item>
+        <el-form-item label="邮箱">
+          <el-input v-model="editForm.email" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="editVisible = false">取消</el-button>
+        <el-button type="primary" @click="handleUpdate">保存</el-button>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, onMounted, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import { useUserStore } from '@/stores/user'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import request from '@/api/request'
+import { uploadImage } from '@/api/file'
+import { formatDateTime } from '@/utils/format'
+
+const router = useRouter()
+const userStore = useUserStore()
+const editVisible = ref(false)
+
+// 我的领养申请
+const adoptionList = ref([])
+// 我的救助上报
+const rescueList = ref([])
+
+function adoptionStatusType(status) {
+  if (status === '审核通过' || status === '已签署协议') return 'success'
+  if (status === '已拒绝') return 'danger'
+  return 'primary'
+}
+
+function rescueStatusType(status) {
+  if (status === '已救助' || status === '已结案') return 'success'
+  if (status === '无法处理') return 'danger'
+  if (status === '处理中') return 'warning'
+  return 'primary'
+}
+
+function formatTime(row, column, cellValue) {
+  return formatDateTime(cellValue)
+}
+
+async function fetchAdoptions() {
+  try {
+    const res = await request.get('/api/adoption/my', { params: { page: 1, size: 10 } })
+    if (res.code === 200) {
+      adoptionList.value = res.data.records || []
+    }
+  } catch (error) {
+    ElMessage.error(error.message || '获取申请记录失败')
+  }
+}
+
+async function fetchRescues() {
+  try {
+    const res = await request.get('/api/rescue/my', { params: { page: 1, size: 10 } })
+    if (res.code === 200) {
+      rescueList.value = res.data.records || []
+    }
+  } catch (error) {
+    ElMessage.error(error.message || '获取救助记录失败')
+  }
+}
+
+const editForm = reactive({
+  avatarUrl: userStore.userInfo?.avatarUrl || '',
+  username: userStore.userInfo?.username || '',
+  phone: userStore.userInfo?.phone || '',
+  email: userStore.userInfo?.email || ''
+})
+
+watch(editVisible, (val) => {
+  if (val && userStore.userInfo) {
+    editForm.avatarUrl = userStore.userInfo.avatarUrl || ''
+    editForm.username = userStore.userInfo.username || ''
+    editForm.phone = userStore.userInfo.phone || ''
+    editForm.email = userStore.userInfo.email || ''
+  }
+})
+
+function beforeAvatarUpload(file) {
+  const isImage = file.type.startsWith('image/')
+  const isLt2M = file.size / 1024 / 1024 < 2
+  if (!isImage) {
+    ElMessage.error('只能上传图片文件')
+    return false
+  }
+  if (!isLt2M) {
+    ElMessage.error('图片大小不能超过 2MB')
+    return false
+  }
+  return true
+}
+
+async function handleAvatarUpload(options) {
+  try {
+    const res = await uploadImage(options.file)
+    if (res.code === 200) {
+      editForm.avatarUrl = res.data.url || res.data
+      ElMessage.success('头像上传成功')
+    }
+  } catch (error) {
+    ElMessage.error('头像上传失败')
+  }
+}
+
+async function handleUpdate() {
+  try {
+    await userStore.updateUser({
+      avatarUrl: editForm.avatarUrl,
+      phone: editForm.phone,
+      email: editForm.email
+    })
+    ElMessage.success('更新成功')
+    editVisible.value = false
+  } catch (error) {
+    ElMessage.error(error.message || '更新失败')
+  }
+}
+
+onMounted(() => {
+  if (!userStore.userInfo) {
+    userStore.fetchUserInfo()
+  }
+  fetchAdoptions()
+  fetchRescues()
+})
+
+function handleLogout() {
+  ElMessageBox.confirm('确定要退出登录吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    userStore.logout()
+    router.push('/login')
+  }).catch(() => {})
+}
+</script>
+
+<style scoped>
+.pc-header {
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  height: 60px;
+}
+.header-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 100%;
+}
+.logo {
+  font-size: 20px;
+  cursor: pointer;
+  color: #409eff;
+}
+.header-menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.main-content {
+  max-width: 900px;
+  margin: 20px auto;
+}
+.profile-card, .section-card {
+  margin-bottom: 20px;
+}
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.profile-info h2 {
+  margin-bottom: 4px;
+}
+.profile-info p {
+  color: #909399;
+  font-size: 14px;
+}
+.profile-actions {
+  margin-top: 16px;
+  display: flex;
+  gap: 12px;
+}
+.avatar-uploader {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.avatar-uploader :deep(.el-upload) {
+  cursor: pointer;
+}
+.avatar-tip {
+  color: #909399;
+  font-size: 12px;
+}
+</style>

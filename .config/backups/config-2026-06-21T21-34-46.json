@@ -1,0 +1,26 @@
+{
+  "upstream": [],
+  "responsesUpstream": [
+    {
+      "baseUrl": "https://api.deepseek.com",
+      "apiKeys": [
+        "sk-c55c51586a20495db5972e37fd015227"
+      ],
+      "serviceType": "openai",
+      "name": "deepseek-oszy6i",
+      "defaultCapability": {},
+      "reasoningParamStyle": "reasoning",
+      "codexToolCompat": false,
+      "priority": 1,
+      "status": "active",
+      "promotionUntil": "2026-06-21T21:25:26.9689898+08:00",
+      "autoBlacklistBalance": true,
+      "normalizeMetadataUserId": true,
+      "stripBillingHeader": false,
+      "rateLimitAutoFromHeaders": true
+    }
+  ],
+  "geminiUpstream": [],
+  "contextRouting": {},
+  "fuzzyModeEnabled": true
+}

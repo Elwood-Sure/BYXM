@@ -1,0 +1,23 @@
+{
+  "upstream": [],
+  "responsesUpstream": [
+    {
+      "baseUrl": "https://api.deepseek.com",
+      "baseUrls": [
+        "https://api.deepseek.com"
+      ],
+      "apiKeys": [
+        "sk-c55c51586a20495db5972e37fd015227"
+      ],
+      "serviceType": "openai",
+      "name": "deepseek-oszy6i",
+      "defaultCapability": {},
+      "priority": 1,
+      "status": "active",
+      "promotionUntil": "2026-06-21T21:25:26.9689898+08:00"
+    }
+  ],
+  "geminiUpstream": [],
+  "contextRouting": {},
+  "fuzzyModeEnabled": true
+}

@@ -1,0 +1,153 @@
+<template>
+  <div class="page">
+    <van-nav-bar title="登录" left-text="返回" left-arrow @click-left="$router.back()" placeholder />
+    <div class="form-container">
+      <h2 class="form-title">欢迎登录</h2>
+      <van-form @submit="handleLogin">
+        <van-cell-group inset>
+          <van-field
+            v-model="form.username"
+            name="username"
+            label="用户名"
+            placeholder="请输入用户名"
+            :rules="[{ required: true, message: '请输入用户名' }]"
+          />
+          <van-field
+            v-model="form.password"
+            type="password"
+            name="password"
+            label="密码"
+            placeholder="请输入密码"
+            :rules="[{ required: true, message: '请输入密码' }]"
+          />
+          <van-field
+            v-model="form.captchaCode"
+            name="captchaCode"
+            label="验证码"
+            placeholder="请输入验证码"
+            :rules="[{ required: true, message: '请输入验证码' }]"
+          >
+            <template #button>
+              <img
+                :src="captchaImg"
+                class="captcha-img"
+                alt="验证码"
+                @click="refreshCaptcha"
+              />
+            </template>
+          </van-field>
+        </van-cell-group>
+        <div style="margin: 16px;">
+          <van-button round block type="primary" native-type="submit" :loading="loading">
+            登录
+          </van-button>
+        </div>
+        <div class="form-footer">
+          <span>还没有账号？</span>
+          <router-link to="/register">立即注册</router-link>
+        </div>
+        <div class="forget-password">
+          <router-link to="/forget-password">忘记密码？</router-link>
+        </div>
+      </van-form>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, onMounted } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { useUserStore } from '@/stores/user'
+import { getCaptchaApi } from '@/api/auth'
+import { showToast } from 'vant'
+
+const router = useRouter()
+const route = useRoute()
+const userStore = useUserStore()
+const loading = ref(false)
+const captchaImg = ref('')
+const captchaKey = ref('')
+
+const form = reactive({
+  username: '',
+  password: '',
+  captchaCode: ''
+})
+
+async function getCaptcha() {
+  try {
+    const res = await getCaptchaApi()
+    if (res.code === 200) {
+      captchaKey.value = res.data.captchaKey
+      captchaImg.value = res.data.captchaImg
+    }
+  } catch (error) {
+    console.error('获取验证码失败:', error)
+  }
+}
+
+function refreshCaptcha() {
+  getCaptcha()
+}
+
+async function handleLogin() {
+  loading.value = true
+  try {
+    await userStore.login({
+      username: form.username,
+      password: form.password,
+      captchaKey: captchaKey.value,
+      captchaCode: form.captchaCode
+    })
+    showToast('登录成功')
+    const redirect = route.query.redirect || '/'
+    router.push(redirect)
+  } catch (error) {
+    showToast(error.message || '登录失败')
+    // 登录失败时刷新验证码
+    refreshCaptcha()
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(() => {
+  getCaptcha()
+})
+</script>
+
+<style scoped>
+.form-container {
+  padding: 40px 16px 20px;
+}
+.form-title {
+  text-align: center;
+  font-size: 24px;
+  margin-bottom: 30px;
+  color: #323233;
+}
+.form-footer {
+  text-align: center;
+  font-size: 14px;
+  color: #969799;
+}
+.form-footer a {
+  color: #1989fa;
+  margin-left: 4px;
+}
+.forget-password {
+  text-align: right;
+  padding: 0 20px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.forget-password a {
+  color: #969799;
+  text-decoration: none;
+}
+.captcha-img {
+  height: 32px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+</style>

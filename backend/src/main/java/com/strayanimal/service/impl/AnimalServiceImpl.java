@@ -1,0 +1,186 @@
+package com.strayanimal.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.strayanimal.common.RedisService;
+import com.strayanimal.dto.AnimalPageQuery;
+import com.strayanimal.dto.AnimalSaveDTO;
+import com.strayanimal.entity.Animal;
+import com.strayanimal.exception.BusinessException;
+import com.strayanimal.mapper.AnimalMapper;
+import com.strayanimal.service.AnimalService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
+
+import java.util.List;
+
+/**
+ * 动物服务实现。
+ * <p>
+ * 动物列表（queryPage）接入 Redis 热点缓存：
+ * - 查询时以 分页参数+筛选条件 为 key 读取缓存，命中直接返回；
+ * - 未命中查库并把结果写入缓存（TTL 5 分钟），减轻数据库压力；
+ * - 写操作（新增/编辑/状态变更/删除）后按通配模式失效整个列表缓存，保证数据一致。
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class AnimalServiceImpl extends ServiceImpl<AnimalMapper, Animal> implements AnimalService {
+
+    /** 动物列表缓存前缀 */
+    private static final String LIST_CACHE_PREFIX = "animal:list:";
+
+    /** 列表缓存时长（秒） */
+    private static final long LIST_CACHE_TTL = 300;
+
+    private final RedisService redisService;
+    private final ObjectMapper objectMapper;
+
+    @Override
+    public Page<Animal> queryPage(AnimalPageQuery query) {
+        String cacheKey = buildCacheKey(query);
+
+        // 1. 尝试命中缓存
+        String cached = redisService.get(cacheKey);
+        if (cached != null) {
+            try {
+                Page<Animal> cachedPage = objectMapper.readValue(cached, new TypeReference<Page<Animal>>() {});
+                log.debug("动物列表缓存命中: key={}", cacheKey);
+                return cachedPage;
+            } catch (Exception e) {
+                log.warn("动物列表缓存反序列化失败，回源数据库: {}", e.getMessage());
+            }
+        }
+
+        // 2. 未命中 → 查数据库
+        LambdaQueryWrapper<Animal> wrapper = new LambdaQueryWrapper<Animal>()
+                .eq(StringUtils.hasText(query.getStatus()), Animal::getStatus, query.getStatus())
+                .eq(StringUtils.hasText(query.getSpecies()), Animal::getSpecies, query.getSpecies())
+                .like(StringUtils.hasText(query.getKeyword()), Animal::getName, query.getKeyword())
+                .orderByDesc(Animal::getCreateTime);
+        Page<Animal> result = page(new Page<>(query.getPage(), query.getSize()), wrapper);
+
+        // 3. 写入缓存
+        try {
+            redisService.set(cacheKey, objectMapper.writeValueAsString(result), LIST_CACHE_TTL);
+            log.debug("动物列表缓存写入: key={}, total={}", cacheKey, result.getTotal());
+        } catch (Exception e) {
+            log.warn("动物列表缓存序列化失败: {}", e.getMessage());
+        }
+        return result;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Animal saveAnimal(AnimalSaveDTO dto) {
+        Animal animal = new Animal();
+        BeanUtils.copyProperties(dto, animal);
+        animal.setStatus("待领养"); // 新增默认为待领养
+        save(animal);
+        evictListCache();
+        log.info("新增动物: id={}, name={}", animal.getId(), animal.getName());
+        return animal;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Animal updateAnimal(Long id, AnimalSaveDTO dto) {
+        Animal animal = getById(id);
+        if (animal == null) {
+            throw new BusinessException(404, "动物不存在");
+        }
+        BeanUtils.copyProperties(dto, animal);
+        animal.setId(id); // 防止id被覆盖
+        updateById(animal);
+        evictListCache();
+        log.info("更新动物: id={}", id);
+        return animal;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateStatus(Long id, String status) {
+        Animal animal = getById(id);
+        if (animal == null) {
+            throw new BusinessException(404, "动物不存在");
+        }
+        animal.setStatus(status);
+        updateById(animal);
+        evictListCache();
+        log.info("更新动物状态: id={}, status={}", id, status);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void removeAnimal(Long id) {
+        removeById(id);
+        evictListCache();
+        log.info("逻辑删除动物: id={}", id);
+    }
+
+    /**
+     * 失效整个动物列表缓存（写操作后调用）。
+     */
+    private void evictListCache() {
+        redisService.deleteByPattern(LIST_CACHE_PREFIX + "*");
+        log.debug("动物列表缓存已失效");
+    }
+
+    /**
+     * 按查询条件构建缓存 key。
+     */
+    private String buildCacheKey(AnimalPageQuery query) {
+        return LIST_CACHE_PREFIX
+                + query.getPage() + ":" + query.getSize() + ":"
+                + (query.getStatus() == null ? "-" : query.getStatus()) + ":"
+                + (query.getSpecies() == null ? "-" : query.getSpecies()) + ":"
+                + (query.getKeyword() == null ? "-" : query.getKeyword());
+    }
+
+    @Override
+    public Page<Animal> queryPublicPage(AnimalPageQuery query) {
+        query.setStatus("待领养");
+        return queryPage(query);
+    }
+
+    @Override
+    public Animal getPublicDetail(Long id) {
+        Animal animal = getById(id);
+        if (animal == null) {
+            throw new BusinessException(404, "动物不存在");
+        }
+        return animal;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void batchRemove(List<Long> ids) {
+        if (CollectionUtils.isEmpty(ids)) {
+            return;
+        }
+        removeByIds(ids);
+        evictListCache();
+        log.info("批量删除动物: ids={}, count={}", ids, ids.size());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void batchUpdateStatus(List<Long> ids, String status) {
+        if (CollectionUtils.isEmpty(ids)) {
+            return;
+        }
+        List<Animal> animals = listByIds(ids);
+        animals.forEach(a -> a.setStatus(status));
+        updateBatchById(animals);
+        evictListCache();
+        log.info("批量更新动物状态: ids={}, status={}, count={}", ids, status, ids.size());
+    }
+}

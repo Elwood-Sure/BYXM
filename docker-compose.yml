@@ -1,0 +1,108 @@
+services:
+  # ==================== MySQL 8.0 数据库 ====================
+  mysql:
+    image: mysql:8.0
+    container_name: stray_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: stray_animal
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    ports:
+      # 宿主机 3306 可能被本机 MySQL 服务占用，这里映射到 3307 避免冲突；
+      # 后端容器内部仍通过 mysql:3306 访问，不受此影响。
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/01-init.sql
+      - ./sql/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - stray_animal_network
+
+  # ==================== Redis 7 缓存 ====================
+  redis:
+    image: redis:7-alpine
+    container_name: stray_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - stray_animal_network
+
+  # ==================== SpringBoot 后端 API 服务 ====================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: stray_backend
+    restart: always
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET}
+      FILE_UPLOAD_PATH: /app/uploads
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - upload_data:/app/uploads
+    networks:
+      - stray_animal_network
+
+  # ==================== Nginx 反向代理 + 静态资源服务 ====================
+  nginx:
+    image: nginx:alpine
+    container_name: stray_nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./frontend-pc/dist:/usr/share/nginx/html/pc:ro
+      - ./frontend-h5/dist:/usr/share/nginx/html/h5:ro
+      - ./frontend-admin/dist:/usr/share/nginx/html/admin:ro
+      - ./frontend-portal/dist:/usr/share/nginx/html/portal:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - backend
+    networks:
+      - stray_animal_network
+
+# ==================== 命名卷 ====================
+volumes:
+  mysql_data:
+    driver: local
+  redis_data:
+    driver: local
+  upload_data:
+    driver: local
+
+# ==================== 网络 ====================
+networks:
+  stray_animal_network:
+    name: stray_animal_network
+    driver: bridge

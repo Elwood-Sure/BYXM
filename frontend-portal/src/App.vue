@@ -1,0 +1,266 @@
+<template>
+  <div class="portal">
+    <!-- 顶部品牌栏 -->
+    <header class="portal-header">
+      <div class="logo">🐾 流浪动物救助领养平台</div>
+      <div class="device-tag">{{ isMobile ? '手机端' : '电脑端' }}</div>
+    </header>
+
+    <!-- 主区域 -->
+    <main class="portal-main">
+      <!-- 设备选择入口（可手动切换） -->
+      <div class="entry-cards">
+        <button class="entry-card mobile" :class="{ active: isMobile }" @click="chooseDevice('mobile')">
+          <div class="entry-icon">📱</div>
+          <div class="entry-name">手机端</div>
+          <div class="entry-desc">浏览 · 领养 · 救助（移动适配）</div>
+        </button>
+        <button class="entry-card pc" :class="{ active: !isMobile }" @click="chooseDevice('pc')">
+          <div class="entry-icon">💻</div>
+          <div class="entry-name">电脑端</div>
+          <div class="entry-desc">丰富信息 · 快捷操作（桌面体验）</div>
+        </button>
+      </div>
+
+      <!-- 未登录：游客可先浏览 -->
+      <div class="guest-actions">
+        <button class="ghost-btn" @click="goBrowse">游客浏览{{ isMobile ? '手机版' : '电脑版' }}</button>
+      </div>
+
+      <!-- 登录面板 -->
+      <div class="login-panel">
+        <h2>登录后按角色进入对应平台</h2>
+        <form class="login-form" @submit.prevent="handleLogin">
+          <input v-model="username" class="field" placeholder="用户名" autocomplete="username" />
+          <input v-model="password" type="password" class="field" placeholder="密码" autocomplete="current-password" />
+          <button type="submit" class="primary-btn" :disabled="loading">
+            {{ loading ? '登录中…' : '登录并进入' }}
+          </button>
+        </form>
+        <p v-if="errorMsg" class="error">{{ errorMsg }}</p>
+        <p class="tip">管理员登录 → 管理后台；普通用户 → {{ isMobile ? '手机端' : '电脑端' }}用户端。</p>
+      </div>
+    </main>
+
+    <footer class="portal-footer">流浪动物救助领养平台 · 统一入口</footer>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted } from 'vue'
+import request from '@/api/request'
+import { setToken } from '@/utils/auth'
+
+const H5_URL = import.meta.env.VITE_H5_URL
+const PC_URL = import.meta.env.VITE_PC_URL
+const ADMIN_URL = import.meta.env.VITE_ADMIN_URL
+
+const username = ref('')
+const password = ref('')
+const loading = ref(false)
+const errorMsg = ref('')
+
+// 设备判断：窄屏或移动 UA → 手机端，否则电脑端
+const isMobile = ref(false)
+function detectDevice() {
+  const narrow = window.matchMedia('(max-width: 768px)').matches
+  const ua = /Android|iPhone|iPad|iPod|Mobile|Mobi/i.test(navigator.userAgent)
+  isMobile.value = narrow || ua
+}
+function chooseDevice(type) {
+  isMobile.value = type === 'mobile'
+}
+
+function userUrl() {
+  return isMobile.value ? H5_URL : PC_URL
+}
+
+// 游客浏览：带 target 参数以便目标端识别为浏览（无需 token）
+function goBrowse() {
+  const url = userUrl()
+  window.open(url, '_blank')
+}
+
+// 登录后角色分流跳转（开发跨端口带 token；生产同域自动共享）
+function redirectWithToken(target, role) {
+  const base = import.meta.env.PROD
+    ? target
+    : `${target}?token=${encodeURIComponent(token)}${role ? `&role=${role}` : ''}`
+  window.location.href = base
+}
+
+let token = ''
+async function handleLogin() {
+  errorMsg.value = ''
+  if (!username.value || !password.value) {
+    errorMsg.value = '请输入用户名和密码'
+    return
+  }
+  loading.value = true
+  try {
+    const res = await request.post('/api/auth/login', {
+      username: username.value,
+      password: password.value
+    })
+    const data = res.data || {}
+    token = data.token
+    const role = data.user?.role || data.userInfo?.role
+    setToken(token)
+
+    // 管理员角色落地到与后台同 key 的存储。
+    // 生产同域下 localStorage 共享：后台 requiresAdmin 校验依赖此 key，
+    // 否则管理员从门户跳到 /admin/dashboard 会被踢回登录页。
+    if (role === 'ADMIN' || role === 'SUPER_ADMIN') {
+      localStorage.setItem('stray_animal_admin_role', role)
+      redirectWithToken(ADMIN_URL, role)
+    } else {
+      redirectWithToken(userUrl())
+    }
+  } catch (e) {
+    errorMsg.value = e.message || '登录失败，请检查用户名或密码'
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(() => {
+  detectDevice()
+  window.addEventListener('resize', detectDevice)
+})
+</script>
+
+<style scoped>
+.portal {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+.portal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+.logo {
+  font-size: 20px;
+  font-weight: 700;
+  color: #409eff;
+}
+.device-tag {
+  font-size: 12px;
+  color: #909399;
+  background: #fff;
+  border-radius: 12px;
+  padding: 4px 10px;
+}
+.entry-cards {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.entry-card {
+  flex: 1;
+  border: 2px solid #dcdfe6;
+  border-radius: 12px;
+  background: #fff;
+  padding: 20px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.entry-card.active {
+  border-color: #409eff;
+  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.15);
+}
+.entry-icon {
+  font-size: 34px;
+}
+.entry-name {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 8px 0 4px;
+}
+.entry-desc {
+  font-size: 12px;
+  color: #909399;
+}
+.guest-actions {
+  text-align: center;
+  margin-bottom: 24px;
+}
+.ghost-btn {
+  background: none;
+  border: none;
+  color: #409eff;
+  cursor: pointer;
+  font-size: 14px;
+  text-decoration: underline;
+}
+.login-panel {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+.login-panel h2 {
+  font-size: 16px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.field {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dcdfe6;
+  border-radius: 8px;
+  font-size: 15px;
+}
+.field:focus {
+  outline: none;
+  border-color: #409eff;
+}
+.primary-btn {
+  width: 100%;
+  padding: 12px;
+  background: #409eff;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.primary-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.error {
+  color: #f56c6c;
+  font-size: 13px;
+  margin-top: 10px;
+  text-align: center;
+}
+.tip {
+  color: #909399;
+  font-size: 12px;
+  margin-top: 12px;
+  text-align: center;
+}
+.portal-footer {
+  text-align: center;
+  color: #909399;
+  font-size: 12px;
+  margin-top: 28px;
+}
+@media (max-width: 768px) {
+  .entry-card {
+    padding: 16px 8px;
+  }
+  .login-panel {
+    padding: 20px;
+  }
+}
+</style>

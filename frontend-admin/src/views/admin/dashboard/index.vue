@@ -1,0 +1,209 @@
+<template>
+  <div class="dashboard">
+    <h2 class="page-title">数据概览</h2>
+
+    <!-- 统计卡片 -->
+    <el-row :gutter="20" class="stat-row">
+      <el-col :xs="24" :sm="12" :md="6">
+        <el-card shadow="hover" class="stat-card">
+          <div class="stat-content">
+            <div class="stat-info">
+              <div class="stat-label">待领养动物</div>
+              <div class="stat-value" style="color: #409EFF;">{{ stats.pendingAnimals }}</div>
+            </div>
+            <el-icon class="stat-icon" style="color: #409EFF;" :size="48"><Goods /></el-icon>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :xs="24" :sm="12" :md="6">
+        <el-card shadow="hover" class="stat-card">
+          <div class="stat-content">
+            <div class="stat-info">
+              <div class="stat-label">待审核领养</div>
+              <div class="stat-value" style="color: #E6A23C;">{{ stats.pendingAdoptions }}</div>
+            </div>
+            <el-icon class="stat-icon" style="color: #E6A23C;" :size="48"><Document /></el-icon>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :xs="24" :sm="12" :md="6">
+        <el-card shadow="hover" class="stat-card">
+          <div class="stat-content">
+            <div class="stat-info">
+              <div class="stat-label">待处理救助</div>
+              <div class="stat-value" style="color: #F56C6C;">{{ stats.pendingRescues }}</div>
+            </div>
+            <el-icon class="stat-icon" style="color: #F56C6C;" :size="48"><Van /></el-icon>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :xs="24" :sm="12" :md="6">
+        <el-card shadow="hover" class="stat-card">
+          <div class="stat-content">
+            <div class="stat-info">
+              <div class="stat-label">注册用户</div>
+              <div class="stat-value" style="color: #67C23A;">{{ stats.totalUsers }}</div>
+            </div>
+            <el-icon class="stat-icon" style="color: #67C23A;" :size="48"><User /></el-icon>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :xs="24" :sm="12" :md="6">
+        <el-card shadow="hover" class="stat-card">
+          <div class="stat-content">
+            <div class="stat-info">
+              <div class="stat-label">领养率</div>
+              <div class="stat-value" style="color: #67C23A;">{{ stats.adoptionRate }}%</div>
+            </div>
+            <el-icon class="stat-icon" style="color: #67C23A;" :size="48"><House /></el-icon>
+          </div>
+        </el-card>
+      </el-col>
+      <el-col :xs="24" :sm="12" :md="6">
+        <el-card shadow="hover" class="stat-card">
+          <div class="stat-content">
+            <div class="stat-info">
+              <div class="stat-label">救助完成率</div>
+              <div class="stat-value" style="color: #409EFF;">{{ stats.rescueCompletionRate }}%</div>
+            </div>
+            <el-icon class="stat-icon" style="color: #409EFF;" :size="48"><FirstAidKit /></el-icon>
+          </div>
+        </el-card>
+      </el-col>
+    </el-row>
+
+    <!-- 图表区域 -->
+    <el-row :gutter="20" class="chart-row">
+      <el-col :xs="24" :md="16">
+        <el-card shadow="hover">
+          <template #header><span>动物数量趋势（近6个月）</span></template>
+          <div ref="trendChartRef" class="chart-box"></div>
+        </el-card>
+      </el-col>
+      <el-col :xs="24" :md="8">
+        <el-card shadow="hover">
+          <template #header><span>领养状态分布</span></template>
+          <div ref="pieChartRef" class="chart-box"></div>
+        </el-card>
+      </el-col>
+    </el-row>
+    <el-row :gutter="20" class="chart-row">
+      <el-col :xs="24" :md="24">
+        <el-card shadow="hover">
+          <template #header><span>用户增长趋势（近6个月）</span></template>
+          <div ref="userChartRef" class="chart-box"></div>
+        </el-card>
+      </el-col>
+    </el-row>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, onMounted, nextTick } from 'vue'
+import * as echarts from 'echarts'
+import { Goods, Document, Van, User, House, FirstAidKit, UserFilled } from '@element-plus/icons-vue'
+import request from '@/api/request'
+
+const trendChartRef = ref(null)
+const pieChartRef = ref(null)
+const userChartRef = ref(null)
+
+const stats = reactive({
+  pendingAnimals: 0,
+  pendingAdoptions: 0,
+  pendingRescues: 0,
+  totalUsers: 0,
+  adoptedAnimals: 0,
+  adoptionRate: 0,
+  rescueCompletionRate: 0,
+  animalTrend: [],
+  adoptionTrend: [],
+  userTrend: []
+})
+
+const fetchStats = async () => {
+  try {
+    const res = await request.get('/api/admin/dashboard/stats')
+    if (res.code === 200) {
+      Object.assign(stats, res.data)
+      nextTick(() => {
+        initTrendChart()
+        initPieChart()
+        initUserChart()
+      })
+    }
+  } catch (e) {
+    console.error('获取统计数据失败', e)
+  }
+}
+
+const initTrendChart = () => {
+  if (!trendChartRef.value) return
+  const chart = echarts.init(trendChartRef.value)
+  chart.setOption({
+    tooltip: { trigger: 'axis' },
+    legend: { data: ['新增动物', '领养完成'] },
+    xAxis: { type: 'category', data: ['1月', '2月', '3月', '4月', '5月', '6月'] },
+    yAxis: { type: 'value' },
+    series: [
+      { name: '新增动物', type: 'line', smooth: true, data: stats.animalTrend },
+      { name: '领养完成', type: 'line', smooth: true, data: stats.adoptionTrend }
+    ],
+    grid: { left: 50, right: 20, bottom: 30 }
+  })
+  window.addEventListener('resize', () => chart.resize())
+}
+
+const initPieChart = () => {
+  if (!pieChartRef.value) return
+  const chart = echarts.init(pieChartRef.value)
+  chart.setOption({
+    tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
+    series: [{
+      type: 'pie', radius: ['40%', '65%'],
+      data: [
+        { name: '待领养', value: stats.pendingAnimals, itemStyle: { color: '#409EFF' } },
+        { name: '已领养', value: stats.adoptedAnimals, itemStyle: { color: '#67C23A' } }
+      ],
+      label: { show: true, formatter: '{b}: {d}%' }
+    }]
+  })
+  window.addEventListener('resize', () => chart.resize())
+}
+
+const initUserChart = () => {
+  if (!userChartRef.value) return
+  const chart = echarts.init(userChartRef.value)
+  chart.setOption({
+    tooltip: { trigger: 'axis' },
+    xAxis: { type: 'category', data: ['1月', '2月', '3月', '4月', '5月', '6月'] },
+    yAxis: { type: 'value' },
+    series: [{ name: '新增用户', type: 'bar', barWidth: '40%', data: stats.userTrend, itemStyle: { color: '#67C23A' } }],
+    grid: { left: 50, right: 20, bottom: 30 }
+  })
+  window.addEventListener('resize', () => chart.resize())
+}
+
+onMounted(async () => {
+  // 图表初始化在 fetchStats 拿到数据后调用，避免空数据死图
+  await fetchStats()
+})
+</script>
+
+<style scoped>
+.dashboard { padding: 0; }
+.page-title { font-size: 20px; color: #303133; margin-bottom: 20px; }
+.stat-row { margin-bottom: 20px; }
+.stat-card { cursor: default; }
+.stat-content { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
+.stat-info { display: flex; flex-direction: column; }
+.stat-label { font-size: 14px; color: #909399; margin-bottom: 8px; }
+.stat-value { font-size: 32px; font-weight: bold; }
+.chart-box { height: 350px; }
+.chart-row { margin-bottom: 20px; }
+@media (max-width: 768px) {
+  .page-title { font-size: 17px; margin-bottom: 12px; }
+  .stat-value { font-size: 24px; }
+  .chart-box { height: 260px; }
+}
+</style>

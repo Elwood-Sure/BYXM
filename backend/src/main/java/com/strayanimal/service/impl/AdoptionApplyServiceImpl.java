@@ -1,0 +1,227 @@
+package com.strayanimal.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.strayanimal.dto.AdoptionApplyDTO;
+import com.strayanimal.entity.AdoptionApply;
+import com.strayanimal.entity.Animal;
+import com.strayanimal.exception.BusinessException;
+import com.strayanimal.mapper.AdoptionApplyMapper;
+import com.strayanimal.security.SecurityUtil;
+import com.strayanimal.service.AdoptionApplyService;
+import com.strayanimal.service.AnimalService;
+import com.strayanimal.service.MessageService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, AdoptionApply> implements AdoptionApplyService {
+
+    private final AnimalService animalService;
+    private final MessageService messageService;
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void apply(AdoptionApplyDTO dto) {
+        // 检查动物是否存在且为待领养状态
+        Animal animal = animalService.getById(dto.getAnimalId());
+        if (animal == null) {
+            throw new BusinessException(404, "动物不存在");
+        }
+        if (!"待领养".equals(animal.getStatus())) {
+            throw new BusinessException(4001, "该动物已被领养，无法重复申请");
+        }
+
+        // 重复申请拦截：同一用户对同一动物存在「待审核」申请时拒绝新申请
+        Long userId = SecurityUtil.getCurrentUserId();
+        Long pendingCount = count(new LambdaQueryWrapper<AdoptionApply>()
+                .eq(AdoptionApply::getAnimalId, dto.getAnimalId())
+                .eq(AdoptionApply::getUserId, userId)
+                .eq(AdoptionApply::getStatus, "待审核"));
+        if (pendingCount > 0) {
+            throw new BusinessException(4001, "您对该动物已提交过申请，请等待审核结果");
+        }
+
+        AdoptionApply apply = new AdoptionApply();
+        apply.setAnimalId(dto.getAnimalId());
+        apply.setUserId(userId);
+        apply.setApplicantName(dto.getApplicantName());
+        apply.setPhone(dto.getPhone());
+        apply.setEmail(dto.getEmail());
+        apply.setAddress(dto.getAddress());
+        apply.setHousingType(dto.getHousingType());
+        apply.setHasExperience(dto.getHasExperience());
+        apply.setReason(dto.getReason());
+        apply.setStatus("待审核");
+
+        save(apply);
+        log.info("用户 {} 提交领养申请: animalId={}, applyId={}", userId, dto.getAnimalId(), apply.getId());
+    }
+
+    @Override
+    public Page<AdoptionApply> queryMyPage(int page, int size) {
+        LambdaQueryWrapper<AdoptionApply> wrapper = new LambdaQueryWrapper<AdoptionApply>()
+                .eq(AdoptionApply::getUserId, SecurityUtil.getCurrentUserId())
+                .orderByDesc(AdoptionApply::getCreateTime);
+        return page(new Page<>(page, size), wrapper);
+    }
+
+    @Override
+    public AdoptionApply getMyDetail(Long id) {
+        AdoptionApply apply = getById(id);
+        if (apply == null) {
+            throw new BusinessException(404, "领养申请不存在");
+        }
+        Long userId = SecurityUtil.getCurrentUserId();
+        if (!apply.getUserId().equals(userId)) {
+            throw new BusinessException(403, "无权查看他人的领养申请");
+        }
+        return apply;
+    }
+
+    @Override
+    public Page<AdoptionApply> queryReviewPage(int page, int size, String status) {
+        LambdaQueryWrapper<AdoptionApply> wrapper = new LambdaQueryWrapper<AdoptionApply>()
+                .eq(status != null && !status.isEmpty(), AdoptionApply::getStatus, status)
+                .orderByDesc(AdoptionApply::getCreateTime);
+        return page(new Page<>(page, size), wrapper);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void review(Long id, String status, String comment) {
+        AdoptionApply apply = getById(id);
+        if (apply == null) {
+            throw new BusinessException(404, "领养申请不存在");
+        }
+        if (!"待审核".equals(apply.getStatus())) {
+            throw new BusinessException(4001, "该申请已被审核，无法重复操作");
+        }
+        if ("已拒绝".equals(status) && (comment == null || comment.isBlank())) {
+            throw new BusinessException(400, "拒绝申请必须填写拒绝原因");
+        }
+        if (!"审核通过".equals(status) && !"已拒绝".equals(status)) {
+            throw new BusinessException(400, "无效的审核状态，仅支持：审核通过/已拒绝");
+        }
+
+        apply.setStatus(status);
+        apply.setReviewComment(comment);
+        apply.setReviewerId(SecurityUtil.getCurrentUserId());
+        apply.setReviewTime(LocalDateTime.now());
+        updateById(apply);
+
+        // 审核通过后自动将动物状态变更为已领养
+        if ("审核通过".equals(status)) {
+            animalService.updateStatus(apply.getAnimalId(), "已领养");
+        }
+
+        // 发送审核结果通知
+        try {
+            String msgTitle = "领养申请审核结果";
+            String msgContent = "审核通过".equals(status)
+                    ? "您的领养申请已审核通过，请等待后续联系。"
+                    : "您的领养申请未通过审核，原因：" + (comment != null ? comment : "未填写");
+            messageService.sendMessage(apply.getUserId(), msgTitle, msgContent, "ADOPTION", apply.getId(), "ADOPTION_APPLY");
+        } catch (Exception e) {
+            log.warn("发送领养审核消息失败: applyId={}, userId={}", id, apply.getUserId(), e);
+        }
+
+        log.info("管理员 {} 审核领养申请: applyId={}, status={}", SecurityUtil.getCurrentUserId(), id, status);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void signAgreement(Long id) {
+        AdoptionApply apply = getById(id);
+        if (apply == null) {
+            throw new BusinessException(404, "领养申请不存在");
+        }
+        if (!"审核通过".equals(apply.getStatus())) {
+            throw new BusinessException(4001, "只有审核通过的申请才能签署协议");
+        }
+        apply.setStatus("已签署协议");
+        apply.setUpdateTime(LocalDateTime.now());
+        updateById(apply);
+        log.info("管理员 {} 签署领养协议: applyId={}", SecurityUtil.getCurrentUserId(), id);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void cancelApply(Long id) {
+        Long userId = SecurityUtil.getCurrentUserId();
+        AdoptionApply apply = getById(id);
+        if (apply == null) {
+            throw new BusinessException(404, "领养申请不存在");
+        }
+        if (!apply.getUserId().equals(userId)) {
+            throw new BusinessException(403, "无权撤回他人的领养申请");
+        }
+        if (!"待审核".equals(apply.getStatus())) {
+            throw new BusinessException(4001, "只有待审核的申请才能撤回");
+        }
+        apply.setStatus("已撤回");
+        apply.setUpdateTime(LocalDateTime.now());
+        updateById(apply);
+        log.info("用户 {} 撤回收养申请: applyId={}", userId, id);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void batchReview(List<Long> ids, String status, String comment) {
+        if (CollectionUtils.isEmpty(ids)) {
+            return;
+        }
+        if (!"审核通过".equals(status) && !"已拒绝".equals(status)) {
+            throw new BusinessException(400, "无效的审核状态，仅支持：审核通过/已拒绝");
+        }
+        if ("已拒绝".equals(status) && (comment == null || comment.isBlank())) {
+            throw new BusinessException(400, "拒绝申请必须填写拒绝原因");
+        }
+        Long reviewerId = SecurityUtil.getCurrentUserId();
+        int successCount = 0;
+        for (Long id : ids) {
+            AdoptionApply apply = getById(id);
+            if (apply == null) {
+                log.warn("批量审核跳过不存在的申请: applyId={}", id);
+                continue;
+            }
+            if (!"待审核".equals(apply.getStatus())) {
+                log.warn("批量审核跳过敏付审核的申请: applyId={}, currentStatus={}", id, apply.getStatus());
+                continue;
+            }
+            apply.setStatus(status);
+            apply.setReviewComment(comment);
+            apply.setReviewerId(reviewerId);
+            apply.setReviewTime(LocalDateTime.now());
+            updateById(apply);
+
+            // 审核通过后自动将动物状态变更为已领养
+            if ("审核通过".equals(status)) {
+                animalService.updateStatus(apply.getAnimalId(), "已领养");
+            }
+
+            // 发送审核结果通知
+            try {
+                String msgTitle = "领养申请审核结果";
+                String msgContent = "审核通过".equals(status)
+                        ? "您的领养申请已审核通过，请等待后续联系。"
+                        : "您的领养申请未通过审核，原因：" + (comment != null ? comment : "未填写");
+                messageService.sendMessage(apply.getUserId(), msgTitle, msgContent, "ADOPTION", apply.getId(), "ADOPTION_APPLY");
+            } catch (Exception e) {
+                log.warn("批量审核发送消息失败: applyId={}, userId={}", id, apply.getUserId(), e);
+            }
+
+            successCount++;
+        }
+        log.info("管理员 {} 批量审核领养申请: ids={}, status={}, 成功数量={}", reviewerId, ids, status, successCount);
+    }
+}

@@ -1,0 +1,181 @@
+<template>
+  <div class="page">
+    <van-nav-bar title="申请详情" left-text="返回" left-arrow @click-left="$router.back()" placeholder />
+
+    <div v-if="loading" class="status-container">
+      <van-loading type="spinner" size="32" />
+      <p>加载中...</p>
+    </div>
+
+    <div v-else-if="error" class="status-container">
+      <van-empty description="加载失败，请稍后重试">
+        <van-button type="primary" size="small" @click="fetchDetail">重试</van-button>
+      </van-empty>
+    </div>
+
+    <div v-else-if="detail" class="detail-container">
+      <!-- 状态卡片 -->
+      <div class="status-card">
+        <van-tag :type="statusTagType(detail.status)" size="medium">{{ detail.status }}</van-tag>
+      </div>
+
+      <!-- 申请人信息 -->
+      <van-cell-group inset class="detail-group">
+        <van-cell title="申请人" :value="detail.applicantName || '-'" />
+        <van-cell title="联系电话" :value="detail.phone || '-'" />
+        <van-cell title="邮箱" :value="detail.email || '-'" />
+        <van-cell title="居住地址" :value="detail.address || '-'" />
+        <van-cell title="住房类型" :value="detail.housingType || '-'" />
+        <van-cell title="养宠经验" :value="detail.hasExperience || '-'" />
+      </van-cell-group>
+
+      <!-- 动物信息 -->
+      <van-cell-group inset class="detail-group">
+        <van-cell title="动物ID" :value="detail.animalId ? `#${detail.animalId}` : '-'" />
+      </van-cell-group>
+
+      <!-- 申请理由 -->
+      <div class="detail-section">
+        <h4>申请理由</h4>
+        <p class="reason-text">{{ detail.reason || '无' }}</p>
+      </div>
+
+      <!-- 审核意见 -->
+      <div class="detail-section" v-if="detail.reviewComment || detail.reviewTime">
+        <h4>审核意见</h4>
+        <p class="reason-text">{{ detail.reviewComment || '无' }}</p>
+        <p class="review-time" v-if="detail.reviewTime">审核时间：{{ formatDateTime(detail.reviewTime) }}</p>
+      </div>
+
+      <!-- 提交时间 -->
+      <div class="detail-section">
+        <p class="submit-time">提交时间：{{ formatDateTime(detail.createTime) }}</p>
+      </div>
+
+      <!-- 撤回按钮（仅待审核状态显示） -->
+      <div class="action-footer" v-if="detail.status === '待审核'">
+        <van-button round block type="danger" :loading="canceling" @click="handleCancel">
+          撤回申请
+        </van-button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { showDialog, showSuccessToast } from 'vant'
+import { getAdoptionDetail, cancelAdoption } from '@/api/adoption'
+import { formatDateTime } from '@/utils/format'
+
+const route = useRoute()
+const router = useRouter()
+const id = route.params.id
+
+const detail = ref(null)
+const loading = ref(false)
+const error = ref(false)
+const canceling = ref(false)
+
+function statusTagType(status) {
+  if (status === '审核通过' || status === '已签署协议') return 'success'
+  if (status === '已拒绝') return 'danger'
+  if (status === '已撤回') return 'warning'
+  return 'primary'
+}
+
+async function fetchDetail() {
+  loading.value = true
+  error.value = false
+  try {
+    const res = await getAdoptionDetail(id)
+    if (res.code === 200) {
+      detail.value = res.data
+    }
+  } catch {
+    error.value = true
+  } finally {
+    loading.value = false
+  }
+}
+
+async function handleCancel() {
+  try {
+    await showDialog({
+      title: '提示',
+      message: '确定要撤回该申请吗？'
+    })
+  } catch {
+    return
+  }
+  canceling.value = true
+  try {
+    const res = await cancelAdoption(id)
+    if (res.code === 200) {
+      showSuccessToast('已撤回申请')
+      fetchDetail()
+    }
+  } catch (error) {
+    console.error('撤回失败:', error)
+  } finally {
+    canceling.value = false
+  }
+}
+
+fetchDetail()
+</script>
+
+<style scoped>
+.status-container {
+  padding: 60px 0;
+  text-align: center;
+}
+.status-container p {
+  color: #969799;
+  margin-top: 8px;
+}
+.detail-container {
+  padding-bottom: 80px;
+}
+.status-card {
+  display: flex;
+  justify-content: center;
+  padding: 24px 16px;
+}
+.detail-group {
+  margin-top: 12px;
+}
+.detail-section {
+  margin-top: 16px;
+  padding: 0 16px;
+}
+.detail-section h4 {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+.reason-text {
+  color: #666;
+  line-height: 1.6;
+  font-size: 14px;
+  margin: 0;
+  padding: 12px;
+  background: #f7f8fa;
+  border-radius: 8px;
+}
+.review-time,
+.submit-time {
+  font-size: 12px;
+  color: #969799;
+  margin-top: 8px;
+}
+.action-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12px 16px;
+  background: #fff;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
+}
+</style>

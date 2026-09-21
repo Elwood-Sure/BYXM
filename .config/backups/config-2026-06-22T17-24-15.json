@@ -1,0 +1,40 @@
+{
+  "upstream": [],
+  "responsesUpstream": [
+    {
+      "baseUrl": "https://cloud.siliconflow.cn",
+      "baseUrls": [
+        "https://cloud.siliconflow.cn"
+      ],
+      "apiKeys": [
+        "sk-zknbqzitpqnpmhurbndrucjgpenpvsljtugpbsectgxsgmtw"
+      ],
+      "serviceType": "openai",
+      "name": "cloud-siliconflow-pp6ujs",
+      "defaultCapability": {},
+      "priority": 1,
+      "status": "active",
+      "promotionUntil": "2026-06-22T17:29:10.1901725+08:00"
+    },
+    {
+      "baseUrl": "https://api.deepseek.com",
+      "apiKeys": [
+        "sk-c55c51586a20495db5972e37fd015227"
+      ],
+      "serviceType": "responses",
+      "name": "deepseek-oszy6i",
+      "defaultCapability": {},
+      "reasoningParamStyle": "reasoning",
+      "codexToolCompat": false,
+      "priority": 2,
+      "status": "active",
+      "autoBlacklistBalance": true,
+      "normalizeMetadataUserId": true,
+      "stripBillingHeader": false,
+      "rateLimitAutoFromHeaders": true
+    }
+  ],
+  "geminiUpstream": [],
+  "contextRouting": {},
+  "fuzzyModeEnabled": true
+}

@@ -1,0 +1,48 @@
+package com.strayanimal.entity;
+
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.Data;
+import java.time.LocalDateTime;
+
+/**
+ * 领养申请实体
+ */
+@Data
+@TableName("adoption_apply")
+public class AdoptionApply {
+
+    @TableId(type = IdType.AUTO)
+    private Long id;
+
+    private Long animalId;
+
+    private Long userId;
+
+    private String applicantName;
+
+    private String phone;
+
+    private String email;
+
+    private String address;
+
+    private String housingType;
+
+    private String hasExperience;
+
+    private String reason;
+
+    private String status;
+
+    private String reviewComment;
+
+    private Long reviewerId;
+
+    @TableField(fill = FieldFill.INSERT)
+    private LocalDateTime createTime;
+
+    private LocalDateTime reviewTime;
+
+    @TableField(fill = FieldFill.INSERT_UPDATE)
+    private LocalDateTime updateTime;
+}

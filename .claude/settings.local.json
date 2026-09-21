@@ -1,0 +1,26 @@
+{
+  "verbose": true,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write|MultiEdit|Bash|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/loop_detector.py\""
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-ChildItem -Path \"D:\\\\毕业项目\\\\backend\\\\src\\\\main\\\\resources\" -File -Recurse | ForEach-Object { $_.FullName.Replace\\(\"D:\\\\毕业项目\\\\backend\\\\\", \"\"\\) })",
+      "PowerShell(Get-ChildItem -Path \"D:\\\\毕业项目\\\\backend\\\\src\\\\main\\\\resources\\\\mapper\" -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName.Replace\\(\"D:\\\\毕业项目\\\\backend\\\\\", \"\"\\) })",
+      "PowerShell(Get-ChildItem \"D:\\\\毕业项目\" | Where-Object { -not $_.PSIsContainer } | Select-Object Name, Length, LastWriteTime)",
+      "PowerShell(Test-Path *)",
+      "PowerShell(Get-ChildItem -Recurse -File \"D:\\\\毕业项目\\\\frontend-admin\\\\src\" | ForEach-Object { $_.FullName.Replace\\(\"D:\\\\毕业项目\\\\frontend-admin\\\\src\\\\\", \"src/\"\\) })",
+      "PowerShell(Write-Host \"=== 回收站 ===\"; \\(New-Object -ComObject Shell.Application\\).NameSpace\\(0x0a\\).Items\\(\\) | ForEach-Object { \"$\\($_.Name\\) | $\\($_.Size\\) bytes\" }; Write-Host \"--- 回收站扫描完成 ---\")"
+    ]
+  }
+}
