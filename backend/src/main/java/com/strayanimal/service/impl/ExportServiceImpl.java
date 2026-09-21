@@ -94,10 +94,11 @@ public class ExportServiceImpl implements ExportService {
                     .collect(Collectors.toMap(Animal::getId, Animal::getName));
         }
 
+        final Map<Long, String> finalAnimalNameMap = animalNameMap;
         List<AdoptionExcelVO> dataList = list.stream().map(apply -> {
             AdoptionExcelVO vo = new AdoptionExcelVO();
             BeanUtils.copyProperties(apply, vo);
-            vo.setAnimalName(animalNameMap.getOrDefault(apply.getAnimalId(), ""));
+            vo.setAnimalName(finalAnimalNameMap.getOrDefault(apply.getAnimalId(), ""));
             return vo;
         }).collect(Collectors.toList());
 
