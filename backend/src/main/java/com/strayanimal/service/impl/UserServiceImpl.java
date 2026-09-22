@@ -248,13 +248,58 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    public void deleteUser(Long id) {
+        // 安全加固（SEC-7）：禁止删除当前登录账号
+        Long currentId = SecurityUtil.getCurrentUserId();
+        if (currentId != null && currentId.equals(id)) {
+            throw new BusinessException(400, "不能删除当前登录账号");
+        }
+        User user = getById(id);
+        if (user == null) {
+            throw new BusinessException(404, "用户不存在");
+        }
+        // 安全加固（SEC-7）：禁止删除最后一个超级管理员
+        if ("SUPER_ADMIN".equals(user.getRole())) {
+            long superCount = count(new LambdaQueryWrapper<User>()
+                    .eq(User::getRole, "SUPER_ADMIN"));
+            if (superCount <= 1) {
+                throw new BusinessException(400, "不能删除最后一个超级管理员账号");
+            }
+        }
+        removeById(id);
+        log.info("超级管理员 {} 删除用户: userId={}, username={}",
+                SecurityUtil.getCurrentUsername(), id, user.getUsername());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
     public void batchRemove(List<Long> ids) {
         if (CollectionUtils.isEmpty(ids)) {
             return;
         }
+        // 安全加固（SEC-7）：禁止批量删除中包含当前登录账号
+        Long currentId = SecurityUtil.getCurrentUserId();
+        if (currentId != null && ids.contains(currentId)) {
+            throw new BusinessException(400, "不能删除当前登录账号");
+        }
+        List<User> users = listByIds(ids);
+        if (users.size() != ids.size()) {
+            throw new BusinessException(404, "部分用户不存在，请刷新后重试");
+        }
+        // 安全加固（SEC-7）：批量删除不得包含全部超级管理员，至少保留一个
+        long superInBatch = users.stream()
+                .filter(u -> "SUPER_ADMIN".equals(u.getRole()))
+                .count();
+        if (superInBatch > 0) {
+            long superCount = count(new LambdaQueryWrapper<User>()
+                    .eq(User::getRole, "SUPER_ADMIN"));
+            if (superCount <= superInBatch) {
+                throw new BusinessException(400, "不能删除所有超级管理员账号，至少保留一个");
+            }
+        }
         removeByIds(ids);
-        log.info("管理员 {} 批量删除用户: ids={}, count={}",
-                SecurityUtil.getCurrentUserId(), ids, ids.size());
+        log.info("超级管理员 {} 批量删除用户: ids={}, count={}",
+                SecurityUtil.getCurrentUsername(), ids, ids.size());
     }
 
     @Override

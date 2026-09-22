@@ -111,6 +111,7 @@ import request from '@/api/request'
 import { loadAMap, createMap, isValidCoord } from '@/utils/amap'
 import { useFavoriteStore } from '@/stores/favorite'
 import { showToast } from 'vant'
+import { assetUrl } from '@/utils/assetUrl'
 
 const route = useRoute()
 const router = useRouter()
@@ -137,7 +138,7 @@ const hasCoord = computed(() => {
 
 const imageList = computed(() => {
   if (!animal.value?.imageUrls) return []
-  return animal.value.imageUrls.split(',').filter(Boolean)
+  return animal.value.imageUrls.split(',').filter(Boolean).map(assetUrl)
 })
 
 // 分享选项

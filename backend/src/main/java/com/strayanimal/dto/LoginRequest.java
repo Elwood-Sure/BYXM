@@ -16,12 +16,14 @@ public class LoginRequest {
     private String password;
 
     /**
-     * 图形验证码 Key（可选，不传则跳过图形验证码校验）
+     * 图形验证码 Key（必填，登录强制校验图形验证码，防止撞库）
      */
+    @NotBlank(message = "图形验证码不能为空")
     private String captchaKey;
 
     /**
-     * 图形验证码值（可选，需与 captchaKey 配合使用）
+     * 图形验证码值（必填，需与 captchaKey 配合使用）
      */
+    @NotBlank(message = "图形验证码不能为空")
     private String captchaCode;
 }

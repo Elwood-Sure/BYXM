@@ -55,7 +55,7 @@
           </div>
           <el-image
             v-if="news.coverUrl"
-            :src="news.coverUrl"
+            :src="assetUrl(news.coverUrl)"
             fit="cover"
             class="news-cover"
           >
@@ -65,7 +65,7 @@
               </div>
             </template>
           </el-image>
-          <div class="news-body" v-html="news.content"></div>
+          <div class="news-body" v-html="sanitizeHtml(news.content)"></div>
         </template>
       </div>
     </el-main>
@@ -84,6 +84,8 @@ import { getNewsDetailApi } from '@/api/news'
 import { formatDateTime } from '@/utils/format'
 import { ElMessageBox } from 'element-plus'
 import { ArrowDown, Picture } from '@element-plus/icons-vue'
+import { assetUrl } from '@/utils/assetUrl'
+import { sanitizeHtml } from '@/utils/sanitize'
 
 const route = useRoute()
 const router = useRouter()

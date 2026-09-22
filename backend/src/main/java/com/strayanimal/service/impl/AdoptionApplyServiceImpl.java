@@ -117,12 +117,16 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
         apply.setReviewComment(comment);
         apply.setReviewerId(SecurityUtil.getCurrentUserId());
         apply.setReviewTime(LocalDateTime.now());
-        updateById(apply);
 
-        // 审核通过后自动将动物状态变更为已领养
+        // 审核通过前校验动物当前状态：仅「待领养」可流转，并发下防止多份申请重复置为已领养
         if ("审核通过".equals(status)) {
-            animalService.updateStatus(apply.getAnimalId(), "已领养");
+            boolean adopted = animalService.markAdoptedIfPending(apply.getAnimalId());
+            if (!adopted) {
+                throw new BusinessException(4001, "该动物当前状态不可领养，可能已被其他申请领养，请刷新后重试");
+            }
         }
+
+        updateById(apply);
 
         // 发送审核结果通知
         try {
@@ -188,26 +192,33 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
         }
         Long reviewerId = SecurityUtil.getCurrentUserId();
         int successCount = 0;
+        int failedCount = 0;
         for (Long id : ids) {
             AdoptionApply apply = getById(id);
             if (apply == null) {
                 log.warn("批量审核跳过不存在的申请: applyId={}", id);
+                failedCount++;
                 continue;
             }
             if (!"待审核".equals(apply.getStatus())) {
-                log.warn("批量审核跳过敏付审核的申请: applyId={}, currentStatus={}", id, apply.getStatus());
+                log.warn("批量审核跳过非待审核的申请: applyId={}, currentStatus={}", id, apply.getStatus());
+                failedCount++;
                 continue;
+            }
+            // 审核通过前校验动物当前状态：仅「待领养」可流转，并发防护
+            if ("审核通过".equals(status)) {
+                boolean adopted = animalService.markAdoptedIfPending(apply.getAnimalId());
+                if (!adopted) {
+                    log.warn("批量审核跳过：动物状态非待领养，可能已被其他申请领养, applyId={}, animalId={}", id, apply.getAnimalId());
+                    failedCount++;
+                    continue;
+                }
             }
             apply.setStatus(status);
             apply.setReviewComment(comment);
             apply.setReviewerId(reviewerId);
             apply.setReviewTime(LocalDateTime.now());
             updateById(apply);
-
-            // 审核通过后自动将动物状态变更为已领养
-            if ("审核通过".equals(status)) {
-                animalService.updateStatus(apply.getAnimalId(), "已领养");
-            }
 
             // 发送审核结果通知
             try {
@@ -222,6 +233,6 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
 
             successCount++;
         }
-        log.info("管理员 {} 批量审核领养申请: ids={}, status={}, 成功数量={}", reviewerId, ids, status, successCount);
+        log.info("管理员 {} 批量审核领养申请: ids={}, status={}, 成功数量={}, 失败/跳过数量={}", reviewerId, ids, status, successCount, failedCount);
     }
 }

@@ -2,6 +2,7 @@ package com.strayanimal.common;
 
 import com.strayanimal.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.security.SecureRandom;
@@ -15,6 +16,7 @@ import java.security.SecureRandom;
  */
 @Component
 @RequiredArgsConstructor
+@Slf4j
 public class VerificationCodeService {
 
     private final RedisService redisService;
@@ -24,6 +26,12 @@ public class VerificationCodeService {
 
     /** 发送冷却前缀（防刷） */
     private static final String COOLDOWN_PREFIX = "sms:cooldown:";
+
+    /** 验证失败计数前缀（防暴力） */
+    private static final String FAIL_PREFIX = "sms:fail:";
+
+    /** 连续失败次数上限，达到后作废验证码 */
+    private static final int MAX_FAIL_TIMES = 5;
 
     /** 验证码有效时长（秒），5 分钟 */
     private static final long CODE_TTL_SECONDS = 300;
@@ -35,9 +43,12 @@ public class VerificationCodeService {
 
     /**
      * 生成 6 位数字验证码并写入 Redis。
+     * <p>
+     * 注意：返回的验证码仅供服务端日志/调试使用，<b>严禁</b>通过任何接口响应返回给调用方。
+     * 生产环境必须通过短信通道下发。
      *
      * @param phone 手机号（作为 key 维度）
-     * @return 生成的验证码
+     * @return 生成的验证码（仅用于服务端日志，不对外暴露）
      * @throws BusinessException 60 秒冷却期内重复发送
      */
     public String sendVerificationCode(String phone) {
@@ -48,12 +59,16 @@ public class VerificationCodeService {
         String code = String.format("%06d", RANDOM.nextInt(1_000_000));
         redisService.set(CODE_PREFIX + phone, code, CODE_TTL_SECONDS);
         redisService.set(cooldownKey, "1", COOLDOWN_TTL_SECONDS);
-        // 生产环境应通过短信通道发送；本项目为演示，直接返回便于联调
+        // 生产环境应通过短信通道发送；演示环境仅记录日志，供联调核对
+        log.info("短信验证码已生成: phone={}, code={}", phone, code);
         return code;
     }
 
     /**
      * 校验验证码。
+     * <p>
+     * 校验通过后验证码立即作废（防止重放）；连续失败达到上限后验证码作废，
+     * 调用方需重新发送验证码。
      *
      * @param phone 手机号
      * @param code  用户输入的验证码
@@ -63,10 +78,28 @@ public class VerificationCodeService {
         String key = CODE_PREFIX + phone;
         String saved = redisService.get(key);
         if (saved == null || !saved.equals(code)) {
+            // 验证码不存在或输入错误：累计失败次数，超过上限后作废验证码，防止暴力尝试
+            String failKey = FAIL_PREFIX + phone;
+            int failCount = 1;
+            String failCountStr = redisService.get(failKey);
+            if (failCountStr != null) {
+                try {
+                    failCount = Integer.parseInt(failCountStr) + 1;
+                } catch (NumberFormatException ignored) {
+                    failCount = 1;
+                }
+            }
+            redisService.set(failKey, String.valueOf(failCount), CODE_TTL_SECONDS);
+            if (failCount >= MAX_FAIL_TIMES) {
+                redisService.delete(key);
+                redisService.delete(failKey);
+                log.warn("验证码连续失败次数过多，已作废: phone={}", phone);
+            }
             return false;
         }
-        // 校验通过立即作废，防止重放
+        // 校验通过立即作废，防止重放；同时清除失败计数
         redisService.delete(key);
+        redisService.delete(FAIL_PREFIX + phone);
         return true;
     }
 }

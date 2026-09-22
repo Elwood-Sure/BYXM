@@ -17,7 +17,7 @@
               >
                 <van-image
                   v-if="form.avatarUrl"
-                  :src="form.avatarUrl"
+                  :src="assetUrl(form.avatarUrl)"
                   round
                   width="48"
                   height="48"
@@ -72,6 +72,7 @@ import { showToast } from 'vant'
 import { useUserStore } from '@/stores/user'
 import { useRouter } from 'vue-router'
 import { uploadImage } from '@/api/file'
+import { assetUrl } from '@/utils/assetUrl'
 
 const userStore = useUserStore()
 const router = useRouter()

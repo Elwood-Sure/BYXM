@@ -31,7 +31,7 @@
       <el-carousel v-if="banners.length > 0" height="360px" :interval="4000" arrow="always">
         <el-carousel-item v-for="(item, index) in banners" :key="index">
           <div class="banner-item" @click="handleBannerClick(item)">
-            <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.title" class="banner-image" />
+            <img v-if="item.imageUrl" :src="assetUrl(item.imageUrl)" :alt="item.title" class="banner-image" />
             <div v-else class="banner-placeholder" :style="{ backgroundColor: item.color || '#409eff' }">
               <h2>{{ item.title }}</h2>
               <p v-if="item.desc">{{ item.desc }}</p>
@@ -58,7 +58,7 @@
           @click="goDetail(animal.id)"
         >
           <el-image
-            :src="animal.coverImage || ''"
+            :src="assetUrl(animal.coverImage || '')"
             fit="cover"
             class="animal-image"
           >
@@ -93,7 +93,7 @@
         >
           <el-image
             v-if="item.coverUrl"
-            :src="item.coverUrl"
+            :src="assetUrl(item.coverUrl)"
             fit="cover"
             class="news-cover"
           >
@@ -132,6 +132,7 @@ import { getBannerListApi } from '@/api/banner'
 import { formatDate } from '@/utils/format'
 import { ElMessageBox } from 'element-plus'
 import { ArrowDown, Picture } from '@element-plus/icons-vue'
+import { assetUrl } from '@/utils/assetUrl'
 
 const router = useRouter()
 const userStore = useUserStore()

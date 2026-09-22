@@ -147,6 +147,7 @@ import { getRescueListApi, getRescueDetailApi, handleRescueApi, resolveRescueApi
 import { useMobile } from '@/composables/useMobile'
 import { downloadBlob } from '@/utils/download'
 import SearchForm from '@/components/SearchForm.vue'
+import { assetUrl } from '@/utils/assetUrl'
 
 const { isMobile } = useMobile()
 
@@ -214,7 +215,7 @@ const currentRow = ref(null)
 const imageList = computed(() => {
   if (!currentRow.value) return []
   const images = currentRow.value.images || currentRow.value.sceneImages || currentRow.value.imageUrls || []
-  return Array.isArray(images) ? images : (images ? [images] : [])
+  return (Array.isArray(images) ? images : (images ? [images] : [])).map(assetUrl)
 })
 
 const openDetail = async (row) => {

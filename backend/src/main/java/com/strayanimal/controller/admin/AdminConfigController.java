@@ -44,8 +44,8 @@ public class AdminConfigController {
     @Operation(summary = "批量更新配置")
     @PostMapping("/batch")
     @LogOperation(action = "批量更新系统配置", targetType = "config")
-    public Result<Void> batchUpdateConfig(@RequestBody Map<String, String> configs) {
-        systemConfigService.batchUpdateConfig(configs);
-        return Result.ok("配置批量更新成功", null);
+    public Result<Map<String, Object>> batchUpdateConfig(@RequestBody Map<String, String> configs) {
+        Map<String, Object> result = systemConfigService.batchUpdateConfig(configs);
+        return Result.ok(result);
     }
 }

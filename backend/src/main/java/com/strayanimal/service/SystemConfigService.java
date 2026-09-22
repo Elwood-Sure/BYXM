@@ -19,14 +19,16 @@ public interface SystemConfigService extends IService<SystemConfig> {
     String getConfigValue(String key);
 
     /**
-     * 更新单个配置
+     * 更新单个配置（不存在则插入，upsert 语义）
      */
     void updateConfig(String key, String value);
 
     /**
-     * 批量更新配置
+     * 批量更新配置（upsert 语义）。
+     *
+     * @return 更新结果明细：{"updatedKeys": [已更新键], "insertedKeys": [新增键]}
      */
-    void batchUpdateConfig(Map<String, String> configs);
+    Map<String, Object> batchUpdateConfig(Map<String, String> configs);
 
     /**
      * 获取全部配置列表

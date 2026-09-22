@@ -138,6 +138,7 @@ import { ElMessage } from 'element-plus'
 import request from '@/api/request'
 import { Loading, Picture, Star, StarFilled, Share } from '@element-plus/icons-vue'
 import ShareDialog from '@/components/ShareDialog.vue'
+import { assetUrl } from '@/utils/assetUrl'
 
 const route = useRoute()
 const router = useRouter()
@@ -152,7 +153,7 @@ const favoriteLoading = ref(false)
 
 const imageList = computed(() => {
   if (!animal.value?.imageUrls) return []
-  return animal.value.imageUrls.split(',').filter(Boolean)
+  return animal.value.imageUrls.split(',').filter(Boolean).map(assetUrl)
 })
 
 async function checkPendingApply() {

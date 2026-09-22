@@ -93,7 +93,7 @@
           shadow="hover"
           @click="goDetail(animal.id)"
         >
-          <el-image :src="animal.coverImage || ''" fit="cover" class="animal-image">
+          <el-image :src="assetUrl(animal.coverImage || '')" fit="cover" class="animal-image">
             <template #error>
               <div class="image-placeholder">
                 <el-icon><Picture /></el-icon>
@@ -133,6 +133,7 @@ import { useUserStore } from '@/stores/user'
 import { getAnimalListApi } from '@/api/animal'
 import { ElMessageBox } from 'element-plus'
 import { ArrowDown, Picture } from '@element-plus/icons-vue'
+import { assetUrl } from '@/utils/assetUrl'
 
 const router = useRouter()
 const userStore = useUserStore()

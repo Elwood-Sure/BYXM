@@ -86,7 +86,7 @@
             <div class="news-body">
               <el-image
                 v-if="item.coverUrl"
-                :src="item.coverUrl"
+                :src="assetUrl(item.coverUrl)"
                 fit="cover"
                 class="news-cover"
               >
@@ -136,6 +136,7 @@ import { getNewsListApi } from '@/api/news'
 import { formatDate } from '@/utils/format'
 import { ElMessageBox } from 'element-plus'
 import { ArrowDown, Picture, Search } from '@element-plus/icons-vue'
+import { assetUrl } from '@/utils/assetUrl'
 
 const router = useRouter()
 const userStore = useUserStore()

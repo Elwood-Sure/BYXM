@@ -32,8 +32,8 @@
           <template #default="{ row }">
             <el-image
               v-if="row.imageUrl"
-              :src="row.imageUrl"
-              :preview-src-list="[row.imageUrl]"
+              :src="assetUrl(row.imageUrl)"
+              :preview-src-list="[assetUrl(row.imageUrl)]"
               fit="cover"
               style="width: 80px; height: 45px; border-radius: 4px"
             />
@@ -146,6 +146,7 @@ import PageCard from '@/components/PageCard.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import { getToken } from '@/utils/auth'
 import { useMobile } from '@/composables/useMobile'
+import { assetUrl } from '@/utils/assetUrl'
 import {
   getBannerListApi,
   addBannerApi,

@@ -20,7 +20,7 @@
         <span>{{ formatDateTime(message.createTime) }}</span>
       </div>
 
-      <div class="message-body" v-html="message.content"></div>
+      <div class="message-body" v-html="sanitizeHtml(message.content)"></div>
 
       <!-- 关联业务按钮 -->
       <div v-if="hasRelated" class="related-footer">
@@ -40,6 +40,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { getMessageDetailApi, markReadApi } from '@/api/message'
 import { formatDateTime } from '@/utils/format'
 import { useMessageStore } from '@/stores/message'
+import { sanitizeHtml } from '@/utils/sanitize'
 
 const route = useRoute()
 const router = useRouter()

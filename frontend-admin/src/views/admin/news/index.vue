@@ -97,7 +97,7 @@
           <RichEditor v-model:value="form.content" :height="400" placeholder="请输入资讯正文内容..." />
         </el-form-item>
         <el-form-item label="封面图">
-          <el-upload action="/api/admin/upload" list-type="picture-card" :headers="uploadHeaders"
+          <el-upload action="/api/admin/file/upload" list-type="picture-card" :headers="uploadHeaders"
             :on-success="handleUploadSuccess" :on-remove="handleUploadRemove" accept="image/*">
             <el-icon><Plus /></el-icon>
           </el-upload>

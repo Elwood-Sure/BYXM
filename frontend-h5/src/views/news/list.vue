@@ -40,7 +40,7 @@
           >
             <van-image
               v-if="item.coverUrl"
-              :src="item.coverUrl"
+              :src="assetUrl(item.coverUrl)"
               class="news-cover"
               fit="cover"
               lazy-load
@@ -65,6 +65,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { getNewsListApi } from '@/api/news'
 import { formatDate } from '@/utils/format'
+import { assetUrl } from '@/utils/assetUrl'
 
 const router = useRouter()
 const keyword = ref('')

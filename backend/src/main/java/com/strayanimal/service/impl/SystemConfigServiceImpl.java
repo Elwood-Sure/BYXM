@@ -38,10 +38,21 @@ public class SystemConfigServiceImpl extends ServiceImpl<SystemConfigMapper, Sys
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateConfig(String key, String value) {
+        if (key == null || key.trim().isEmpty()) {
+            throw new BusinessException(400, "配置键不能为空");
+        }
         SystemConfig config = getOne(new LambdaQueryWrapper<SystemConfig>()
                 .eq(SystemConfig::getConfigKey, key));
         if (config == null) {
-            throw new BusinessException(404, "配置项不存在: " + key);
+            // upsert：键不存在则插入，避免前后端键契约不一致导致保存失败（BL-1/DC-3）
+            config = new SystemConfig();
+            config.setConfigKey(key);
+            config.setConfigValue(value);
+            config.setConfigName(key);
+            config.setConfigType("text");
+            save(config);
+            log.info("新增系统配置: key={}, value={}", key, value);
+            return;
         }
         config.setConfigValue(value);
         updateById(config);
@@ -50,14 +61,29 @@ public class SystemConfigServiceImpl extends ServiceImpl<SystemConfigMapper, Sys
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void batchUpdateConfig(Map<String, String> configs) {
+    public Map<String, Object> batchUpdateConfig(Map<String, String> configs) {
         if (configs == null || configs.isEmpty()) {
-            return;
+            return Map.of("updatedKeys", List.of(), "insertedKeys", List.of());
         }
+        List<String> updatedKeys = new java.util.ArrayList<>();
+        List<String> insertedKeys = new java.util.ArrayList<>();
         for (Map.Entry<String, String> entry : configs.entrySet()) {
-            updateConfig(entry.getKey(), entry.getValue());
+            String key = entry.getKey();
+            String value = entry.getValue();
+            boolean exists = getOne(new LambdaQueryWrapper<SystemConfig>()
+                    .eq(SystemConfig::getConfigKey, key)) != null;
+            updateConfig(key, value);
+            if (exists) {
+                updatedKeys.add(key);
+            } else {
+                insertedKeys.add(key);
+            }
         }
-        log.info("批量更新系统配置: count={}", configs.size());
+        log.info("批量更新系统配置: updated={}, inserted={}", updatedKeys, insertedKeys);
+        Map<String, Object> result = new HashMap<>();
+        result.put("updatedKeys", updatedKeys);
+        result.put("insertedKeys", insertedKeys);
+        return result;
     }
 
     @Override

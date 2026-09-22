@@ -10,7 +10,7 @@
           <span class="detail-time">{{ formatDateTime(message.createTime) }}</span>
         </div>
       </div>
-      <div class="detail-content" v-html="message.content"></div>
+      <div class="detail-content" v-html="sanitizeHtml(message.content)"></div>
     </div>
     <div v-else class="detail-empty">
       <el-empty description="加载中..." :image-size="60" />
@@ -33,6 +33,7 @@ import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { getMessageDetailApi, markReadApi } from '@/api/message'
 import { formatDateTime } from '@/utils/format'
+import { sanitizeHtml } from '@/utils/sanitize'
 
 const props = defineProps({
   modelValue: {

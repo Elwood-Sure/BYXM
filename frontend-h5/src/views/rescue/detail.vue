@@ -72,6 +72,7 @@ import { useRoute } from 'vue-router'
 import { getRescueDetail } from '@/api/rescue'
 import { formatDateTime } from '@/utils/format'
 import { loadAMap, createMap, isValidCoord } from '@/utils/amap'
+import { assetUrl } from '@/utils/assetUrl'
 
 const route = useRoute()
 const id = route.params.id
@@ -93,10 +94,10 @@ const hasCoord = computed(() => {
 const imageList = computed(() => {
   if (!detail.value?.images) return []
   if (Array.isArray(detail.value.images)) {
-    return detail.value.images.filter(Boolean)
+    return detail.value.images.filter(Boolean).map(assetUrl)
   }
   if (typeof detail.value.images === 'string') {
-    return detail.value.images.split(',').filter(Boolean)
+    return detail.value.images.split(',').filter(Boolean).map(assetUrl)
   }
   return []
 })

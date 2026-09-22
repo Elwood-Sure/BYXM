@@ -66,7 +66,7 @@
 
           <el-dropdown trigger="click">
             <span class="user-dropdown">
-              <el-avatar :size="28" :src="userStore.userInfo?.avatarUrl || ''">
+              <el-avatar :size="28" :src="assetUrl(userStore.userInfo?.avatarUrl || '')">
                 {{ (userStore.userInfo?.username || '用').charAt(0) }}
               </el-avatar>
               <span class="username">{{ userStore.userInfo?.username || '用户' }}</span>
@@ -115,6 +115,7 @@ import {
   markReadApi
 } from '@/api/message'
 import { formatDateTime } from '@/utils/format'
+import { assetUrl } from '@/utils/assetUrl'
 
 const router = useRouter()
 const userStore = useUserStore()

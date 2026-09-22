@@ -88,8 +88,9 @@ public class AdminUserController {
     @Operation(summary = "删除用户（逻辑删除）")
     @DeleteMapping("/{id}")
     @LogOperation(action = "删除用户", targetType = "user")
+    @RequireRole({"SUPER_ADMIN"})
     public Result<Void> delete(@PathVariable Long id) {
-        userService.removeById(id);
+        userService.deleteUser(id);
         return Result.ok("用户已删除", null);
     }
 
@@ -104,6 +105,7 @@ public class AdminUserController {
     @Operation(summary = "批量删除用户")
     @PostMapping("/batch/remove")
     @LogOperation(action = "批量删除用户", targetType = "user")
+    @RequireRole({"SUPER_ADMIN"})
     public Result<Void> batchRemove(@Valid @RequestBody BatchOperationDTO dto) {
         userService.batchRemove(dto.getIds());
         return Result.ok();

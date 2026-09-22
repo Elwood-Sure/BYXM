@@ -47,10 +47,10 @@
           <el-input v-model="form.contact_email" placeholder="请输入联系邮箱" />
         </el-form-item>
         <el-form-item label="平台地址">
-          <el-input v-model="form.platform_address" placeholder="请输入平台地址" />
+          <el-input v-model="form.address" placeholder="请输入平台地址" />
         </el-form-item>
         <el-form-item label="ICP备案号">
-          <el-input v-model="form.icp_number" placeholder="请输入ICP备案号" />
+          <el-input v-model="form.icp" placeholder="请输入ICP备案号" />
         </el-form-item>
       </el-form>
     </PageCard>
@@ -59,7 +59,7 @@
     <PageCard title="功能设置" class="settings-card">
       <el-form :model="form" label-width="100px" class="settings-form">
         <el-form-item label="开放注册">
-          <el-switch v-model="form.open_registration" active-text="开启" inactive-text="关闭" />
+          <el-switch v-model="form.enable_register" active-text="开启" inactive-text="关闭" />
         </el-form-item>
         <el-form-item label="领养须知">
           <el-input
@@ -109,9 +109,9 @@ const form = reactive({
   default_avatar: '',
   contact_phone: '',
   contact_email: '',
-  platform_address: '',
-  icp_number: '',
-  open_registration: false,
+  address: '',
+  icp: '',
+  enable_register: false,
   adoption_notice: '',
   rescue_notice: ''
 })
@@ -123,15 +123,22 @@ const fetchConfig = async () => {
   try {
     const res = await getConfigListApi()
     if (res.code === 200) {
-      const data = res.data || {}
+      // 后端 /api/admin/config/list 返回 SystemConfig 数组，转为 key->value Map（BL-1/DC-3）
+      const list = Array.isArray(res.data) ? res.data : []
+      const data = {}
+      list.forEach((item) => {
+        if (item && item.configKey) {
+          data[item.configKey] = item.configValue
+        }
+      })
       form.site_name = data.site_name || ''
       form.site_description = data.site_description || ''
       form.default_avatar = data.default_avatar || ''
       form.contact_phone = data.contact_phone || ''
       form.contact_email = data.contact_email || ''
-      form.platform_address = data.platform_address || ''
-      form.icp_number = data.icp_number || ''
-      form.open_registration = data.open_registration === 'true' || data.open_registration === true
+      form.address = data.address || ''
+      form.icp = data.icp || ''
+      form.enable_register = data.enable_register === 'true' || data.enable_register === true
       form.adoption_notice = data.adoption_notice || ''
       form.rescue_notice = data.rescue_notice || ''
 
@@ -165,9 +172,9 @@ const handleSave = async () => {
       default_avatar: form.default_avatar,
       contact_phone: form.contact_phone,
       contact_email: form.contact_email,
-      platform_address: form.platform_address,
-      icp_number: form.icp_number,
-      open_registration: String(form.open_registration),
+      address: form.address,
+      icp: form.icp,
+      enable_register: String(form.enable_register),
       adoption_notice: form.adoption_notice,
       rescue_notice: form.rescue_notice
     }

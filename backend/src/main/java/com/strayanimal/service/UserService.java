@@ -47,6 +47,12 @@ public interface UserService extends IService<User> {
     void batchUpdateStatus(List<Long> ids, String status);
 
     /**
+     * 删除用户（逻辑删除，超级管理员权限）
+     * 禁止删除当前登录账号与最后一个超级管理员
+     */
+    void deleteUser(Long id);
+
+    /**
      * 批量删除用户（逻辑删除）
      */
     void batchRemove(List<Long> ids);

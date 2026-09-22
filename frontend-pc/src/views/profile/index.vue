@@ -14,7 +14,7 @@
       <el-card class="profile-card" shadow="never">
         <template #header>
           <div class="profile-header">
-            <el-avatar :size="64" :src="userStore.userInfo?.avatarUrl || ''">
+            <el-avatar :size="64" :src="assetUrl(userStore.userInfo?.avatarUrl || '')">
               {{ (userStore.userInfo?.username || 'U')[0] }}
             </el-avatar>
             <div class="profile-info">
@@ -87,7 +87,7 @@
             :http-request="handleAvatarUpload"
             accept="image/*"
           >
-            <el-avatar :size="80" :src="editForm.avatarUrl || ''">
+            <el-avatar :size="80" :src="assetUrl(editForm.avatarUrl || '')">
               {{ (editForm.username || 'U')[0] }}
             </el-avatar>
             <template #tip>
@@ -118,6 +118,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import request from '@/api/request'
 import { uploadImage } from '@/api/file'
 import { formatDateTime } from '@/utils/format'
+import { assetUrl } from '@/utils/assetUrl'
 
 const router = useRouter()
 const userStore = useUserStore()

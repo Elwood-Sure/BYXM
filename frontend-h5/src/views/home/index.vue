@@ -5,7 +5,7 @@
       <van-swipe v-if="!bannerLoading && banners.length > 0" :autoplay="3000" lazy-render indicator-color="#1989fa">
         <van-swipe-item v-for="(item, index) in banners" :key="index">
           <div class="banner-item" @click="handleBannerClick(item)">
-            <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.title" class="banner-image" />
+            <img v-if="item.imageUrl" :src="assetUrl(item.imageUrl)" :alt="item.title" class="banner-image" />
             <div v-else class="banner-placeholder" :style="{ backgroundColor: item.color || '#1989fa' }">
               <h3>{{ item.title }}</h3>
               <p v-if="item.desc">{{ item.desc }}</p>
@@ -65,6 +65,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { getAnimalListApi } from '@/api/animal'
 import { getBannerListApi } from '@/api/banner'
+import { assetUrl } from '@/utils/assetUrl'
 
 const router = useRouter()
 const active = ref(0)

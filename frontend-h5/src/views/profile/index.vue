@@ -4,7 +4,7 @@
     <!-- 用户信息 -->
     <div class="user-header">
       <div class="avatar">
-        <van-image :src="userStore.userInfo?.avatarUrl || ''" width="60" height="60" round />
+        <van-image :src="assetUrl(userStore.userInfo?.avatarUrl || '')" width="60" height="60" round />
       </div>
       <div class="user-name">{{ userStore.userInfo?.username || '未登录' }}</div>
     </div>
@@ -35,6 +35,7 @@ import { onMounted } from 'vue'
 import { useUserStore } from '@/stores/user'
 import { useRouter } from 'vue-router'
 import { showDialog } from 'vant'
+import { assetUrl } from '@/utils/assetUrl'
 
 const userStore = useUserStore()
 const router = useRouter()

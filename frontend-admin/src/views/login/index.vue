@@ -10,6 +10,13 @@
         <el-form-item prop="password">
           <el-input v-model="loginForm.password" type="password" placeholder="密码" prefix-icon="Lock" size="large" show-password />
         </el-form-item>
+        <el-form-item prop="captchaCode">
+          <div class="captcha-row">
+            <el-input v-model="loginForm.captchaCode" placeholder="验证码" prefix-icon="Key" size="large" @keyup.enter="handleLogin" />
+            <img v-if="captchaImg" :src="captchaImg" class="captcha-img" title="点击刷新验证码" @click="loadCaptcha" />
+            <span v-else class="captcha-img captcha-placeholder" @click="loadCaptcha">加载验证码</span>
+          </div>
+        </el-form-item>
         <el-form-item>
           <el-button type="primary" size="large" class="login-btn" :loading="loading" @click="handleLogin">
             登 录
@@ -21,24 +28,43 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/stores/user'
+import { getCaptchaApi } from '@/api/admin'
 
 const router = useRouter()
 const userStore = useUserStore()
 const formRef = ref(null)
 const loading = ref(false)
+const captchaImg = ref('')
 
 const loginForm = reactive({
   username: '',
-  password: ''
+  password: '',
+  captchaKey: '',
+  captchaCode: ''
 })
 
 const rules = {
   username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
-  password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
+  password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
+  captchaCode: [{ required: true, message: '请输入验证码', trigger: 'blur' }]
+}
+
+// 加载图形验证码（SEC-2：登录强制校验验证码）
+async function loadCaptcha() {
+  try {
+    const res = await getCaptchaApi()
+    if (res.code === 200) {
+      loginForm.captchaKey = res.data.uuid
+      captchaImg.value = res.data.imageBase64
+      loginForm.captchaCode = ''
+    }
+  } catch (e) {
+    // 验证码加载失败不阻塞登录，后端会在缺少验证码时给出明确错误
+  }
 }
 
 const handleLogin = async () => {
@@ -47,20 +73,29 @@ const handleLogin = async () => {
     if (!valid) return
     loading.value = true
     try {
-      const res = await userStore.login({ username: loginForm.username, password: loginForm.password })
+      const res = await userStore.login({
+        username: loginForm.username,
+        password: loginForm.password,
+        captchaKey: loginForm.captchaKey,
+        captchaCode: loginForm.captchaCode
+      })
       if (res && res.code === 200) {
         ElMessage.success('登录成功')
         router.push('/admin/dashboard')
       } else {
         ElMessage.error(res?.message || '登录失败')
+        loadCaptcha()
       }
     } catch (e) {
-      ElMessage.error('登录失败，请检查用户名和密码')
+      ElMessage.error(e?.response?.data?.message || e?.message || '登录失败，请检查用户名和密码')
+      loadCaptcha()
     } finally {
       loading.value = false
     }
   })
 }
+
+onMounted(loadCaptcha)
 </script>
 
 <style scoped>
@@ -96,6 +131,32 @@ const handleLogin = async () => {
 }
 .login-form {
   margin-top: 10px;
+}
+.captcha-row {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  align-items: center;
+}
+.captcha-row .el-input {
+  flex: 1;
+}
+.captcha-img {
+  width: 110px;
+  height: 40px;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 1px solid #dcdfe6;
+  flex-shrink: 0;
+  object-fit: cover;
+}
+.captcha-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #909399;
+  background: #f5f7fa;
 }
 .login-btn {
   width: 100%;

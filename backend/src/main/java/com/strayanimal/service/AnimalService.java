@@ -18,6 +18,16 @@ public interface AnimalService extends IService<Animal> {
 
     void updateStatus(Long id, String status);
 
+    /**
+     * 将动物标记为已领养（并发防护版）。
+     * 仅当动物当前状态为「待领养」时才流转为「已领养」，
+     * 通过条件更新保证并发下只有一条申请能成功占用动物。
+     *
+     * @param id 动物 id
+     * @return true=状态流转成功；false=动物不存在或当前状态非「待领养」（已被其他申请领养）
+     */
+    boolean markAdoptedIfPending(Long id);
+
     void removeAnimal(Long id);
 
     /**

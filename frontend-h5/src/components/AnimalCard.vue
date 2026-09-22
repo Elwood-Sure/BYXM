@@ -21,6 +21,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import { assetUrl } from '@/utils/assetUrl'
 
 const props = defineProps({
   animal: {
@@ -34,10 +35,10 @@ defineEmits(['click'])
 const firstImage = computed(() => {
   if (!props.animal.imageUrls) return ''
   if (Array.isArray(props.animal.imageUrls)) {
-    return props.animal.imageUrls[0] || ''
+    return assetUrl(props.animal.imageUrls[0] || '')
   }
   if (typeof props.animal.imageUrls === 'string') {
-    return props.animal.imageUrls.split(',')[0] || ''
+    return assetUrl(props.animal.imageUrls.split(',')[0] || '')
   }
   return ''
 })

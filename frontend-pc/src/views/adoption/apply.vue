@@ -102,6 +102,7 @@ import { ElMessage } from 'element-plus'
 import { Picture, Location } from '@element-plus/icons-vue'
 import request from '@/api/request'
 import { getAnimalDetailApi } from '@/api/animal'
+import { assetUrl } from '@/utils/assetUrl'
 
 const route = useRoute()
 const router = useRouter()
@@ -116,10 +117,10 @@ const animal = ref(null)
 const animalImage = computed(() => {
   if (!animal.value?.imageUrls) return ''
   if (Array.isArray(animal.value.imageUrls)) {
-    return animal.value.imageUrls[0] || ''
+    return assetUrl(animal.value.imageUrls[0] || '')
   }
   if (typeof animal.value.imageUrls === 'string') {
-    return animal.value.imageUrls.split(',')[0] || ''
+    return assetUrl(animal.value.imageUrls.split(',')[0] || '')
   }
   return ''
 })

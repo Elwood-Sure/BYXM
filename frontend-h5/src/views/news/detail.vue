@@ -26,14 +26,14 @@
         </div>
         <van-image
           v-if="news.coverUrl"
-          :src="news.coverUrl"
+          :src="assetUrl(news.coverUrl)"
           class="news-cover"
           fit="cover"
           width="100%"
           height="180px"
           lazy-load
         />
-        <div class="news-body" v-html="news.content"></div>
+        <div class="news-body" v-html="sanitizeHtml(news.content)"></div>
       </template>
 
       <!-- 空数据 -->
@@ -56,6 +56,8 @@ import { useRoute } from 'vue-router'
 import { getNewsDetailApi } from '@/api/news'
 import { formatDateTime } from '@/utils/format'
 import { showToast } from 'vant'
+import { assetUrl } from '@/utils/assetUrl'
+import { sanitizeHtml } from '@/utils/sanitize'
 
 const route = useRoute()
 const loading = ref(false)

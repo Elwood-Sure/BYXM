@@ -81,3 +81,7 @@ knife4j:
 
 server:
   port: 8080
+
+cors:
+  # CORS 跨域白名单（按环境注入，覆盖开发四端端口与生产域名）
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:5176,https://example.com}

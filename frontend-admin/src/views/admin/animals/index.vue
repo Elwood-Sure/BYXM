@@ -194,7 +194,7 @@
           <el-input v-model="form.description" type="textarea" :rows="3" maxlength="500" show-word-limit />
         </el-form-item>
         <el-form-item label="图片">
-          <el-upload action="/api/admin/upload" list-type="picture-card" :headers="uploadHeaders"
+          <el-upload action="/api/admin/file/upload" list-type="picture-card" :headers="uploadHeaders"
             :on-success="handleUploadSuccess" :on-remove="handleUploadRemove" multiple accept="image/*">
             <el-icon><Plus /></el-icon>
           </el-upload>

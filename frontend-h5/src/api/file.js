@@ -7,7 +7,7 @@ import request from './request'
 export function uploadImage(file) {
   const formData = new FormData()
   formData.append('file', file)
-  return request.post('/api/user/file/upload', formData, {
+  return request.post('/api/user/upload', formData, {
     headers: {
       'Content-Type': 'multipart/form-data'
     }
@@ -16,16 +16,20 @@ export function uploadImage(file) {
 
 /**
  * 批量上传图片
+ * 后端无 /batch 接口（FE-2 修复），改为逐张调用单文件上传接口
  * @param {File[]} files - 图片文件数组
  */
-export function uploadImages(files) {
-  const formData = new FormData()
-  files.forEach((file) => {
-    formData.append('files', file)
-  })
-  return request.post('/api/user/file/upload/batch', formData, {
-    headers: {
-      'Content-Type': 'multipart/form-data'
-    }
-  })
+export async function uploadImages(files) {
+  const urls = []
+  for (const file of files) {
+    const formData = new FormData()
+    formData.append('file', file)
+    const res = await request.post('/api/user/upload', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    })
+    urls.push(res.data?.url || res.data)
+  }
+  return { code: 200, data: urls }
 }

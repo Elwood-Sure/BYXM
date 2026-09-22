@@ -8,6 +8,13 @@ export function loginApi(data) {
 }
 
 /**
+ * 获取图形验证码（SEC-2 强制校验）
+ */
+export function getCaptchaApi() {
+  return request.get('/api/auth/captcha')
+}
+
+/**
  * 获取动物管理列表
  */
 export function getAnimalManageListApi(params) {

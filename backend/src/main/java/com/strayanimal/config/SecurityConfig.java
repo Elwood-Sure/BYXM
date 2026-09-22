@@ -33,6 +33,7 @@ public class SecurityConfig {
                     "/api/animals", "/api/animals/**",
                     "/api/banners", "/api/banners/**",
                     "/api/config", "/api/config/**",
+                    "/uploads/**",
                     "/swagger-ui/**", "/v3/api-docs/**", "/doc.html/**", "/webjars/**").permitAll()
                 .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
                 .requestMatchers("/api/**").hasAnyRole("USER", "ADMIN", "SUPER_ADMIN")

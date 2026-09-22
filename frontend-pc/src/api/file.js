@@ -7,7 +7,7 @@ import request from './request'
 export function uploadImage(file) {
   const formData = new FormData()
   formData.append('file', file)
-  return request.post('/api/user/file/upload', formData, {
+  return request.post('/api/user/upload', formData, {
     headers: {
       'Content-Type': 'multipart/form-data'
     }

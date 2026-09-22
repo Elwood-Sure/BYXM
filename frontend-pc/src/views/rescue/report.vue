@@ -52,7 +52,7 @@
 
     <!-- 图片预览 -->
     <el-dialog v-model="previewVisible" title="图片预览" width="600px">
-      <img :src="previewImage" style="width: 100%" />
+      <img :src="assetUrl(previewImage)" style="width: 100%" />
     </el-dialog>
   </div>
 </template>
@@ -64,6 +64,7 @@ import { ElMessage } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import request from '@/api/request'
 import { getToken } from '@/utils/auth'
+import { assetUrl } from '@/utils/assetUrl'
 
 const router = useRouter()
 const formRef = ref(null)
@@ -88,7 +89,7 @@ const previewVisible = ref(false)
 const previewImage = ref('')
 
 const uploadUrl = computed(() => {
-  return `${import.meta.env.VITE_API_BASE_URL}/api/user/file/upload`
+  return `${import.meta.env.VITE_API_BASE_URL}/api/user/upload`
 })
 
 const uploadHeaders = computed(() => {
