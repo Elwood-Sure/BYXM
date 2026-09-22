@@ -73,6 +73,34 @@ const routes = [
     meta: { requiresAuth: true }
   },
   {
+    path: '/messages',
+    name: 'MessageList',
+    component: () => import('@/views/message/index.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/messages/:id',
+    name: 'MessageDetail',
+    component: () => import('@/views/message/detail.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/settings',
+    name: 'Settings',
+    component: () => import('@/views/settings/index.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/about',
+    name: 'About',
+    component: () => import('@/views/about/index.vue')
+  },
+  {
+    path: '/agreement',
+    name: 'Agreement',
+    component: () => import('@/views/agreement/index.vue')
+  },
+  {
     path: '/profile',
     name: 'Profile',
     component: () => import('@/views/profile/index.vue'),

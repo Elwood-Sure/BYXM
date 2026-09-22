@@ -1,16 +1,67 @@
+# ==================== 开发环境配置 ====================
+# 敏感配置全部通过环境变量注入，不在配置文件中明文存储
+# 请在 IDEA 启动配置或系统环境变量中设置以下变量：
+#   DB_USERNAME     数据库用户名
+#   DB_PASSWORD     数据库密码
+#   JWT_SECRET      JWT 签名密钥（生产环境必须修改）
+#
+# 可选环境变量（有默认值）：
+#   DB_HOST         默认 localhost
+#   DB_PORT         默认 3306
+#   REDIS_HOST      默认 localhost
+#   REDIS_PORT      默认 6379
+#   REDIS_PASSWORD  默认空
+#   FILE_UPLOAD_PATH  默认 D:/BYXM/uploads/
+#   CORS_ALLOWED_ORIGINS  默认本地端口白名单
+
 spring:
   datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/stray_animal?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
     druid:
       stat-view-servlet:
         enabled: true
-        # 仅允许本机访问监控台，禁止公网暴露
         allow: 127.0.0.1
-        # 强口令通过环境变量注入；未配置时使用占位提示，禁止沿用弱口令
         login-username: ${DRUID_MONITOR_USERNAME:admin}
-        login-password: ${DRUID_MONITOR_PASSWORD:CHANGE_ME_STRONG_PASSWORD_2026!}
+        login-password: ${DRUID_MONITOR_PASSWORD:admin123}
         reset-enable: false
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 2
+          max-wait: 3000ms
+
+# JWT 配置（必须通过环境变量注入）
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: 86400000       # 24小时
+  refresh-expiration: 604800000  # 7天
+
+# 文件上传配置
+file:
+  upload:
+    path: ${FILE_UPLOAD_PATH:D:/BYXM/uploads/}
+    allowed-extensions: jpg,jpeg,png,webp
+    max-file-size: 5242880
+    max-request-size: 20971520
+    access-url-prefix: /uploads/
+
+# CORS 跨域配置（开发环境允许所有本地前端端口）
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:5176,http://localhost:5177,http://localhost:5178}
 
 logging:
   level:
     com.strayanimal: debug
-    org.springframework.security: debug
+    org.springframework.security: info
+    org.springframework.web: info
+    org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: info

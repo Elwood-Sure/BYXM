@@ -35,6 +35,10 @@
           <el-button type="primary" @click="$router.push('/favorites')">我的收藏</el-button>
           <el-button type="primary" @click="editVisible = true">编辑资料</el-button>
           <el-button type="primary" @click="$router.push('/profile/password')">修改密码</el-button>
+          <el-button type="primary" @click="$router.push('/settings')">
+            <el-icon><Setting /></el-icon>
+            设置
+          </el-button>
           <el-button type="danger" @click="handleLogout">退出登录</el-button>
         </div>
       </el-card>
@@ -115,6 +119,7 @@ import { ref, reactive, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Setting } from '@element-plus/icons-vue'
 import request from '@/api/request'
 import { uploadImage } from '@/api/file'
 import { formatDateTime } from '@/utils/format'

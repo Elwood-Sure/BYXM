@@ -31,6 +31,13 @@ uploads/
 .DS_Store
 Thumbs.db
 
+# ==================== SSL 证书（私钥不能提交）====================
+ssl/*.pem
+ssl/*.key
+ssl/*.pfx
+ssl/*.crt
+!ssl/README.md
+
 # ==================== 环境变量（含真实凭据）====================
 .env
 .env.local

@@ -12,6 +12,23 @@
           <el-form-item label="发现地点" prop="location">
             <el-input v-model="form.location" placeholder="请输入发现位置" />
           </el-form-item>
+          <el-form-item label="地图选点">
+            <div class="map-picker-wrapper">
+              <div class="map-picker-tip">
+                <el-icon><LocationInformation /></el-icon>
+                <span>点击地图选择救助位置</span>
+              </div>
+              <div v-if="mapLoading" class="map-loading">
+                <el-icon class="is-loading" :size="28"><Loading /></el-icon>
+                <span>地图加载中...</span>
+              </div>
+              <div v-else-if="mapError" class="map-error">
+                <p>地图加载失败</p>
+                <el-button type="primary" size="small" @click="initMap">重试</el-button>
+              </div>
+              <div ref="mapContainer" class="map-container"></div>
+            </div>
+          </el-form-item>
           <el-form-item label="动物数量" prop="animalCount">
             <el-input-number v-model="form.animalCount" :min="1" :max="100" />
           </el-form-item>
@@ -58,13 +75,14 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { Plus } from '@element-plus/icons-vue'
+import { Plus, Loading, LocationInformation } from '@element-plus/icons-vue'
 import request from '@/api/request'
 import { getToken } from '@/utils/auth'
 import { assetUrl } from '@/utils/assetUrl'
+import { loadAMap, createMap, reverseGeocode, isValidCoord, createMarker } from '@/utils/amap'
 
 const router = useRouter()
 const formRef = ref(null)
@@ -74,7 +92,9 @@ const form = reactive({
   location: '',
   animalCount: 1,
   description: '',
-  images: ''
+  images: '',
+  lng: null,
+  lat: null
 })
 
 const rules = {
@@ -151,6 +171,105 @@ function updateImages() {
   form.images = urls.join(',')
 }
 
+// 地图相关
+const mapContainer = ref(null)
+const mapLoading = ref(false)
+const mapError = ref(false)
+let mapInstance = null
+let markerInstance = null
+
+async function initMap() {
+  if (!mapContainer.value) return
+  mapLoading.value = true
+  mapError.value = false
+  try {
+    await nextTick()
+    const AMap = await loadAMap()
+    mapInstance = await createMap(mapContainer.value, {
+      zoom: 14,
+      center: [116.397428, 39.90923] // 默认北京
+    })
+    // 绑定点击事件
+    mapInstance.on('click', handleMapClick)
+    // 尝试浏览器定位
+    tryLocate(AMap)
+  } catch (e) {
+    console.error('地图初始化失败:', e)
+    mapError.value = true
+  } finally {
+    mapLoading.value = false
+  }
+}
+
+function tryLocate(AMap) {
+  if (!navigator.geolocation) return
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      const lng = position.coords.longitude
+      const lat = position.coords.latitude
+      if (isValidCoord(lng, lat) && mapInstance) {
+        mapInstance.setCenter([lng, lat])
+        mapInstance.setZoom(16)
+      }
+    },
+    () => {
+      // 定位失败不影响使用，静默忽略
+    },
+    { enableHighAccuracy: true, timeout: 5000 }
+  )
+}
+
+async function handleMapClick(e) {
+  if (!mapInstance) return
+  const lng = e.lnglat.getLng()
+  const lat = e.lnglat.getLat()
+  if (!isValidCoord(lng, lat)) return
+
+  const AMap = await loadAMap()
+
+  // 更新或创建标记
+  if (markerInstance) {
+    markerInstance.setPosition([lng, lat])
+  } else {
+    markerInstance = createMarker(AMap, [lng, lat])
+    markerInstance.setMap(mapInstance)
+  }
+
+  // 保存坐标
+  form.lng = lng
+  form.lat = lat
+
+  // 逆地理编码回填地址
+  try {
+    const address = await reverseGeocode(lng, lat)
+    if (address) {
+      form.location = address
+    }
+  } catch (e) {
+    console.error('逆地理编码失败:', e)
+  }
+}
+
+function destroyMap() {
+  if (markerInstance) {
+    markerInstance.setMap(null)
+    markerInstance = null
+  }
+  if (mapInstance) {
+    mapInstance.off('click', handleMapClick)
+    mapInstance.destroy()
+    mapInstance = null
+  }
+}
+
+onMounted(() => {
+  initMap()
+})
+
+onBeforeUnmount(() => {
+  destroyMap()
+})
+
 async function handleSubmit() {
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
@@ -195,5 +314,60 @@ async function handleSubmit() {
   font-size: 12px;
   color: #909399;
   margin-top: 8px;
+}
+.map-picker-wrapper {
+  position: relative;
+  width: 100%;
+}
+.map-picker-tip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #909399;
+  margin-bottom: 8px;
+}
+.map-container {
+  width: 100%;
+  height: 400px;
+  border-radius: 4px;
+  border: 1px solid #dcdfe6;
+}
+.map-loading {
+  position: absolute;
+  top: 28px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #f5f7fa;
+  color: #909399;
+  gap: 8px;
+  z-index: 10;
+  border-radius: 4px;
+  border: 1px solid #dcdfe6;
+}
+.map-error {
+  position: absolute;
+  top: 28px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #f5f7fa;
+  color: #909399;
+  gap: 12px;
+  z-index: 10;
+  border-radius: 4px;
+  border: 1px solid #dcdfe6;
+}
+.map-error p {
+  margin: 0;
 }
 </style>

@@ -48,7 +48,10 @@
 
         <!-- 内容 -->
         <template v-else-if="news">
-          <h1 class="news-title">{{ news.title }}</h1>
+          <div class="news-title-row">
+            <h1 class="news-title">{{ news.title }}</h1>
+            <el-button :icon="Share" @click="handleShare">分享</el-button>
+          </div>
           <div class="news-meta">
             <el-tag size="small">{{ news.author || '平台' }}</el-tag>
             <span class="news-date">{{ formatDateTime(news.createTime) }}</span>
@@ -73,19 +76,28 @@
     <el-footer>
       <p>&copy; 2026 流浪动物救助领养平台</p>
     </el-footer>
+
+    <!-- 分享弹窗 -->
+    <ShareDialog
+      v-model="shareVisible"
+      :share-url="shareUrl"
+      :share-title="shareTitle"
+      :share-desc="shareDesc"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { getNewsDetailApi } from '@/api/news'
 import { formatDateTime } from '@/utils/format'
 import { ElMessageBox } from 'element-plus'
-import { ArrowDown, Picture } from '@element-plus/icons-vue'
+import { ArrowDown, Picture, Share } from '@element-plus/icons-vue'
 import { assetUrl } from '@/utils/assetUrl'
 import { sanitizeHtml } from '@/utils/sanitize'
+import ShareDialog from '@/components/ShareDialog.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -93,6 +105,21 @@ const userStore = useUserStore()
 const loading = ref(false)
 const error = ref(false)
 const news = ref(null)
+
+// 分享相关
+const shareVisible = ref(false)
+const shareUrl = computed(() => window.location.href)
+const shareTitle = computed(() => news.value?.title || '流浪动物救助领养平台')
+const shareDesc = computed(() => {
+  if (!news.value?.content) return '快来看看这篇资讯吧'
+  // 提取纯文本前 80 字作为摘要
+  const text = news.value.content.replace(/<[^>]+>/g, '').trim()
+  return text.length > 80 ? text.slice(0, 80) + '...' : text
+})
+
+function handleShare() {
+  shareVisible.value = true
+}
 
 function fetchDetail() {
   loading.value = true
@@ -175,6 +202,16 @@ onMounted(fetchDetail)
   font-size: 28px;
   line-height: 1.4;
   margin-bottom: 12px;
+  flex: 1;
+}
+.news-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.news-title-row .news-title {
+  margin-bottom: 0;
 }
 .news-meta {
   display: flex;

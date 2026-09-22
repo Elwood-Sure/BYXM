@@ -19,7 +19,16 @@
       </SearchForm>
     </el-card>
 
-    <el-card shadow="never">
+    <!-- 视图切换 -->
+    <div class="view-switcher">
+      <el-radio-group v-model="viewMode" size="default">
+        <el-radio-button value="list">列表</el-radio-button>
+        <el-radio-button value="map">地图</el-radio-button>
+      </el-radio-group>
+    </div>
+
+    <!-- 列表视图 -->
+    <el-card shadow="never" v-show="viewMode === 'list'">
       <div class="table-header">
         <div class="header-right">
           <el-button type="success" :icon="Download" :loading="exportLoading" @click="handleExport">导出</el-button>
@@ -73,6 +82,41 @@
         :small="isMobile"
         @change="fetchList" class="pagination"
       />
+    </el-card>
+
+    <!-- 地图视图 -->
+    <el-card shadow="never" v-show="viewMode === 'map'" class="map-card">
+      <div class="map-legend">
+        <div class="legend-title">图例</div>
+        <div class="legend-items">
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#f56c6c"></span>
+            <span>待处理</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#e6a23c"></span>
+            <span>处理中</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#409eff"></span>
+            <span>已救助</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#67c23a"></span>
+            <span>已结案</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#909399"></span>
+            <span>无法处理</span>
+          </div>
+        </div>
+      </div>
+      <div class="map-container" v-loading="mapLoading" element-loading-text="地图加载中...">
+        <div ref="mapRef" class="map-canvas"></div>
+        <div v-if="!mapLoading && mapData.length > 0 && coordCount === 0" class="map-empty">
+          <el-empty description="暂无坐标数据" />
+        </div>
+      </div>
     </el-card>
 
     <!-- 详情弹窗 -->
@@ -140,16 +184,168 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Download } from '@element-plus/icons-vue'
 import { getRescueListApi, getRescueDetailApi, handleRescueApi, resolveRescueApi, unableRescueApi, batchResolveRescuesApi, exportRescuesApi } from '@/api/rescue'
 import { useMobile } from '@/composables/useMobile'
 import { downloadBlob } from '@/utils/download'
+import { loadAMap, createMap, isValidCoord } from '@/utils/amap'
 import SearchForm from '@/components/SearchForm.vue'
 import { assetUrl } from '@/utils/assetUrl'
 
 const { isMobile } = useMobile()
+
+// ---------- 视图模式 ----------
+const viewMode = ref('list')
+
+// ---------- 地图相关 ----------
+const mapRef = ref(null)
+let mapInstance = null
+const mapLoading = ref(false)
+const mapData = ref([])
+const markers = ref([])
+let infoWindow = null
+const coordCount = computed(() => mapData.value.filter(r => isValidCoord(r.longitude, r.latitude)).length)
+
+const statusColorMap = {
+  '待处理': '#f56c6c',
+  '处理中': '#e6a23c',
+  '已救助': '#409eff',
+  '已结案': '#67c23a',
+  '无法处理': '#909399'
+}
+
+const fetchMapData = async () => {
+  mapLoading.value = true
+  try {
+    const params = { page: 1, size: 1000 }
+    if (searchForm.keyword) params.keyword = searchForm.keyword
+    if (searchForm.status) params.status = searchForm.status
+    const res = await getRescueListApi(params)
+    if (res.code === 200) {
+      mapData.value = res.data.records || []
+    }
+  } catch (e) {
+    ElMessage.error('获取地图数据失败')
+  } finally {
+    mapLoading.value = false
+  }
+}
+
+const initMap = async () => {
+  if (mapInstance) return
+  try {
+    await loadAMap()
+    mapInstance = await createMap(mapRef.value, { zoom: 11 })
+    infoWindow = new window.AMap.InfoWindow({
+      offset: new window.AMap.Pixel(0, -30),
+      closeWhenClickMap: true
+    })
+    renderMarkers()
+  } catch (e) {
+    ElMessage.error(e?.message || '地图初始化失败')
+  }
+}
+
+const clearMarkers = () => {
+  if (mapInstance && markers.value.length > 0) {
+    mapInstance.remove(markers.value)
+    markers.value = []
+  }
+}
+
+const renderMarkers = () => {
+  if (!mapInstance) return
+  clearMarkers()
+
+  const validRecords = mapData.value.filter(r => isValidCoord(r.longitude, r.latitude))
+  if (validRecords.length === 0) return
+
+  const AMap = window.AMap
+  const newMarkers = []
+
+  validRecords.forEach(row => {
+    const color = statusColorMap[row.status] || '#909399'
+    const marker = new AMap.Marker({
+      position: [Number(row.longitude), Number(row.latitude)],
+      offset: new AMap.Pixel(-10, -20),
+      content: `<div style="width:20px;height:20px;border-radius:50%;background:${color};border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>`
+    })
+    marker.on('click', () => openMarkerInfo(row, marker))
+    newMarkers.push(marker)
+  })
+
+  mapInstance.add(newMarkers)
+  markers.value = newMarkers
+
+  // 自动缩放至所有 marker 范围
+  if (newMarkers.length > 0) {
+    mapInstance.setFitView(newMarkers, false, [60, 60, 60, 60])
+  }
+}
+
+const openMarkerInfo = (row, marker) => {
+  if (!infoWindow) return
+  const descSummary = (row.description || '').slice(0, 50) + ((row.description || '').length > 50 ? '...' : '')
+  const content = `
+    <div style="padding:8px;min-width:220px;font-size:13px;line-height:1.6;">
+      <div style="margin-bottom:6px;"><b>位置：</b>${row.location || '—'}</div>
+      <div style="margin-bottom:6px;"><b>动物数量：</b>${row.animalCount || 0}</div>
+      <div style="margin-bottom:6px;"><b>状态：</b><span style="color:${statusColorMap[row.status] || '#909399'};font-weight:600;">${row.status || '—'}</span></div>
+      <div style="margin-bottom:10px;color:#606266;"><b>描述：</b>${descSummary || '—'}</div>
+      <div style="text-align:right;">
+        <button id="map-detail-btn" style="padding:5px 12px;background:#409eff;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:12px;">查看详情</button>
+      </div>
+    </div>
+  `
+  infoWindow.setContent(content)
+  infoWindow.open(mapInstance, marker.getPosition())
+
+  // 绑定查看详情按钮事件
+  setTimeout(() => {
+    const btn = document.getElementById('map-detail-btn')
+    if (btn) {
+      btn.onclick = (e) => {
+        e.stopPropagation()
+        infoWindow.close()
+        openDetail(row)
+      }
+    }
+  }, 0)
+}
+
+// 切换到地图视图时懒加载地图
+watch(viewMode, async (val) => {
+  if (val === 'map') {
+    await nextTick()
+    if (!mapInstance) {
+      await fetchMapData()
+      await initMap()
+    } else {
+      // 已初始化过，重新获取数据并渲染
+      await fetchMapData()
+      renderMarkers()
+      // 触发地图 resize 以修正隐藏后的尺寸问题
+      setTimeout(() => mapInstance?.resize(), 100)
+    }
+  }
+})
+
+// 搜索条件变更时，如果在地图视图则重新加载数据
+watch([() => searchForm.keyword, () => searchForm.status], () => {
+  if (viewMode.value === 'map') {
+    fetchMapData().then(() => renderMarkers())
+  }
+})
+
+// 组件销毁时清理地图
+onBeforeUnmount(() => {
+  if (mapInstance) {
+    mapInstance.destroy()
+    mapInstance = null
+  }
+})
 
 const loading = ref(false)
 const exportLoading = ref(false)
@@ -426,6 +622,76 @@ onMounted(() => fetchList())
   .scene-image {
     width: 80px;
     height: 80px;
+  }
+}
+
+/* ---------- 视图切换 ---------- */
+.view-switcher { margin-bottom: 12px; }
+
+/* ---------- 地图视图 ---------- */
+.map-card { position: relative; }
+.map-legend {
+  position: absolute;
+  top: 20px;
+  right: 32px;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 10px 14px;
+  border-radius: 6px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  font-size: 12px;
+}
+.legend-title {
+  font-weight: 600;
+  color: #303133;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+.legend-items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #606266;
+}
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.map-container {
+  position: relative;
+  width: 100%;
+  height: 500px;
+}
+.map-canvas {
+  width: 100%;
+  height: 100%;
+}
+.map-empty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+}
+
+@media (max-width: 768px) {
+  .map-container { height: 400px; }
+  .map-legend {
+    top: 12px;
+    right: 12px;
+    padding: 6px 10px;
+  }
+  .legend-items {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px 10px;
   }
 }
 </style>

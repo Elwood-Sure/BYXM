@@ -110,6 +110,22 @@
           <p class="desc-text">{{ animal.description }}</p>
         </el-card>
 
+        <!-- 位置地图 -->
+        <el-card class="detail-card" shadow="never" v-if="hasValidCoord">
+          <template #header><h3>救助站位置</h3></template>
+          <div class="map-wrapper">
+            <div v-if="mapLoading" class="map-loading">
+              <el-icon class="is-loading" :size="28"><Loading /></el-icon>
+              <span>地图加载中...</span>
+            </div>
+            <div v-else-if="mapError" class="map-error">
+              <p>地图加载失败</p>
+              <el-button type="primary" size="small" @click="initMap">重试</el-button>
+            </div>
+            <div ref="mapContainer" class="map-container"></div>
+          </div>
+        </el-card>
+
         <div class="adopt-bar" v-if="animal.status === '待领养'">
           <el-button type="primary" size="large" :disabled="hasPendingApply" @click="goApply">
             {{ hasPendingApply ? '已提交申请，请等待审核' : '申请领养' }}
@@ -129,7 +145,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getAnimalDetailApi } from '@/api/animal'
 import { addFavorite, removeFavorite, checkFavoriteStatus } from '@/api/favorite'
@@ -139,6 +155,7 @@ import request from '@/api/request'
 import { Loading, Picture, Star, StarFilled, Share } from '@element-plus/icons-vue'
 import ShareDialog from '@/components/ShareDialog.vue'
 import { assetUrl } from '@/utils/assetUrl'
+import { loadAMap, createMap, isValidCoord, createMarker } from '@/utils/amap'
 
 const route = useRoute()
 const router = useRouter()
@@ -150,6 +167,17 @@ const error = ref(false)
 const hasPendingApply = ref(false)
 const isFavorited = ref(false)
 const favoriteLoading = ref(false)
+
+// 地图相关
+const mapContainer = ref(null)
+const mapLoading = ref(false)
+const mapError = ref(false)
+let mapInstance = null
+
+const hasValidCoord = computed(() => {
+  if (!animal.value) return false
+  return isValidCoord(animal.value.lng, animal.value.lat)
+})
 
 const imageList = computed(() => {
   if (!animal.value?.imageUrls) return []
@@ -235,10 +263,57 @@ function goApply() {
   router.push(`/adoption/apply/${animalId}`)
 }
 
+async function initMap() {
+  if (!hasValidCoord.value || !mapContainer.value) return
+  mapLoading.value = true
+  mapError.value = false
+  try {
+    // 确保 DOM 已渲染
+    await nextTick()
+    const AMap = await loadAMap()
+    const center = [Number(animal.value.lng), Number(animal.value.lat)]
+    mapInstance = await createMap(mapContainer.value, {
+      center,
+      zoom: 15
+    })
+    // 添加标记点
+    const marker = createMarker(AMap, center, {
+      label: {
+        content: '救助站位置',
+        direction: 'top'
+      }
+    })
+    marker.setMap(mapInstance)
+  } catch (e) {
+    console.error('地图初始化失败:', e)
+    mapError.value = true
+  } finally {
+    mapLoading.value = false
+  }
+}
+
+function destroyMap() {
+  if (mapInstance) {
+    mapInstance.destroy()
+    mapInstance = null
+  }
+}
+
+// 监听数据加载完成后初始化地图
+watch(hasValidCoord, (val) => {
+  if (val) {
+    nextTick(() => initMap())
+  }
+})
+
 onMounted(() => {
   fetchDetail()
   checkPendingApply()
   checkFavorite()
+})
+
+onBeforeUnmount(() => {
+  destroyMap()
 })
 </script>
 
@@ -349,5 +424,49 @@ onMounted(() => {
   text-align: center;
   padding: 100px 0;
   color: #909399;
+}
+.map-wrapper {
+  position: relative;
+  width: 100%;
+}
+.map-container {
+  width: 100%;
+  height: 300px;
+  border-radius: 4px;
+}
+.map-loading {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #f5f7fa;
+  color: #909399;
+  gap: 8px;
+  z-index: 10;
+  border-radius: 4px;
+}
+.map-error {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #f5f7fa;
+  color: #909399;
+  gap: 12px;
+  z-index: 10;
+  border-radius: 4px;
+}
+.map-error p {
+  margin: 0;
 }
 </style>
