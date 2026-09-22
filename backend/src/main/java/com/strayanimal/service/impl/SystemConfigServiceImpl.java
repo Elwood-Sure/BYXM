@@ -1,5 +1,7 @@
 package com.strayanimal.service.impl;
 
+import com.strayanimal.common.constant.ErrorCode;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.strayanimal.entity.SystemConfig;
@@ -39,7 +41,7 @@ public class SystemConfigServiceImpl extends ServiceImpl<SystemConfigMapper, Sys
     @Transactional(rollbackFor = Exception.class)
     public void updateConfig(String key, String value) {
         if (key == null || key.trim().isEmpty()) {
-            throw new BusinessException(400, "配置键不能为空");
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "配置键不能为空");
         }
         SystemConfig config = getOne(new LambdaQueryWrapper<SystemConfig>()
                 .eq(SystemConfig::getConfigKey, key));

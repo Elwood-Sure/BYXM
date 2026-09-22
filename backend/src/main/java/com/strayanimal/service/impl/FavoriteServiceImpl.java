@@ -1,5 +1,7 @@
 package com.strayanimal.service.impl;
 
+import com.strayanimal.common.constant.ErrorCode;
+
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.strayanimal.dto.FavoriteVO;
@@ -35,14 +37,14 @@ public class FavoriteServiceImpl extends ServiceImpl<FavoriteMapper, Favorite> i
     public void add(Long userId, Long animalId) {
         Animal animal = animalService.getById(animalId);
         if (animal == null) {
-            throw new BusinessException(404, "动物不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "动物不存在");
         }
         Long count = lambdaQuery()
                 .eq(Favorite::getUserId, userId)
                 .eq(Favorite::getAnimalId, animalId)
                 .count();
         if (count > 0) {
-            throw new BusinessException(4001, "该动物已在收藏夹中");
+            throw new BusinessException(ErrorCode.BIZ_CONFLICT, "该动物已在收藏夹中");
         }
         Favorite favorite = new Favorite();
         favorite.setUserId(userId);
@@ -59,7 +61,7 @@ public class FavoriteServiceImpl extends ServiceImpl<FavoriteMapper, Favorite> i
                 .eq(Favorite::getAnimalId, animalId)
                 .remove();
         if (!removed) {
-            throw new BusinessException(404, "收藏记录不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "收藏记录不存在");
         }
         log.info("取消收藏: userId={}, animalId={}", userId, animalId);
     }

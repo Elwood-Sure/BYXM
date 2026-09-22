@@ -37,7 +37,6 @@ request.interceptors.response.use(
       const { status } = error.response
       if (status === 401) {
         removeToken()
-        localStorage.removeItem('stray_animal_admin_role')
         ElMessage.error('登录已过期，请重新登录')
         window.location.href = '/login'
       } else if (status === 403) {

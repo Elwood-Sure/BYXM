@@ -47,7 +47,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import request from '@/api/request'
 import { setToken } from '@/utils/auth'
 
@@ -107,11 +107,8 @@ async function handleLogin() {
     const role = data.user?.role || data.userInfo?.role
     setToken(token)
 
-    // 管理员角色落地到与后台同 key 的存储。
-    // 生产同域下 localStorage 共享：后台 requiresAdmin 校验依赖此 key，
-    // 否则管理员从门户跳到 /admin/dashboard 会被踢回登录页。
+    // FE-6：角色不再写入 localStorage；admin 端权限判定已改为服务端用户信息（store.userInfo）
     if (role === 'ADMIN' || role === 'SUPER_ADMIN') {
-      localStorage.setItem('stray_animal_admin_role', role)
       redirectWithToken(ADMIN_URL, role)
     } else {
       redirectWithToken(userUrl())
@@ -126,6 +123,11 @@ async function handleLogin() {
 onMounted(() => {
   detectDevice()
   window.addEventListener('resize', detectDevice)
+})
+
+// FE-8：组件卸载时移除 resize 监听
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', detectDevice)
 })
 </script>
 

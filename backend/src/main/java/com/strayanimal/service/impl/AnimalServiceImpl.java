@@ -1,5 +1,9 @@
 package com.strayanimal.service.impl;
 
+import com.strayanimal.common.constant.ErrorCode;
+
+import com.strayanimal.common.constant.AnimalStatus;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -83,7 +87,7 @@ public class AnimalServiceImpl extends ServiceImpl<AnimalMapper, Animal> impleme
     public Animal saveAnimal(AnimalSaveDTO dto) {
         Animal animal = new Animal();
         BeanUtils.copyProperties(dto, animal);
-        animal.setStatus("待领养"); // 新增默认为待领养
+        animal.setStatus(AnimalStatus.AVAILABLE); // 新增默认为待领养
         save(animal);
         evictListCache();
         log.info("新增动物: id={}, name={}", animal.getId(), animal.getName());
@@ -95,7 +99,7 @@ public class AnimalServiceImpl extends ServiceImpl<AnimalMapper, Animal> impleme
     public Animal updateAnimal(Long id, AnimalSaveDTO dto) {
         Animal animal = getById(id);
         if (animal == null) {
-            throw new BusinessException(404, "动物不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "动物不存在");
         }
         BeanUtils.copyProperties(dto, animal);
         animal.setId(id); // 防止id被覆盖
@@ -110,7 +114,7 @@ public class AnimalServiceImpl extends ServiceImpl<AnimalMapper, Animal> impleme
     public void updateStatus(Long id, String status) {
         Animal animal = getById(id);
         if (animal == null) {
-            throw new BusinessException(404, "动物不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "动物不存在");
         }
         animal.setStatus(status);
         updateById(animal);
@@ -123,8 +127,8 @@ public class AnimalServiceImpl extends ServiceImpl<AnimalMapper, Animal> impleme
     public boolean markAdoptedIfPending(Long id) {
         boolean updated = lambdaUpdate()
                 .eq(Animal::getId, id)
-                .eq(Animal::getStatus, "待领养")
-                .set(Animal::getStatus, "已领养")
+                .eq(Animal::getStatus, AnimalStatus.AVAILABLE)
+                .set(Animal::getStatus, AnimalStatus.ADOPTED)
                 .update();
         if (updated) {
             evictListCache();
@@ -164,7 +168,7 @@ public class AnimalServiceImpl extends ServiceImpl<AnimalMapper, Animal> impleme
 
     @Override
     public Page<Animal> queryPublicPage(AnimalPageQuery query) {
-        query.setStatus("待领养");
+        query.setStatus(AnimalStatus.AVAILABLE);
         return queryPage(query);
     }
 
@@ -172,7 +176,7 @@ public class AnimalServiceImpl extends ServiceImpl<AnimalMapper, Animal> impleme
     public Animal getPublicDetail(Long id) {
         Animal animal = getById(id);
         if (animal == null) {
-            throw new BusinessException(404, "动物不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "动物不存在");
         }
         return animal;
     }

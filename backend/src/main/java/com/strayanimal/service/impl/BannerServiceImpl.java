@@ -1,5 +1,7 @@
 package com.strayanimal.service.impl;
 
+import com.strayanimal.common.constant.ErrorCode;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -56,7 +58,7 @@ public class BannerServiceImpl extends ServiceImpl<BannerMapper, Banner> impleme
     public Banner updateBanner(Long id, Banner banner) {
         Banner existing = getById(id);
         if (existing == null) {
-            throw new BusinessException(404, "轮播图不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "轮播图不存在");
         }
         banner.setId(id);
         updateById(banner);
@@ -68,11 +70,11 @@ public class BannerServiceImpl extends ServiceImpl<BannerMapper, Banner> impleme
     @Transactional(rollbackFor = Exception.class)
     public void updateStatus(Long id, String status) {
         if (!"启用".equals(status) && !"禁用".equals(status)) {
-            throw new BusinessException(400, "轮播图状态只能为：启用/禁用");
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "轮播图状态只能为：启用/禁用");
         }
         Banner banner = getById(id);
         if (banner == null) {
-            throw new BusinessException(404, "轮播图不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "轮播图不存在");
         }
         banner.setStatus(status);
         updateById(banner);
@@ -84,7 +86,7 @@ public class BannerServiceImpl extends ServiceImpl<BannerMapper, Banner> impleme
     public void removeBanner(Long id) {
         Banner banner = getById(id);
         if (banner == null) {
-            throw new BusinessException(404, "轮播图不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "轮播图不存在");
         }
         removeById(id);
         log.info("删除轮播图: id={}", id);

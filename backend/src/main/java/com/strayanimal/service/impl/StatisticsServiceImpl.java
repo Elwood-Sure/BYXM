@@ -1,5 +1,11 @@
 package com.strayanimal.service.impl;
 
+import com.strayanimal.common.constant.RescueReportStatus;
+
+import com.strayanimal.common.constant.AdoptionApplyStatus;
+
+import com.strayanimal.common.constant.AnimalStatus;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.strayanimal.dto.DashboardStatsDTO;
 import com.strayanimal.entity.AdoptionApply;
@@ -37,16 +43,16 @@ public class StatisticsServiceImpl implements StatisticsService {
 
         // 待领养动物
         dto.setPendingAnimals(animalMapper.selectCount(
-                new LambdaQueryWrapper<Animal>().eq(Animal::getStatus, "待领养")));
+                new LambdaQueryWrapper<Animal>().eq(Animal::getStatus, AnimalStatus.AVAILABLE)));
         // 已领养动物
         dto.setAdoptedAnimals(animalMapper.selectCount(
-                new LambdaQueryWrapper<Animal>().eq(Animal::getStatus, "已领养")));
+                new LambdaQueryWrapper<Animal>().eq(Animal::getStatus, AnimalStatus.ADOPTED)));
         // 待审核领养
         dto.setPendingAdoptions(adoptionApplyMapper.selectCount(
-                new LambdaQueryWrapper<AdoptionApply>().eq(AdoptionApply::getStatus, "待审核")));
+                new LambdaQueryWrapper<AdoptionApply>().eq(AdoptionApply::getStatus, AdoptionApplyStatus.PENDING)));
         // 待处理救助
         dto.setPendingRescues(rescueReportMapper.selectCount(
-                new LambdaQueryWrapper<RescueReport>().eq(RescueReport::getStatus, "待处理")));
+                new LambdaQueryWrapper<RescueReport>().eq(RescueReport::getStatus, RescueReportStatus.PENDING)));
         // 注册用户总数
         dto.setTotalUsers(userMapper.selectCount(null));
 
@@ -61,7 +67,7 @@ public class StatisticsServiceImpl implements StatisticsService {
         // 救助完成率：已救助 + 已结案 / 救助上报总数 × 100
         long rescued = rescueReportMapper.selectCount(
                 new LambdaQueryWrapper<RescueReport>()
-                        .in(RescueReport::getStatus, "已救助", "已结案"));
+                        .in(RescueReport::getStatus, RescueReportStatus.RESCUED, RescueReportStatus.CLOSED));
         long totalRescues = rescueReportMapper.selectCount(null);
         dto.setRescueCompletionRate(totalRescues == 0 ? 0.0
                 : Math.round(rescued * 1000.0 / totalRescues) / 10.0);
@@ -126,7 +132,7 @@ public class StatisticsServiceImpl implements StatisticsService {
             LocalDateTime end = month.atEndOfMonth().atTime(23, 59, 59);
             long count = adoptionApplyMapper.selectCount(
                     new LambdaQueryWrapper<AdoptionApply>()
-                            .eq(AdoptionApply::getStatus, "审核通过")
+                            .eq(AdoptionApply::getStatus, AdoptionApplyStatus.APPROVED)
                             .ge(AdoptionApply::getReviewTime, start)
                             .le(AdoptionApply::getReviewTime, end));
             trend.add(count);

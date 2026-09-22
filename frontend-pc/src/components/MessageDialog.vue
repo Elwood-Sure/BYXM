@@ -102,21 +102,25 @@ async function fetchDetail() {
 
 function handleViewDetail() {
   if (!message.value) return
-  const { relatedType, relatedId } = message.value
+  const { relatedType, relatedId, type } = message.value
+  // FE-5：与后端相关Type契约对齐（大写常量），relatedType 为空时回退按 type 判断
   switch (relatedType) {
-    case 'animal':
-      router.push(`/animals/${relatedId}`)
-      break
-    case 'adoption':
+    case 'ADOPTION_APPLY':
       router.push('/profile')
       break
-    case 'rescue':
+    case 'RESCUE_REPORT':
       router.push('/profile')
       break
-    case 'news':
+    case 'NEWS':
       router.push(`/news/${relatedId}`)
       break
+    case 'ANIMAL':
+      router.push(`/animals/${relatedId}`)
+      break
     default:
+      if (type === 'ADOPTION' || type === 'RESCUE') {
+        router.push('/profile')
+      }
       break
   }
   visible.value = false

@@ -46,3 +46,6 @@ Thumbs.db
 .claude/.tool_history
 
 .claude/operation_log.jsonl
+.env.example
+.env.example
+.env.example

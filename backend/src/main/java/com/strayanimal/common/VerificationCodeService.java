@@ -1,5 +1,7 @@
 package com.strayanimal.common;
 
+import com.strayanimal.common.constant.ErrorCode;
+
 import com.strayanimal.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -54,7 +56,7 @@ public class VerificationCodeService {
     public String sendVerificationCode(String phone) {
         String cooldownKey = COOLDOWN_PREFIX + phone;
         if (redisService.hasKey(cooldownKey)) {
-            throw new BusinessException(400, "发送过于频繁，请稍后再试");
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "发送过于频繁，请稍后再试");
         }
         String code = String.format("%06d", RANDOM.nextInt(1_000_000));
         redisService.set(CODE_PREFIX + phone, code, CODE_TTL_SECONDS);

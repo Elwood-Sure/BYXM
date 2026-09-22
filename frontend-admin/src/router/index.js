@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { getToken } from '@/utils/auth'
+import { useUserStore } from '@/stores/user'
 
 const routes = [
   {
@@ -89,7 +90,8 @@ const router = createRouter({
   routes
 })
 
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
+  const userStore = useUserStore()
   const token = getToken()
 
   if (to.meta.requiresAuth && !token) {
@@ -102,9 +104,20 @@ router.beforeEach((to, from, next) => {
     return
   }
 
+  // FE-6：权限判定基于服务端用户信息（store 单一数据源），localStorage 角色不再作为依据
   if (to.meta.requiresAdmin) {
-    const userRole = localStorage.getItem('stray_animal_admin_role')
-    if (userRole !== 'ADMIN' && userRole !== 'SUPER_ADMIN') {
+    try {
+      if (!userStore.userInfo) {
+        await userStore.fetchUserInfo()
+      }
+      if (!userStore.isAdmin) {
+        userStore.logout()
+        next({ name: 'AdminLogin' })
+        return
+      }
+    } catch (e) {
+      // token 失效或服务端不可达时回到登录页
+      userStore.logout()
       next({ name: 'AdminLogin' })
       return
     }

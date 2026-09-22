@@ -1,0 +1,9 @@
+# ==================== backend/.dockerignore（DC-10）====================
+# 仅保留 Dockerfile 所需：pom.xml 与 src
+
+target/
+.idea/
+*.iml
+*.log
+logs/
+.DS_Store

@@ -1,5 +1,7 @@
 package com.strayanimal.service.impl;
 
+import com.strayanimal.common.constant.ErrorCode;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -79,7 +81,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         long count = count(new LambdaQueryWrapper<User>()
                 .eq(User::getUsername, request.getUsername()));
         if (count > 0) {
-            throw new BusinessException(400, "用户名已存在");
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "用户名已存在");
         }
 
         User user = new User();
@@ -107,7 +109,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     public User getUserById(Long id) {
         User user = getById(id);
         if (user == null) {
-            throw new BusinessException(404, "用户不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "用户不存在");
         }
         user.setPassword(null); // 不暴露密码
         return user;
@@ -118,7 +120,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     public User updateUser(Long userId, User user) {
         User existing = getById(userId);
         if (existing == null) {
-            throw new BusinessException(404, "用户不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "用户不存在");
         }
         // 仅更新允许修改的字段
         if (user.getPhone() != null) {
@@ -141,10 +143,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     public void updatePassword(Long userId, String oldPassword, String newPassword) {
         User user = getById(userId);
         if (user == null) {
-            throw new BusinessException(404, "用户不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "用户不存在");
         }
         if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
-            throw new BusinessException(400, "旧密码错误");
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "旧密码错误");
         }
         user.setPassword(passwordEncoder.encode(newPassword));
         updateById(user);
@@ -170,10 +172,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     public void updateUserStatus(Long id, String status) {
         User user = getById(id);
         if (user == null) {
-            throw new BusinessException(404, "用户不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "用户不存在");
         }
         if (!"正常".equals(status) && !"禁用".equals(status)) {
-            throw new BusinessException(400, "无效的用户状态，仅支持 '正常' 或 '禁用'");
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "无效的用户状态，仅支持 '正常' 或 '禁用'");
         }
         user.setStatus(status);
         updateById(user);
@@ -185,10 +187,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     public void resetUserPassword(Long id, String newPassword) {
         User user = getById(id);
         if (user == null) {
-            throw new BusinessException(404, "用户不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "用户不存在");
         }
         if (newPassword == null || newPassword.length() < 6) {
-            throw new BusinessException(400, "新密码长度不能少于6位");
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "新密码长度不能少于6位");
         }
         user.setPassword(passwordEncoder.encode(newPassword));
         updateById(user);
@@ -202,10 +204,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         long count = count(new LambdaQueryWrapper<User>()
                 .eq(User::getUsername, user.getUsername()));
         if (count > 0) {
-            throw new BusinessException(400, "用户名已存在");
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "用户名已存在");
         }
         if (password == null || password.length() < 6) {
-            throw new BusinessException(400, "密码长度不能少于6位");
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "密码长度不能少于6位");
         }
         String role = user.getRole();
         if (!"ADMIN".equals(role) && !"SUPER_ADMIN".equals(role)) {
@@ -233,7 +235,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             return;
         }
         if (!"正常".equals(status) && !"禁用".equals(status)) {
-            throw new BusinessException(400, "无效的用户状态，仅支持 '正常' 或 '禁用'");
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "无效的用户状态，仅支持 '正常' 或 '禁用'");
         }
         List<User> list = ids.stream().map(id -> {
             User user = new User();
@@ -252,18 +254,18 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         // 安全加固（SEC-7）：禁止删除当前登录账号
         Long currentId = SecurityUtil.getCurrentUserId();
         if (currentId != null && currentId.equals(id)) {
-            throw new BusinessException(400, "不能删除当前登录账号");
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "不能删除当前登录账号");
         }
         User user = getById(id);
         if (user == null) {
-            throw new BusinessException(404, "用户不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "用户不存在");
         }
         // 安全加固（SEC-7）：禁止删除最后一个超级管理员
         if ("SUPER_ADMIN".equals(user.getRole())) {
             long superCount = count(new LambdaQueryWrapper<User>()
                     .eq(User::getRole, "SUPER_ADMIN"));
             if (superCount <= 1) {
-                throw new BusinessException(400, "不能删除最后一个超级管理员账号");
+                throw new BusinessException(ErrorCode.BAD_REQUEST, "不能删除最后一个超级管理员账号");
             }
         }
         removeById(id);
@@ -280,11 +282,11 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         // 安全加固（SEC-7）：禁止批量删除中包含当前登录账号
         Long currentId = SecurityUtil.getCurrentUserId();
         if (currentId != null && ids.contains(currentId)) {
-            throw new BusinessException(400, "不能删除当前登录账号");
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "不能删除当前登录账号");
         }
         List<User> users = listByIds(ids);
         if (users.size() != ids.size()) {
-            throw new BusinessException(404, "部分用户不存在，请刷新后重试");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "部分用户不存在，请刷新后重试");
         }
         // 安全加固（SEC-7）：批量删除不得包含全部超级管理员，至少保留一个
         long superInBatch = users.stream()
@@ -294,7 +296,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             long superCount = count(new LambdaQueryWrapper<User>()
                     .eq(User::getRole, "SUPER_ADMIN"));
             if (superCount <= superInBatch) {
-                throw new BusinessException(400, "不能删除所有超级管理员账号，至少保留一个");
+                throw new BusinessException(ErrorCode.BAD_REQUEST, "不能删除所有超级管理员账号，至少保留一个");
             }
         }
         removeByIds(ids);

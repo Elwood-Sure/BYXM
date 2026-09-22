@@ -53,7 +53,7 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { registerApi, sendCodeApi } from '@/api/auth'
 import { ElMessage } from 'element-plus'
@@ -115,6 +115,14 @@ function startCountdown() {
     }
   }, 1000)
 }
+
+// FE-7：组件卸载时清理倒计时定时器
+onBeforeUnmount(() => {
+  if (countdownTimer) {
+    clearInterval(countdownTimer)
+    countdownTimer = null
+  }
+})
 
 async function handleSendCode() {
   // 先校验手机号

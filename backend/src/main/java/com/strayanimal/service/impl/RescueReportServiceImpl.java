@@ -1,5 +1,9 @@
 package com.strayanimal.service.impl;
 
+import com.strayanimal.common.constant.ErrorCode;
+
+import com.strayanimal.common.constant.RescueReportStatus;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -35,7 +39,7 @@ public class RescueReportServiceImpl extends ServiceImpl<RescueReportMapper, Res
         report.setDescription(description);
         report.setImages(images);
         report.setAnimalCount(animalCount != null ? animalCount : 1);
-        report.setStatus("待处理");
+        report.setStatus(RescueReportStatus.PENDING);
         report.setLng(lng);
         report.setLat(lat);
 
@@ -55,11 +59,11 @@ public class RescueReportServiceImpl extends ServiceImpl<RescueReportMapper, Res
     public RescueReport getMyDetail(Long id) {
         RescueReport report = getById(id);
         if (report == null) {
-            throw new BusinessException(404, "救助记录不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "救助记录不存在");
         }
         Long userId = SecurityUtil.getCurrentUserId();
         if (!report.getUserId().equals(userId)) {
-            throw new BusinessException(403, "无权查看他人的救助记录");
+            throw new BusinessException(ErrorCode.FORBIDDEN, "无权查看他人的救助记录");
         }
         return report;
     }
@@ -77,12 +81,12 @@ public class RescueReportServiceImpl extends ServiceImpl<RescueReportMapper, Res
     public void handle(Long id) {
         RescueReport report = getById(id);
         if (report == null) {
-            throw new BusinessException(404, "救助记录不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "救助记录不存在");
         }
-        if (!"待处理".equals(report.getStatus())) {
-            throw new BusinessException(4001, "该救助记录当前状态无法接单处理");
+        if (!RescueReportStatus.PENDING.equals(report.getStatus())) {
+            throw new BusinessException(ErrorCode.BIZ_CONFLICT, "该救助记录当前状态无法接单处理");
         }
-        report.setStatus("处理中");
+        report.setStatus(RescueReportStatus.PROCESSING);
         report.setHandlerId(SecurityUtil.getCurrentUserId());
         updateById(report);
 
@@ -103,24 +107,24 @@ public class RescueReportServiceImpl extends ServiceImpl<RescueReportMapper, Res
     public void resolve(Long id, String status, String followNotes) {
         RescueReport report = getById(id);
         if (report == null) {
-            throw new BusinessException(404, "救助记录不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "救助记录不存在");
         }
         // 终端状态（已结案/无法处理）不可再变更
         String current = report.getStatus();
-        if ("已结案".equals(current) || "无法处理".equals(current)) {
-            throw new BusinessException(4001, "该救助记录已处于终态，无法再次操作");
+        if (RescueReportStatus.CLOSED.equals(current) || RescueReportStatus.UNRESOLVED.equals(current)) {
+            throw new BusinessException(ErrorCode.BIZ_CONFLICT, "该救助记录已处于终态，无法再次操作");
         }
         // 校验目标状态合法性
-        boolean validTarget = "已救助".equals(status) || "已结案".equals(status) || "无法处理".equals(status);
+        boolean validTarget = RescueReportStatus.RESCUED.equals(status) || RescueReportStatus.CLOSED.equals(status) || RescueReportStatus.UNRESOLVED.equals(status);
         if (!validTarget) {
-            throw new BusinessException(400, "无效的救助处理状态，仅支持：已救助/已结案/无法处理");
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "无效的救助处理状态，仅支持：已救助/已结案/无法处理");
         }
         // 无法处理必须填写跟进说明
-        if ("无法处理".equals(status) && (followNotes == null || followNotes.isBlank())) {
-            throw new BusinessException(400, "标记无法处理必须填写原因说明");
+        if (RescueReportStatus.UNRESOLVED.equals(status) && (followNotes == null || followNotes.isBlank())) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "标记无法处理必须填写原因说明");
         }
         // 已结案/无法处理为终态，记录解决时间
-        if ("已结案".equals(status) || "无法处理".equals(status)) {
+        if (RescueReportStatus.CLOSED.equals(status) || RescueReportStatus.UNRESOLVED.equals(status)) {
             report.setResolveTime(LocalDateTime.now());
         }
         report.setStatus(status);
@@ -131,9 +135,9 @@ public class RescueReportServiceImpl extends ServiceImpl<RescueReportMapper, Res
         try {
             String msgTitle = "救助处理结果";
             String msgContent;
-            if ("已救助".equals(status)) {
+            if (RescueReportStatus.RESCUED.equals(status)) {
                 msgContent = "您上报的救助已完成救助处理。";
-            } else if ("已结案".equals(status)) {
+            } else if (RescueReportStatus.CLOSED.equals(status)) {
                 msgContent = "您上报的救助已结案。";
             } else {
                 msgContent = "您上报的救助无法处理，原因：" + (followNotes != null ? followNotes : "未填写");
@@ -154,13 +158,13 @@ public class RescueReportServiceImpl extends ServiceImpl<RescueReportMapper, Res
             return;
         }
         // 校验目标状态合法性
-        boolean validTarget = "已救助".equals(status) || "已结案".equals(status) || "无法处理".equals(status);
+        boolean validTarget = RescueReportStatus.RESCUED.equals(status) || RescueReportStatus.CLOSED.equals(status) || RescueReportStatus.UNRESOLVED.equals(status);
         if (!validTarget) {
-            throw new BusinessException(400, "无效的救助处理状态，仅支持：已救助/已结案/无法处理");
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "无效的救助处理状态，仅支持：已救助/已结案/无法处理");
         }
         // 无法处理必须填写跟进说明
-        if ("无法处理".equals(status) && (followNotes == null || followNotes.isBlank())) {
-            throw new BusinessException(400, "标记无法处理必须填写原因说明");
+        if (RescueReportStatus.UNRESOLVED.equals(status) && (followNotes == null || followNotes.isBlank())) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "标记无法处理必须填写原因说明");
         }
         Long handlerId = SecurityUtil.getCurrentUserId();
         int successCount = 0;
@@ -171,12 +175,12 @@ public class RescueReportServiceImpl extends ServiceImpl<RescueReportMapper, Res
                 continue;
             }
             // 只有处理中的才能结案
-            if (!"处理中".equals(report.getStatus())) {
+            if (!RescueReportStatus.PROCESSING.equals(report.getStatus())) {
                 log.warn("批量结案跳过非处理中状态的救助记录: reportId={}, currentStatus={}", id, report.getStatus());
                 continue;
             }
             // 已结案/无法处理为终态，记录解决时间
-            if ("已结案".equals(status) || "无法处理".equals(status)) {
+            if (RescueReportStatus.CLOSED.equals(status) || RescueReportStatus.UNRESOLVED.equals(status)) {
                 report.setResolveTime(LocalDateTime.now());
             }
             report.setStatus(status);
@@ -187,9 +191,9 @@ public class RescueReportServiceImpl extends ServiceImpl<RescueReportMapper, Res
             try {
                 String msgTitle = "救助处理结果";
                 String msgContent;
-                if ("已救助".equals(status)) {
+                if (RescueReportStatus.RESCUED.equals(status)) {
                     msgContent = "您上报的救助已完成救助处理。";
-                } else if ("已结案".equals(status)) {
+                } else if (RescueReportStatus.CLOSED.equals(status)) {
                     msgContent = "您上报的救助已结案。";
                 } else {
                     msgContent = "您上报的救助无法处理，原因：" + (followNotes != null ? followNotes : "未填写");

@@ -92,7 +92,7 @@ const passwordRules = {
 }
 
 const roleText = computed(() => {
-  const role = userStore.userInfo?.role || localStorage.getItem('stray_animal_admin_role')
+  const role = userStore.userInfo?.role
   const roleMap = {
     ADMIN: '管理员',
     SUPER_ADMIN: '超级管理员'
@@ -101,7 +101,7 @@ const roleText = computed(() => {
 })
 
 const roleTagType = computed(() => {
-  const role = userStore.userInfo?.role || localStorage.getItem('stray_animal_admin_role')
+  const role = userStore.userInfo?.role
   return role === 'SUPER_ADMIN' ? 'danger' : 'primary'
 })
 

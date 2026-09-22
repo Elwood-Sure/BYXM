@@ -81,6 +81,7 @@ CREATE TABLE IF NOT EXISTS `adoption_apply` (
   `create_time`     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '申请时间',
   `review_time`     DATETIME      DEFAULT NULL COMMENT '审核时间',
   `update_time`     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `is_deleted`     TINYINT(1)   NOT NULL DEFAULT 0 COMMENT '逻辑删除：0-未删除 1-已删除',
   INDEX             `idx_animal_id` (`animal_id`),
   INDEX             `idx_user_id`   (`user_id`),
   INDEX             `idx_status`    (`status`)
@@ -190,6 +191,7 @@ CREATE TABLE IF NOT EXISTS `banner` (
   `description` VARCHAR(500) DEFAULT NULL COMMENT '描述/备注',
   `create_time` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_time` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `is_deleted`     TINYINT(1)   NOT NULL DEFAULT 0 COMMENT '逻辑删除：0-未删除 1-已删除',
   INDEX         `idx_status` (`status`),
   INDEX         `idx_position` (`position`),
   INDEX         `idx_sort_order` (`sort_order`)
@@ -221,6 +223,7 @@ CREATE TABLE IF NOT EXISTS `message` (
   `related_type` VARCHAR(32) DEFAULT NULL COMMENT '关联业务类型',
   `is_read`     TINYINT(1)   NOT NULL DEFAULT 0 COMMENT '是否已读：0-未读 1-已读',
   `create_time` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `is_deleted`     TINYINT(1)   NOT NULL DEFAULT 0 COMMENT '逻辑删除：0-未删除 1-已删除',
   INDEX         `idx_user_id` (`user_id`),
   INDEX         `idx_is_read` (`is_read`),
   INDEX         `idx_create_time` (`create_time`)

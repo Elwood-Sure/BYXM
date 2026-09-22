@@ -1,5 +1,7 @@
 package com.strayanimal.service.impl;
 
+import com.strayanimal.common.constant.ErrorCode;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -53,10 +55,10 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     public Message getMessageDetail(Long userId, Long id) {
         Message message = getById(id);
         if (message == null) {
-            throw new BusinessException(404, "消息不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "消息不存在");
         }
         if (!message.getUserId().equals(userId)) {
-            throw new BusinessException(403, "无权查看他人的消息");
+            throw new BusinessException(ErrorCode.FORBIDDEN, "无权查看他人的消息");
         }
         return message;
     }
@@ -66,10 +68,10 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     public void markAsRead(Long userId, Long id) {
         Message message = getById(id);
         if (message == null) {
-            throw new BusinessException(404, "消息不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "消息不存在");
         }
         if (!message.getUserId().equals(userId)) {
-            throw new BusinessException(403, "无权操作他人的消息");
+            throw new BusinessException(ErrorCode.FORBIDDEN, "无权操作他人的消息");
         }
         if (message.getIsRead() != null && message.getIsRead() == 1) {
             return;
@@ -93,10 +95,10 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
     public void deleteMessage(Long userId, Long id) {
         Message message = getById(id);
         if (message == null) {
-            throw new BusinessException(404, "消息不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "消息不存在");
         }
         if (!message.getUserId().equals(userId)) {
-            throw new BusinessException(403, "无权删除他人的消息");
+            throw new BusinessException(ErrorCode.FORBIDDEN, "无权删除他人的消息");
         }
         removeById(id);
     }

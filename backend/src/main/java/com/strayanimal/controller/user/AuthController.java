@@ -1,5 +1,7 @@
 package com.strayanimal.controller.user;
 
+import com.strayanimal.common.constant.ErrorCode;
+
 import com.strayanimal.common.CaptchaService;
 import com.strayanimal.common.Result;
 import com.strayanimal.common.VerificationCodeService;
@@ -48,12 +50,12 @@ public class AuthController {
 
         // 安全加固（SEC-2）：登录前检查账号+IP 是否已被失败锁定
         if (loginAttemptService.isLocked(request.getUsername(), ip)) {
-            throw new BusinessException(429, "登录失败次数过多，账号已临时锁定，请10分钟后再试");
+            throw new BusinessException(ErrorCode.TOO_MANY_REQUESTS, "登录失败次数过多，账号已临时锁定，请10分钟后再试");
         }
 
         // 安全加固（SEC-2）：图形验证码强制校验，不可省略
         if (!captchaService.verifyCaptcha(request.getCaptchaKey(), request.getCaptchaCode())) {
-            throw new BusinessException(400, "图形验证码错误");
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "图形验证码错误");
         }
 
         try {
@@ -86,7 +88,7 @@ public class AuthController {
                 log.error("记录登录失败日志失败", logEx);
             }
             if (remain <= 0) {
-                throw new BusinessException(429, "登录失败次数过多，账号已临时锁定，请10分钟后再试");
+                throw new BusinessException(ErrorCode.TOO_MANY_REQUESTS, "登录失败次数过多，账号已临时锁定，请10分钟后再试");
             }
             throw e;
         }
@@ -97,7 +99,7 @@ public class AuthController {
     public Result<Void> register(@Valid @RequestBody RegisterRequest request) {
         // 校验短信验证码
         if (!verificationCodeService.verify(request.getPhone(), request.getCode())) {
-            throw new BusinessException(400, "验证码错误或已过期");
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "验证码错误或已过期");
         }
         userService.register(request);
         return Result.ok();
@@ -108,7 +110,7 @@ public class AuthController {
     public Result<Void> sendCode(@RequestBody Map<String, String> body) {
         String phone = body.get("phone");
         if (phone == null || !phone.matches("^1[3-9]\\d{9}$")) {
-            throw new BusinessException(400, "手机号格式不正确");
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "手机号格式不正确");
         }
         // 安全加固（SEC-1）：验证码仅通过短信通道下发，严禁在响应中返回明文，
         // 否则任意攻击者可对任意手机号获取验证码并接管账号
@@ -171,7 +173,7 @@ public class AuthController {
     public Result<String> refresh(@RequestHeader(value = "Authorization", required = false) String authorization) {
         Long userId = SecurityUtil.getCurrentUserId();
         if (userId == null) {
-            throw new BusinessException(401, "未登录或登录已过期，请重新登录");
+            throw new BusinessException(ErrorCode.UNAUTHORIZED, "未登录或登录已过期，请重新登录");
         }
         String token = jwtUtil.generateToken(
                 userId,

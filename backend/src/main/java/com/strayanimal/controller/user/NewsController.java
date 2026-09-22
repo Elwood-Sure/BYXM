@@ -1,5 +1,9 @@
 package com.strayanimal.controller.user;
 
+import com.strayanimal.common.constant.ErrorCode;
+
+import com.strayanimal.common.constant.NewsStatus;
+
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.strayanimal.common.PageResult;
 import com.strayanimal.common.Result;
@@ -35,8 +39,8 @@ public class NewsController {
     @GetMapping("/{id}")
     public Result<News> detail(@PathVariable Long id) {
         News news = newsService.getById(id);
-        if (news == null || !"发布".equals(news.getStatus())) {
-            throw new BusinessException(404, "资讯不存在");
+        if (news == null || !NewsStatus.PUBLISHED.equals(news.getStatus())) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "资讯不存在");
         }
         return Result.ok(news);
     }

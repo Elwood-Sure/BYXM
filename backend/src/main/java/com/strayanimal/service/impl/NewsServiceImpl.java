@@ -1,5 +1,9 @@
 package com.strayanimal.service.impl;
 
+import com.strayanimal.common.constant.ErrorCode;
+
+import com.strayanimal.common.constant.NewsStatus;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -31,7 +35,7 @@ public class NewsServiceImpl extends ServiceImpl<NewsMapper, News> implements Ne
                 .orderByDesc(News::getCreateTime);
         if (publicOnly) {
             // 公开端仅展示已发布资讯
-            wrapper.eq(News::getStatus, "发布");
+            wrapper.eq(News::getStatus, NewsStatus.PUBLISHED);
         }
         return page(new Page<>(query.getPage(), query.getSize()), wrapper);
     }
@@ -41,7 +45,7 @@ public class NewsServiceImpl extends ServiceImpl<NewsMapper, News> implements Ne
     public News saveNews(NewsSaveDTO dto) {
         News news = new News();
         BeanUtils.copyProperties(dto, news);
-        news.setStatus("发布"); // 新增资讯默认发布
+        news.setStatus(NewsStatus.PUBLISHED); // 新增资讯默认发布
         save(news);
         log.info("新增资讯: id={}, title={}", news.getId(), news.getTitle());
         return news;
@@ -52,7 +56,7 @@ public class NewsServiceImpl extends ServiceImpl<NewsMapper, News> implements Ne
     public News updateNews(Long id, NewsSaveDTO dto) {
         News news = getById(id);
         if (news == null) {
-            throw new BusinessException(404, "资讯不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "资讯不存在");
         }
         BeanUtils.copyProperties(dto, news);
         news.setId(id); // 防止id被覆盖
@@ -64,12 +68,12 @@ public class NewsServiceImpl extends ServiceImpl<NewsMapper, News> implements Ne
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateStatus(Long id, String status) {
-        if (!"发布".equals(status) && !"下架".equals(status)) {
-            throw new BusinessException(400, "资讯状态只能为：发布/下架");
+        if (!NewsStatus.PUBLISHED.equals(status) && !NewsStatus.OFF_SHELF.equals(status)) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "资讯状态只能为：发布/下架");
         }
         News news = getById(id);
         if (news == null) {
-            throw new BusinessException(404, "资讯不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "资讯不存在");
         }
         news.setStatus(status);
         updateById(news);
@@ -81,7 +85,7 @@ public class NewsServiceImpl extends ServiceImpl<NewsMapper, News> implements Ne
     public void deleteNews(Long id) {
         News news = getById(id);
         if (news == null) {
-            throw new BusinessException(404, "资讯不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND, "资讯不存在");
         }
         removeById(id);
         log.info("删除资讯: id={}", id);
@@ -103,8 +107,8 @@ public class NewsServiceImpl extends ServiceImpl<NewsMapper, News> implements Ne
         if (CollectionUtils.isEmpty(ids)) {
             return;
         }
-        if (!"发布".equals(status) && !"下架".equals(status)) {
-            throw new BusinessException(400, "资讯状态只能为：发布/下架");
+        if (!NewsStatus.PUBLISHED.equals(status) && !NewsStatus.OFF_SHELF.equals(status)) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "资讯状态只能为：发布/下架");
         }
         List<News> list = ids.stream().map(id -> {
             News news = new News();

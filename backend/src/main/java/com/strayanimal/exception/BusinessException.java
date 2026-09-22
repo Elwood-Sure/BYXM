@@ -1,5 +1,6 @@
 package com.strayanimal.exception;
 
+import com.strayanimal.common.constant.ErrorCode;
 import lombok.Getter;
 
 @Getter
@@ -10,6 +11,16 @@ public class BusinessException extends RuntimeException {
     public BusinessException(int code, String message) {
         super(message);
         this.code = code;
+    }
+
+    public BusinessException(ErrorCode errorCode) {
+        super(errorCode.getMessage());
+        this.code = errorCode.getCode();
+    }
+
+    public BusinessException(ErrorCode errorCode, String message) {
+        super(message);
+        this.code = errorCode.getCode();
     }
 
     public BusinessException(String message) {

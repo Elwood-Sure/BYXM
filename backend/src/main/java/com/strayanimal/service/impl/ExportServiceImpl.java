@@ -1,5 +1,7 @@
 package com.strayanimal.service.impl;
 
+import com.strayanimal.common.constant.ErrorCode;
+
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.ExcelWriter;
 import com.alibaba.excel.write.metadata.WriteSheet;
@@ -260,7 +262,7 @@ public class ExportServiceImpl implements ExportService {
             log.info("Excel 导出成功: fileName={}, 数据量={}{}", fileName, total, truncated ? "（已达上限截断）" : "");
         } catch (IOException e) {
             log.error("Excel 导出失败: {}", e.getMessage(), e);
-            throw new BusinessException(500, "Excel 导出失败");
+            throw new BusinessException(ErrorCode.SERVER_ERROR, "Excel 导出失败");
         }
     }
 }

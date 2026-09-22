@@ -54,11 +54,12 @@ const error = ref(false)
 const hasRelated = computed(() => {
   const m = message.value
   if (!m) return false
-  // 有业务关联ID且类型匹配
-  if (m.relatedId && (m.type === 'ADOPTION' || m.type === 'RESCUE' || m.type === 'ANIMAL')) {
-    return true
+  // FE-5：跳转判定以后端 relatedType 契约（大写下划线常量）为准，兼容历史数据回退 type
+  const rt = m.relatedType
+  if (rt) {
+    return rt === 'ADOPTION_APPLY' || rt === 'RESCUE_REPORT' || rt === 'NEWS' || rt === 'ANIMAL'
   }
-  return false
+  return m.relatedId && (m.type === 'ADOPTION' || m.type === 'RESCUE')
 })
 
 function getTypeName(type) {

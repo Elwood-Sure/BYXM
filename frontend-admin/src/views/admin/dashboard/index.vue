@@ -99,7 +99,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, nextTick } from 'vue'
+import { ref, reactive, onMounted, nextTick, onBeforeUnmount } from 'vue'
 import * as echarts from 'echarts'
 import { Goods, Document, Van, User, House, FirstAidKit, UserFilled } from '@element-plus/icons-vue'
 import request from '@/api/request'
@@ -107,6 +107,9 @@ import request from '@/api/request'
 const trendChartRef = ref(null)
 const pieChartRef = ref(null)
 const userChartRef = ref(null)
+
+// FE-8：收集 resize 监听句柄，组件卸载时统一移除
+const resizeHandlers = []
 
 const stats = reactive({
   pendingAnimals: 0,
@@ -151,7 +154,9 @@ const initTrendChart = () => {
     ],
     grid: { left: 50, right: 20, bottom: 30 }
   })
-  window.addEventListener('resize', () => chart.resize())
+  const handler = () => chart.resize()
+  resizeHandlers.push(handler)
+  window.addEventListener('resize', handler)
 }
 
 const initPieChart = () => {
@@ -168,7 +173,9 @@ const initPieChart = () => {
       label: { show: true, formatter: '{b}: {d}%' }
     }]
   })
-  window.addEventListener('resize', () => chart.resize())
+  const handler = () => chart.resize()
+  resizeHandlers.push(handler)
+  window.addEventListener('resize', handler)
 }
 
 const initUserChart = () => {
@@ -181,12 +188,20 @@ const initUserChart = () => {
     series: [{ name: '新增用户', type: 'bar', barWidth: '40%', data: stats.userTrend, itemStyle: { color: '#67C23A' } }],
     grid: { left: 50, right: 20, bottom: 30 }
   })
-  window.addEventListener('resize', () => chart.resize())
+  const handler = () => chart.resize()
+  resizeHandlers.push(handler)
+  window.addEventListener('resize', handler)
 }
 
 onMounted(async () => {
   // 图表初始化在 fetchStats 拿到数据后调用，避免空数据死图
   await fetchStats()
+})
+
+// FE-8：卸载时移除所有 resize 监听，避免泄漏与重复渲染
+onBeforeUnmount(() => {
+  resizeHandlers.forEach((handler) => window.removeEventListener('resize', handler))
+  resizeHandlers.length = 0
 })
 </script>
 
