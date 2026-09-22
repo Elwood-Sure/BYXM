@@ -88,13 +88,11 @@ public class RedisService {
     }
 
     /**
-     * 批量删除一批 key（使用 pipeline 合并为一次网络往返）。
+     * 批量删除一批 key。
      */
     private long doDeleteBatch(org.springframework.data.redis.connection.RedisConnection connection, List<byte[]> keys) {
-        return connection.pipeline((pipeline) -> {
-            byte[][] keyArray = keys.toArray(new byte[0][]);
-            pipeline.del(keyArray);
-            return null;
-        }) != null ? keys.size() : 0L;
+        byte[][] keyArray = keys.toArray(new byte[0][]);
+        Long deleted = connection.del(keyArray);
+        return deleted != null ? deleted : 0L;
     }
 }

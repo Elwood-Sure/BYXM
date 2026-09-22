@@ -43,8 +43,10 @@ public class AdminUserController {
     @GetMapping("/export")
     public void exportUsers(
             @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) java.time.LocalDateTime startTime,
+            @RequestParam(required = false) java.time.LocalDateTime endTime,
             HttpServletResponse response) {
-        exportService.exportUsers(response, keyword);
+        exportService.exportUsers(response, keyword, startTime, endTime);
     }
 
     @Operation(summary = "用户详情")

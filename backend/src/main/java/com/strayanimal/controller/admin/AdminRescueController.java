@@ -41,8 +41,10 @@ public class AdminRescueController {
     @GetMapping("/export")
     public void exportRescues(
             @RequestParam(required = false) String status,
+            @RequestParam(required = false) java.time.LocalDateTime startTime,
+            @RequestParam(required = false) java.time.LocalDateTime endTime,
             HttpServletResponse response) {
-        exportService.exportRescues(response, status);
+        exportService.exportRescues(response, status, startTime, endTime);
     }
 
     @Operation(summary = "救助详情")

@@ -3,8 +3,12 @@ spring:
     druid:
       stat-view-servlet:
         enabled: true
-        login-username: admin
-        login-password: admin123
+        # 仅允许本机访问监控台，禁止公网暴露
+        allow: 127.0.0.1
+        # 强口令通过环境变量注入；未配置时使用占位提示，禁止沿用弱口令
+        login-username: ${DRUID_MONITOR_USERNAME:admin}
+        login-password: ${DRUID_MONITOR_PASSWORD:CHANGE_ME_STRONG_PASSWORD_2026!}
+        reset-enable: false
 
 logging:
   level:

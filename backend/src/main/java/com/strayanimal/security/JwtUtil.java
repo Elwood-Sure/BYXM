@@ -7,6 +7,7 @@ import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.UnsupportedJwtException;
 import io.jsonwebtoken.security.Keys;
 import io.jsonwebtoken.security.SignatureException;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -25,11 +26,33 @@ import java.util.UUID;
 @Component
 public class JwtUtil {
 
+    /** HMAC-SHA256 签名密钥最小长度（字节），jjwt 要求 >= 256 位 */
+    private static final int MIN_SECRET_LENGTH = 32;
+
     @Value("${jwt.secret}")
     private String secret;
 
     @Value("${jwt.expiration:86400000}")
     private long expiration;
+
+    /**
+     * 启动时校验 JWT 密钥：缺失或强度不足（< 32 字节）直接拒绝启动，
+     * 避免生产环境因环境变量未注入而退化为弱配置。
+     */
+    @PostConstruct
+    public void validateSecret() {
+        if (secret == null || secret.isBlank()) {
+            throw new IllegalStateException(
+                    "JWT 密钥未配置：请设置环境变量 JWT_SECRET（至少 32 字节），参见 .env.example");
+        }
+        int length = secret.getBytes(StandardCharsets.UTF_8).length;
+        if (length < MIN_SECRET_LENGTH) {
+            throw new IllegalStateException(
+                    "JWT 密钥强度不足：当前 " + length + " 字节，至少需要 " + MIN_SECRET_LENGTH
+                            + " 字节（HMAC-SHA256），请生成随机强密钥，参见 .env.example");
+        }
+        log.info("JWT 密钥校验通过（{} 字节）", length);
+    }
 
     /**
      * 生成 Token

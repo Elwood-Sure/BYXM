@@ -45,7 +45,9 @@ public class AdminLoginLogController {
     public void exportLoginLogs(
             @RequestParam(required = false) String username,
             @RequestParam(required = false) String status,
+            @RequestParam(required = false) java.time.LocalDateTime startTime,
+            @RequestParam(required = false) java.time.LocalDateTime endTime,
             HttpServletResponse response) {
-        exportService.exportLoginLogs(response, username, status);
+        exportService.exportLoginLogs(response, username, status, startTime, endTime);
     }
 }

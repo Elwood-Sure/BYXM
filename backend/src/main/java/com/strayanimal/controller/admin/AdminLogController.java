@@ -39,7 +39,9 @@ public class AdminLogController {
     public void exportOperationLogs(
             @RequestParam(required = false) String username,
             @RequestParam(required = false) String action,
+            @RequestParam(required = false) java.time.LocalDateTime startTime,
+            @RequestParam(required = false) java.time.LocalDateTime endTime,
             HttpServletResponse response) {
-        exportService.exportOperationLogs(response, username, action);
+        exportService.exportOperationLogs(response, username, action, startTime, endTime);
     }
 }

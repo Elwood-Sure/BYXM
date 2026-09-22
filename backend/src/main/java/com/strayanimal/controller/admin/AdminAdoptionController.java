@@ -43,8 +43,10 @@ public class AdminAdoptionController {
     @GetMapping("/export")
     public void exportAdoptions(
             @RequestParam(required = false) String status,
+            @RequestParam(required = false) java.time.LocalDateTime startTime,
+            @RequestParam(required = false) java.time.LocalDateTime endTime,
             HttpServletResponse response) {
-        exportService.exportAdoptions(response, status);
+        exportService.exportAdoptions(response, status, startTime, endTime);
     }
 
     @Operation(summary = "领养申请详情")

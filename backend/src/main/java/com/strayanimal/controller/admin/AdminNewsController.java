@@ -93,7 +93,10 @@ public class AdminNewsController {
 
     @Operation(summary = "导出资讯")
     @GetMapping("/export")
-    public void export(@Valid NewsPageQuery query, HttpServletResponse response) {
-        exportService.exportNews(response, query);
+    public void export(@Valid NewsPageQuery query,
+                       @RequestParam(required = false) java.time.LocalDateTime startTime,
+                       @RequestParam(required = false) java.time.LocalDateTime endTime,
+                       HttpServletResponse response) {
+        exportService.exportNews(response, query, startTime, endTime);
     }
 }

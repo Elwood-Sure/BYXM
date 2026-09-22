@@ -97,8 +97,11 @@ public class AdminAnimalController {
 
     @Operation(summary = "导出动物Excel")
     @GetMapping("/animals/export")
-    public void exportAnimals(AnimalPageQuery query, HttpServletResponse response) {
-        exportService.exportAnimals(response, query);
+    public void exportAnimals(AnimalPageQuery query,
+                              @RequestParam(required = false) java.time.LocalDateTime startTime,
+                              @RequestParam(required = false) java.time.LocalDateTime endTime,
+                              HttpServletResponse response) {
+        exportService.exportAnimals(response, query, startTime, endTime);
     }
 
     @Operation(summary = "图片上传")
