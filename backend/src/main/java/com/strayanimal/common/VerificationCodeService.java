@@ -1,20 +1,19 @@
 package com.strayanimal.common;
 
 import com.strayanimal.common.constant.ErrorCode;
-
 import com.strayanimal.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-import java.security.SecureRandom;
-
 /**
- * 验证码服务（基于 Redis 存储）。
+ * 验证码服务（验证码由阿里云「号码认证-短信认证」动态生成与核验）。
  * <p>
- * 用途：注册/登录短信验证码的生成、存储（含过期时间）与校验。
- * 验证码 5 分钟内有效、单接口 60 秒内禁止重复发送，校验通过后立即作废（防止重放）。
- * 前端当前无验证码输入框，不影响现有注册/登录流程；注册/登录接口校验为可选开启。
+ * 发送：调用阿里云 SendSmsVerifyCode 动态生成验证码并下发短信，本地不再生成/存储验证码明文，
+ * 仅保留 60 秒发送冷却键（防刷）。
+ * 核验：调用阿里云 CheckSmsVerifyCode 核验，验证码一次性有效（有效性与作废由阿里云侧管理，
+ * 本地无需再维护失败计数与作废逻辑）。
+ * </p>
  */
 @Component
 @RequiredArgsConstructor
@@ -22,86 +21,43 @@ import java.security.SecureRandom;
 public class VerificationCodeService {
 
     private final RedisService redisService;
-
-    /** 验证码前缀 */
-    private static final String CODE_PREFIX = "sms:code:";
+    private final SmsService smsService;
 
     /** 发送冷却前缀（防刷） */
     private static final String COOLDOWN_PREFIX = "sms:cooldown:";
 
-    /** 验证失败计数前缀（防暴力） */
-    private static final String FAIL_PREFIX = "sms:fail:";
-
-    /** 连续失败次数上限，达到后作废验证码 */
-    private static final int MAX_FAIL_TIMES = 5;
-
-    /** 验证码有效时长（秒），5 分钟 */
-    private static final long CODE_TTL_SECONDS = 300;
-
     /** 发送冷却时长（秒），60 秒 */
     private static final long COOLDOWN_TTL_SECONDS = 60;
 
-    private static final SecureRandom RANDOM = new SecureRandom();
-
     /**
-     * 生成 6 位数字验证码并写入 Redis。
-     * <p>
-     * 注意：返回的验证码仅供服务端日志/调试使用，<b>严禁</b>通过任何接口响应返回给调用方。
-     * 生产环境必须通过短信通道下发。
+     * 发送短信验证码（验证码由阿里云动态生成并下发，本地不保存明文）。
      *
      * @param phone 手机号（作为 key 维度）
-     * @return 生成的验证码（仅用于服务端日志，不对外暴露）
-     * @throws BusinessException 60 秒冷却期内重复发送
+     * @throws BusinessException 60 秒冷却期内重复发送 / 短信发送失败
      */
-    public String sendVerificationCode(String phone) {
+    public void sendVerificationCode(String phone) {
         String cooldownKey = COOLDOWN_PREFIX + phone;
         if (redisService.hasKey(cooldownKey)) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "发送过于频繁，请稍后再试");
         }
-        String code = String.format("%06d", RANDOM.nextInt(1_000_000));
-        redisService.set(CODE_PREFIX + phone, code, CODE_TTL_SECONDS);
+        // 真实下发短信（验证码由阿里云动态生成）；发送失败抛异常，不占用冷却，便于用户重试
+        smsService.sendVerificationCodeSms(phone);
         redisService.set(cooldownKey, "1", COOLDOWN_TTL_SECONDS);
-        // 生产环境应通过短信通道发送；演示环境仅记录日志，供联调核对
-        log.info("短信验证码已生成: phone={}, code={}", phone, code);
-        return code;
+        log.info("短信验证码已下发: phone={}", phone);
     }
 
     /**
-     * 校验验证码。
-     * <p>
-     * 校验通过后验证码立即作废（防止重放）；连续失败达到上限后验证码作废，
-     * 调用方需重新发送验证码。
+     * 校验验证码（调用阿里云 CheckSmsVerifyCode 核验，验证码一次性有效）。
      *
      * @param phone 手机号
      * @param code  用户输入的验证码
-     * @return 校验是否通过（通过后验证码自动作废）
+     * @return 校验是否通过
      */
     public boolean verify(String phone, String code) {
-        String key = CODE_PREFIX + phone;
-        String saved = redisService.get(key);
-        if (saved == null || !saved.equals(code)) {
-            // 验证码不存在或输入错误：累计失败次数，超过上限后作废验证码，防止暴力尝试
-            String failKey = FAIL_PREFIX + phone;
-            int failCount = 1;
-            String failCountStr = redisService.get(failKey);
-            if (failCountStr != null) {
-                try {
-                    failCount = Integer.parseInt(failCountStr) + 1;
-                } catch (NumberFormatException ignored) {
-                    failCount = 1;
-                }
-            }
-            redisService.set(failKey, String.valueOf(failCount), CODE_TTL_SECONDS);
-            if (failCount >= MAX_FAIL_TIMES) {
-                redisService.delete(key);
-                redisService.delete(failKey);
-                log.warn("验证码连续失败次数过多，已作废: phone={}", phone);
-            }
-            return false;
+        boolean passed = smsService.verifySmsCode(phone, code);
+        if (!passed) {
+            log.warn("验证码核验未通过: phone={}", phone);
         }
-        // 校验通过立即作废，防止重放；同时清除失败计数
-        redisService.delete(key);
-        redisService.delete(FAIL_PREFIX + phone);
-        return true;
+        return passed;
     }
 }

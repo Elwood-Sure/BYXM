@@ -234,16 +234,16 @@ CREATE TABLE IF NOT EXISTS `message` (
 -- ============================================================
 
 -- ============================================================
--- 管理员账号（安全加固 DC-5：移除内置弱口令）
+-- 初始账号（本地开发 / Docker 演示环境一致）
 -- ------------------------------------------------------------
--- 原实现内置固定弱口令 admin/admin123，生产沿用等同开后门，已移除。
--- 现仅创建账号，密码为随机占位 BCrypt 密文（不对应任何明文，无法登录）。
--- 【部署必读】首次启动后必须执行以下 SQL 设置强密码后方可登录：
---   UPDATE `user` SET `password` = '<对强密码执行 BCrypt 加密后的密文>'
---   WHERE `username` = 'admin';
--- 测试账号 testuser/test123 已删除，禁止在生产环境创建任何弱口令测试账号。
+-- admin/admin123（SUPER_ADMIN）、testuser/test123（USER）
+-- 密文取自开发库真实 BCrypt 哈希，保证本地开发与 Docker 部署登录凭据一致。
+-- seed.sql 的示例数据依赖 user 表 id：admin=1、testuser=2，两账号缺一不可。
+-- 【公网部署必读】上线前务必改用强密码并删除 testuser：
+--   UPDATE `user` SET `password` = '<强密码的 BCrypt 密文>' WHERE `username` = 'admin';
 INSERT INTO `user` (`username`, `password`, `phone`, `role`, `status`) VALUES
-('admin', '$2a$10$QdGHVvYvTqZxLmNpRwSabc7YkXfJgHpOeImNtYrUvWxZaBcDeFgHi', '13800000000', 'SUPER_ADMIN', '正常');
+('admin', '$2a$10$APzFgTjmnOd3LHyDae8Aquh9kHLdz9Eg1in61eQovg0C/37lIj.1u', '13800000000', 'SUPER_ADMIN', '正常'),
+('testuser', '$2a$10$dLClUZAf4IzQsPUQ6K8Iue7OBJQu0PLNb/XVVMVFGF0R5tVCBxC8a', '13900000000', 'USER', '正常');
 
 -- 示例资讯数据
 INSERT INTO `news` (`title`, `cover_url`, `summary`, `content`, `author`, `status`) VALUES

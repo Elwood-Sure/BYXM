@@ -2,6 +2,7 @@ services:
   # ==================== MySQL 8.0 数据库 ====================
   mysql:
     image: mysql:8.0
+    pull_policy: if_not_present
     container_name: stray_mysql
     restart: always
     environment:
@@ -10,7 +11,7 @@ services:
       MYSQL_USER: ${DB_USERNAME}
       MYSQL_PASSWORD: ${DB_PASSWORD}
     ports:
-      # 宿主机 3306 可能被本机 MySQL 服务占用，这里映射到 3307 避免冲突；
+      # 本机已有 MySQL 占用 3306，宿主映射改为 3307；
       # 后端容器内部仍通过 mysql:3306 访问，不受此影响。
       - "3307:3306"
     volumes:
@@ -28,10 +29,11 @@ services:
   # ==================== Redis 7 缓存 ====================
   redis:
     image: redis:7-alpine
+    pull_policy: if_not_present
     container_name: stray_redis
     restart: always
     ports:
-      - "6379:6379"
+      - "6380:6379"
     volumes:
       - redis_data:/data
     command: redis-server --appendonly yes
@@ -44,10 +46,11 @@ services:
       - stray_animal_network
 
   # ==================== SpringBoot 后端 API 服务 ====================
+  # 使用本地预构建的镜像（推荐：本地 mvn package 后再构建镜像）
+  # 重新构建命令：docker build -f backend/Dockerfile.runtime -t byxm-backend:latest ./backend
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    image: byxm-backend:latest
+    pull_policy: if_not_present
     container_name: stray_backend
     restart: always
     environment:
@@ -60,8 +63,14 @@ services:
       REDIS_PORT: 6379
       JWT_SECRET: ${JWT_SECRET}
       FILE_UPLOAD_PATH: /app/uploads
-    ports:
-      - "8080:8080"
+      ALIYUN_SMS_ACCESS_KEY_ID: ${ALIYUN_SMS_ACCESS_KEY_ID}
+      ALIYUN_SMS_ACCESS_KEY_SECRET: ${ALIYUN_SMS_ACCESS_KEY_SECRET}
+      ALIYUN_SMS_SIGN_NAME: ${ALIYUN_SMS_SIGN_NAME}
+      ALIYUN_SMS_TEMPLATE_CODE: ${ALIYUN_SMS_TEMPLATE_CODE}
+      ALIYUN_SMS_ENDPOINT: ${ALIYUN_SMS_ENDPOINT}
+      ALIYUN_SMS_SCHEME_NAME: ${ALIYUN_SMS_SCHEME_NAME:-}
+      ALIYUN_SMS_CODE_LENGTH: ${ALIYUN_SMS_CODE_LENGTH:-6}
+      ALIYUN_SMS_VALID_TIME: ${ALIYUN_SMS_VALID_TIME:-300}
     depends_on:
       mysql:
         condition: service_healthy
@@ -75,11 +84,14 @@ services:
   # ==================== Nginx 反向代理 + 静态资源服务 ====================
   nginx:
     image: nginx:alpine
+    pull_policy: if_not_present
     container_name: stray_nginx
     restart: always
     ports:
+      # 本地 Docker 部署：80 端口统一入口
+      # PC 用户端 http://localhost/  H5 /h5/  管理后台 /admin/  门户 /portal/
+      # API /api/  接口文档 /doc.html
       - "80:80"
-      - "443:443"
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
       - ./frontend-pc/dist:/usr/share/nginx/html/pc:ro
