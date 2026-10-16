@@ -29,12 +29,26 @@ file:
   upload:
     path: ${FILE_UPLOAD_PATH:/app/uploads}
 
+sms:
+  aliyun:
+    # 阿里云号码认证-短信认证（生产环境敏感项统一走环境变量，由 .env / Compose 注入）
+    access-key-id: ${ALIYUN_SMS_ACCESS_KEY_ID}
+    access-key-secret: ${ALIYUN_SMS_ACCESS_KEY_SECRET}
+    sign-name: ${ALIYUN_SMS_SIGN_NAME}
+    template-code: ${ALIYUN_SMS_TEMPLATE_CODE}
+    endpoint: ${ALIYUN_SMS_ENDPOINT:dypnsapi.aliyuncs.com}
+    scheme-name: ${ALIYUN_SMS_SCHEME_NAME:}
+    code-length: ${ALIYUN_SMS_CODE_LENGTH:6}
+    valid-time: ${ALIYUN_SMS_VALID_TIME:300}
+
+# 生产默认关闭在线接口文档，避免暴露全部接口定义与数据模型
 springdoc:
   api-docs:
     enabled: false
 
 knife4j:
   enable: false
+  production: true
 
 logging:
   level:

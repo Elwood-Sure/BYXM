@@ -23,6 +23,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class CaptchaService {
 
+    private static final java.security.SecureRandom SECURE_RANDOM = new java.security.SecureRandom();
+
     private final RedisService redisService;
 
     /** 验证码 Redis 前缀 */
@@ -95,7 +97,7 @@ public class CaptchaService {
     private String generateCode() {
         StringBuilder sb = new StringBuilder(CODE_LENGTH);
         for (int i = 0; i < CODE_LENGTH; i++) {
-            int index = (int) (Math.random() * CODE_CHARS.length());
+            int index = (int) (SECURE_RANDOM.nextDouble() * CODE_CHARS.length());
             sb.append(CODE_CHARS.charAt(index));
         }
         return sb.toString();
@@ -122,18 +124,18 @@ public class CaptchaService {
         // 绘制干扰线
         for (int i = 0; i < LINE_COUNT; i++) {
             g2d.setColor(randomColor(100, 200));
-            int x1 = (int) (Math.random() * WIDTH);
-            int y1 = (int) (Math.random() * HEIGHT);
-            int x2 = (int) (Math.random() * WIDTH);
-            int y2 = (int) (Math.random() * HEIGHT);
+            int x1 = (int) (SECURE_RANDOM.nextDouble() * WIDTH);
+            int y1 = (int) (SECURE_RANDOM.nextDouble() * HEIGHT);
+            int x2 = (int) (SECURE_RANDOM.nextDouble() * WIDTH);
+            int y2 = (int) (SECURE_RANDOM.nextDouble() * HEIGHT);
             g2d.drawLine(x1, y1, x2, y2);
         }
 
         // 绘制噪点
         for (int i = 0; i < DOT_COUNT; i++) {
             g2d.setColor(randomColor(150, 220));
-            int x = (int) (Math.random() * WIDTH);
-            int y = (int) (Math.random() * HEIGHT);
+            int x = (int) (SECURE_RANDOM.nextDouble() * WIDTH);
+            int y = (int) (SECURE_RANDOM.nextDouble() * HEIGHT);
             g2d.fillOval(x, y, 2, 2);
         }
 
@@ -143,8 +145,8 @@ public class CaptchaService {
         for (int i = 0; i < code.length(); i++) {
             g2d.setColor(randomColor(20, 120));
             // 字符随机旋转和位置偏移
-            int x = i * charWidth + (int) (Math.random() * 6);
-            int y = HEIGHT - 10 + (int) (Math.random() * 6);
+            int x = i * charWidth + (int) (SECURE_RANDOM.nextDouble() * 6);
+            int y = HEIGHT - 10 + (int) (SECURE_RANDOM.nextDouble() * 6);
             g2d.drawString(String.valueOf(code.charAt(i)), x, y);
         }
 
@@ -165,9 +167,9 @@ public class CaptchaService {
      * 生成随机颜色。
      */
     private Color randomColor(int min, int max) {
-        int r = min + (int) (Math.random() * (max - min));
-        int g = min + (int) (Math.random() * (max - min));
-        int b = min + (int) (Math.random() * (max - min));
+        int r = min + (int) (SECURE_RANDOM.nextDouble() * (max - min));
+        int g = min + (int) (SECURE_RANDOM.nextDouble() * (max - min));
+        int b = min + (int) (SECURE_RANDOM.nextDouble() * (max - min));
         return new Color(r, g, b);
     }
 }

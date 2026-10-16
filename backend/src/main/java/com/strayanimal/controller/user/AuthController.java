@@ -41,6 +41,7 @@ public class AuthController {
     private final CaptchaService captchaService;
     private final LoginLogService loginLogService;
     private final com.strayanimal.common.LoginAttemptService loginAttemptService;
+    private final org.springframework.data.redis.core.StringRedisTemplate redisTemplate;
 
     @Operation(summary = "用户登录")
     @PostMapping("/login")
@@ -107,13 +108,19 @@ public class AuthController {
 
     @Operation(summary = "发送短信验证码")
     @PostMapping("/send-code")
-    public Result<Void> sendCode(@RequestBody Map<String, String> body) {
+    public Result<Void> sendCode(@RequestBody Map<String, String> body, HttpServletRequest httpRequest) {
         String phone = body.get("phone");
         if (phone == null || !phone.matches("^1[3-9]\\d{9}$")) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "手机号格式不正确");
         }
-        // 安全加固（SEC-1）：验证码仅通过短信通道下发，严禁在响应中返回明文，
-        // 否则任意攻击者可对任意手机号获取验证码并接管账号
+        String ip = getClientIp(httpRequest);
+        // IP 维度 60s 冷却，防轮换号码短信轰炸
+        String ipKey = "sms:ip:cooldown:" + ip;
+        Boolean first = redisTemplate.opsForValue().setIfAbsent(ipKey, "1", 60, java.util.concurrent.TimeUnit.SECONDS);
+        if (Boolean.FALSE.equals(first)) {
+            throw new BusinessException(ErrorCode.TOO_MANY_REQUESTS, "发送过于频繁，请稍后再试");
+        }
+        // 安全加固（SEC-1）：验证码仅通过短信通道下发，严禁在响应中返回明文
         verificationCodeService.sendVerificationCode(phone);
         return Result.ok();
     }
@@ -194,19 +201,32 @@ public class AuthController {
     }
 
     /**
-     * 获取客户端IP地址
-     * 优先从 X-Forwarded-For 头部获取，其次使用 getRemoteAddr()
+     * 客户端 IP：仅当请求来自本机/容器网络可信代理时才解析 X-Forwarded-For，
+     * 避免伪造 XFF 重置登录失败计数。
      */
     private String getClientIp(HttpServletRequest request) {
+        String remote = request.getRemoteAddr();
+        if (!isTrustedProxy(remote)) {
+            return remote;
+        }
         String xForwardedFor = request.getHeader("X-Forwarded-For");
         if (StringUtils.hasText(xForwardedFor)) {
-            // 多个代理时，第一个为真实客户端IP
             int commaIndex = xForwardedFor.indexOf(',');
             if (commaIndex > 0) {
                 return xForwardedFor.substring(0, commaIndex).trim();
             }
             return xForwardedFor.trim();
         }
-        return request.getRemoteAddr();
+        return remote;
+    }
+
+    private boolean isTrustedProxy(String remoteAddr) {
+        if (remoteAddr == null) {
+            return false;
+        }
+        return remoteAddr.equals("127.0.0.1")
+                || remoteAddr.equals("0:0:0:0:0:0:0:1")
+                || remoteAddr.startsWith("172.")
+                || remoteAddr.startsWith("192.168.");
     }
 }

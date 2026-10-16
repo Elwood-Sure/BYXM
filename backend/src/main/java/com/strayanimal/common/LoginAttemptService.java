@@ -2,7 +2,10 @@ package com.strayanimal.common;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
+
+import java.util.concurrent.TimeUnit;
 
 /**
  * 登录失败计数与短时锁定服务（基于 Redis，按账号 + IP 维度）。
@@ -16,6 +19,7 @@ import org.springframework.stereotype.Component;
 public class LoginAttemptService {
 
     private final RedisService redisService;
+    private final StringRedisTemplate redisTemplate;
 
     /** 失败计数 Redis 前缀 */
     private static final String FAIL_PREFIX = "login:fail:";
@@ -40,30 +44,23 @@ public class LoginAttemptService {
     }
 
     /**
-     * 记录一次登录失败。
+     * 记录一次登录失败（INCR 原子递增）。
      *
      * @return 剩余可尝试次数；若返回 0 表示本次已触发锁定
      */
     public int recordFailure(String username, String ip) {
         String failKey = buildFailKey(username, ip);
-        String val = redisService.get(failKey);
-        int times = 0;
-        if (val != null) {
-            try {
-                times = Integer.parseInt(val);
-            } catch (NumberFormatException e) {
-                log.warn("登录失败计数格式异常: key={}, value={}", failKey, val);
-            }
+        Long times = redisTemplate.opsForValue().increment(failKey);
+        if (times != null && times == 1L) {
+            redisTemplate.expire(failKey, FAIL_TTL_SECONDS, TimeUnit.SECONDS);
         }
-        times = times + 1;
-        redisService.set(failKey, String.valueOf(times), FAIL_TTL_SECONDS);
-
-        int remain = MAX_FAIL_TIMES - times;
-        if (times >= MAX_FAIL_TIMES) {
+        int count = times == null ? MAX_FAIL_TIMES : times.intValue();
+        int remain = MAX_FAIL_TIMES - count;
+        if (count >= MAX_FAIL_TIMES) {
             redisService.set(buildLockKey(username, ip), "1", LOCK_SECONDS);
-            // 锁定后清零计数，等待锁过期后重新计数
             redisService.delete(failKey);
             log.warn("登录失败次数过多，已触发锁定: username={}, ip={}", username, ip);
+            return 0;
         }
         return Math.max(remain, 0);
     }

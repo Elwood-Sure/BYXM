@@ -23,8 +23,8 @@ spring:
       stat-view-servlet:
         enabled: true
         allow: 127.0.0.1
-        login-username: ${DRUID_MONITOR_USERNAME:admin}
-        login-password: ${DRUID_MONITOR_PASSWORD:admin123}
+        login-username: ${DRUID_MONITOR_USERNAME:}
+        login-password: ${DRUID_MONITOR_PASSWORD:}
         reset-enable: false
 
   data:
@@ -65,3 +65,7 @@ logging:
     org.springframework.security: info
     org.springframework.web: info
     org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: info
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
