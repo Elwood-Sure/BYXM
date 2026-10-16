@@ -159,8 +159,23 @@ public class AnimalServiceImpl extends ServiceImpl<AnimalMapper, Animal> impleme
 
     /**
      * 失效整个动物列表缓存（写操作后调用）。
+     * 事务内延迟到 afterCommit，避免提交前并发读把旧数据回填缓存。
      */
     private void evictListCache() {
+        if (org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
+            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                    new org.springframework.transaction.support.TransactionSynchronization() {
+                        @Override
+                        public void afterCommit() {
+                            evictListCacheNow();
+                        }
+                    });
+            return;
+        }
+        evictListCacheNow();
+    }
+
+    private void evictListCacheNow() {
         redisService.deleteByPattern(LIST_CACHE_PREFIX + "*");
         log.debug("动物列表缓存已失效");
     }
@@ -169,11 +184,15 @@ public class AnimalServiceImpl extends ServiceImpl<AnimalMapper, Animal> impleme
      * 按查询条件构建缓存 key。
      */
     private String buildCacheKey(AnimalPageQuery query) {
+        String kw = query.getKeyword();
+        if (kw != null && kw.length() > 32) {
+            kw = kw.substring(0, 32);
+        }
         return LIST_CACHE_PREFIX
                 + query.getPage() + ":" + query.getSize() + ":"
                 + (query.getStatus() == null ? "-" : query.getStatus()) + ":"
                 + (query.getSpecies() == null ? "-" : query.getSpecies()) + ":"
-                + (query.getKeyword() == null ? "-" : query.getKeyword());
+                + (kw == null ? "-" : kw);
     }
 
     @Override

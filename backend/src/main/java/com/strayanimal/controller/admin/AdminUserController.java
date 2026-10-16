@@ -67,9 +67,9 @@ public class AdminUserController {
     @PutMapping("/{id}/reset-password")
     @LogOperation(action = "重置用户密码", targetType = "user")
     @RequireRole({"SUPER_ADMIN"})
-    public Result<Void> resetPassword(@PathVariable Long id, @RequestBody Map<String, String> body) {
-        String newPassword = body.get("newPassword");
-        userService.resetUserPassword(id, newPassword);
+    public Result<Void> resetPassword(@PathVariable Long id,
+                                      @Valid @RequestBody com.strayanimal.dto.ResetPasswordDTO body) {
+        userService.resetUserPassword(id, body.getNewPassword());
         return Result.ok("密码重置成功", null);
     }
 
@@ -77,14 +77,13 @@ public class AdminUserController {
     @PostMapping("/admin")
     @LogOperation(action = "新增管理员", targetType = "user")
     @RequireRole({"SUPER_ADMIN"})
-    public Result<User> createAdmin(@RequestBody Map<String, Object> body) {
+    public Result<User> createAdmin(@Valid @RequestBody com.strayanimal.dto.CreateAdminDTO body) {
         User user = new User();
-        user.setUsername((String) body.get("username"));
-        user.setPhone((String) body.get("phone"));
-        user.setEmail((String) body.get("email"));
-        user.setRole((String) body.get("role"));
-        String password = (String) body.get("password");
-        return Result.ok(userService.createAdmin(user, password));
+        user.setUsername(body.getUsername());
+        user.setPhone(body.getPhone());
+        user.setEmail(body.getEmail());
+        user.setRole(body.getRole());
+        return Result.ok(userService.createAdmin(user, body.getPassword()));
     }
 
     @Operation(summary = "删除用户（逻辑删除）")

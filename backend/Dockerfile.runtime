@@ -1,0 +1,18 @@
+# ==================== 运行时镜像：直接打包本地已构建的 JAR ====================
+# 前置条件：backend 目录执行 mvn clean package -DskipTests 生成 target/*.jar
+# 构建命令（compose 同款）：docker build -f backend/Dockerfile.runtime -t byxm-backend:latest ./backend
+FROM eclipse-temurin:17-jre-alpine
+
+WORKDIR /app
+
+COPY target/*.jar app.jar
+
+# 非 root 运行
+RUN addgroup -S app && adduser -S app -G app && chown -R app:app /app
+USER app
+
+ENV JAVA_OPTS="-Xms256m -Xmx512m -XX:+UseG1GC"
+
+EXPOSE 8080
+
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]

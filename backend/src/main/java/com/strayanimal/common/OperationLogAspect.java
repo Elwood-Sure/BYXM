@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.AfterReturning;
+import org.aspectj.lang.annotation.AfterThrowing;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.stereotype.Component;
@@ -32,6 +33,15 @@ public class OperationLogAspect {
 
     @AfterReturning("@annotation(com.strayanimal.common.LogOperation)")
     public void logOperation(JoinPoint joinPoint) {
+        doLog(joinPoint, true, null);
+    }
+
+    @AfterThrowing(value = "@annotation(com.strayanimal.common.LogOperation)", throwing = "ex")
+    public void logOperationFailure(JoinPoint joinPoint, Throwable ex) {
+        doLog(joinPoint, false, ex);
+    }
+
+    private void doLog(JoinPoint joinPoint, boolean success, Throwable ex) {
         try {
             MethodSignature signature = (MethodSignature) joinPoint.getSignature();
             Method method = signature.getMethod();
@@ -49,15 +59,16 @@ public class OperationLogAspect {
             entity.setAction(logOperation.action());
             entity.setTargetType(logOperation.targetType());
             entity.setTargetId(targetId);
-            entity.setDetail("[操作] " + logOperation.action()
+            entity.setDetail((success ? "[操作] " : "[失败] ") + logOperation.action()
                     + " | 目标: " + logOperation.targetType()
-                    + (targetId != null ? "#" + targetId : ""));
+                    + (targetId != null ? "#" + targetId : "")
+                    + (ex != null ? " | 异常: " + ex.getMessage() : ""));
             entity.setIpAddress(getClientIp());
             entity.setCreateTime(LocalDateTime.now());
 
             operationLogService.save(entity);
-            log.info("操作日志已记录: userId={}, action={}, targetType={}, targetId={}",
-                    userId, logOperation.action(), logOperation.targetType(), targetId);
+            log.info("操作日志已记录: userId={}, action={}, targetType={}, targetId={}, success={}",
+                    userId, logOperation.action(), logOperation.targetType(), targetId, success);
         } catch (Exception e) {
             log.error("操作日志记录失败: ", e);
         }

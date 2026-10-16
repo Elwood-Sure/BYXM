@@ -194,7 +194,8 @@
           <el-input v-model="form.description" type="textarea" :rows="3" maxlength="500" show-word-limit />
         </el-form-item>
         <el-form-item label="图片">
-          <el-upload action="/api/admin/file/upload" list-type="picture-card" :headers="uploadHeaders"
+          <el-upload :action="uploadAction" list-type="picture-card" :headers="uploadHeaders"
+            :file-list="imageFileList" :before-upload="beforeUpload"
             :on-success="handleUploadSuccess" :on-remove="handleUploadRemove" multiple accept="image/*">
             <el-icon><Plus /></el-icon>
           </el-upload>
@@ -323,6 +324,22 @@ const rules = {
   gender: [{ required: true, message: '请选择性别', trigger: 'change' }]
 }
 
+const uploadAction = `${import.meta.env.VITE_API_BASE_URL || ''}/api/admin/file/upload`
+const imageFileList = ref([])
+
+const beforeUpload = (file) => {
+  const okType = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type)
+  if (!okType) {
+    ElMessage.error('仅支持 jpg/png/webp')
+    return false
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    ElMessage.error('图片不能超过 2MB')
+    return false
+  }
+  return true
+}
+
 const openDialog = (row) => {
   if (row) {
     isEdit.value = true; editId.value = row.id
@@ -333,8 +350,13 @@ const openDialog = (row) => {
       sterilized: row.sterilized || '否', description: row.description || '',
       shelterLocation: row.shelterLocation || '', imageUrls: row.imageUrls || ''
     })
+    imageFileList.value = (row.imageUrls || '')
+      .split(',')
+      .filter(Boolean)
+      .map((url, i) => ({ name: `img-${i}`, url }))
   } else {
     isEdit.value = false; editId.value = null; resetForm()
+    imageFileList.value = []
   }
   dialogVisible.value = true
 }
@@ -345,18 +367,20 @@ const resetForm = () => {
     healthStatus: '', vaccinated: '否', sterilized: '否',
     description: '', shelterLocation: '', imageUrls: ''
   })
+  imageFileList.value = []
 }
 
 const handleUploadSuccess = (res) => {
   if (res.code === 200) {
-    form.imageUrls = form.imageUrls ? form.imageUrls + ',' + res.data : res.data
+    const url = res?.data?.url || res.data
+    form.imageUrls = form.imageUrls ? form.imageUrls + ',' + url : url
   }
 }
 
 const handleUploadRemove = (file) => {
-  const url = file.response?.data
+  const url = file.response?.data?.url || file.response?.data || file.url
   if (url && form.imageUrls) {
-    const urls = form.imageUrls.split(',')
+    const urls = form.imageUrls.split(',').filter(Boolean)
     form.imageUrls = urls.filter(u => u !== url).join(',')
   }
 }

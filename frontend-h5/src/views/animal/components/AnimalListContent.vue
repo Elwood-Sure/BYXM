@@ -12,7 +12,7 @@
           :key="animal.id"
           :title="animal.name"
           :desc="`${animal.species} · ${animal.breed || '未知'} · ${animal.age || '未知'}龄`"
-          :thumb="animal.coverImage || ''"
+          :thumb="assetUrl(animal.coverImage || '')"
           @click="goDetail(animal.id)"
         >
           <template #tags>
@@ -26,7 +26,10 @@
         </van-card>
       </van-list>
     </van-pull-refresh>
-    <van-empty v-if="!loading && list.length === 0" description="暂无动物信息" />
+    <van-empty v-if="error && list.length === 0" description="加载失败">
+      <van-button type="primary" size="small" @click="onRefresh">点击重试</van-button>
+    </van-empty>
+    <van-empty v-else-if="!loading && list.length === 0" description="暂无动物信息" />
   </div>
 </template>
 
@@ -34,6 +37,7 @@
 import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { getAnimalListApi } from '@/api/animal'
+import { assetUrl } from '@/utils/assetUrl'
 
 const props = defineProps({
   status: { type: String, default: null },
@@ -50,9 +54,13 @@ const loading = ref(false)
 const finished = ref(false)
 const refreshing = ref(false)
 const page = ref(1)
+const error = ref(false)
+let loadSeq = 0
 
 function onLoad() {
+  const seq = ++loadSeq
   loading.value = true
+  error.value = false
   const params = { page: page.value, size: 10 }
   if (props.status) params.status = props.status
   if (props.keyword) params.keyword = props.keyword
@@ -67,6 +75,7 @@ function onLoad() {
 
   getAnimalListApi(params)
     .then((res) => {
+      if (seq !== loadSeq) return
       if (res.code === 200) {
         const data = res.data
         if (refreshing.value) {
@@ -82,9 +91,11 @@ function onLoad() {
       }
     })
     .catch(() => {
-      finished.value = true
+      if (seq !== loadSeq) return
+      error.value = true
     })
     .finally(() => {
+      if (seq !== loadSeq) return
       loading.value = false
     })
 }

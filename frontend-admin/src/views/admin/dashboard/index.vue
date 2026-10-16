@@ -110,6 +110,17 @@ const userChartRef = ref(null)
 
 // FE-8：收集 resize 监听句柄，组件卸载时统一移除
 const resizeHandlers = []
+const chartInstances = []
+
+const initChart = (el) => {
+  const existing = echarts.getInstanceByDom(el)
+  if (existing) {
+    return existing
+  }
+  const chart = echarts.init(el)
+  chartInstances.push(chart)
+  return chart
+}
 
 const stats = reactive({
   pendingAnimals: 0,
@@ -142,7 +153,7 @@ const fetchStats = async () => {
 
 const initTrendChart = () => {
   if (!trendChartRef.value) return
-  const chart = echarts.init(trendChartRef.value)
+  const chart = initChart(trendChartRef.value)
   chart.setOption({
     tooltip: { trigger: 'axis' },
     legend: { data: ['新增动物', '领养完成'] },
@@ -161,7 +172,7 @@ const initTrendChart = () => {
 
 const initPieChart = () => {
   if (!pieChartRef.value) return
-  const chart = echarts.init(pieChartRef.value)
+  const chart = initChart(pieChartRef.value)
   chart.setOption({
     tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
     series: [{
@@ -180,7 +191,7 @@ const initPieChart = () => {
 
 const initUserChart = () => {
   if (!userChartRef.value) return
-  const chart = echarts.init(userChartRef.value)
+  const chart = initChart(userChartRef.value)
   chart.setOption({
     tooltip: { trigger: 'axis' },
     xAxis: { type: 'category', data: ['1月', '2月', '3月', '4月', '5月', '6月'] },
@@ -198,10 +209,12 @@ onMounted(async () => {
   await fetchStats()
 })
 
-// FE-8：卸载时移除所有 resize 监听，避免泄漏与重复渲染
+// FE-8：卸载时移除所有 resize 监听并 dispose 图表实例
 onBeforeUnmount(() => {
   resizeHandlers.forEach((handler) => window.removeEventListener('resize', handler))
   resizeHandlers.length = 0
+  chartInstances.forEach((c) => c.dispose())
+  chartInstances.length = 0
 })
 </script>
 

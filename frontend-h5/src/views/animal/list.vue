@@ -170,9 +170,7 @@ function confirmFilter() {
   filterForm.ageMin = tempFilter.ageMin
   filterForm.ageMax = tempFilter.ageMax
   showFilter.value = false
-  // 触发当前tab刷新
-  const refs = [listAllRef, listPendingRef, listAdoptedRef]
-  refs[activeTab.value]?.value?.refresh()
+  // 由 AnimalListContent 的 watch 触发刷新，避免双触发导致列表重复
 }
 
 // 地图视图状态

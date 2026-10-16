@@ -36,13 +36,17 @@ import { useUserStore } from '@/stores/user'
 
 const router = useRouter()
 const userStore = useUserStore()
-const cacheSize = ref('12.5 MB')
+const cacheSize = ref('—')
 
 function handleClearCache() {
   showDialog({
     title: '提示',
     message: '确定要清除缓存吗？'
   }).then(() => {
+    // 清除业务缓存 key，保留登录 token
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith('stray_animal_') && k !== 'stray_animal_token_h5')
+      .forEach((k) => localStorage.removeItem(k))
     cacheSize.value = '0 KB'
     showToast('缓存已清除')
   }).catch(() => {})

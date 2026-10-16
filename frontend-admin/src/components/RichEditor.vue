@@ -82,7 +82,7 @@ async function customUploadImage(file, insertFn) {
     })
 
     if (res.code === 200) {
-      const url = res.data
+      const url = res?.data?.url || res.data
       insertFn(url, file.name, url)
     } else {
       ElMessage.error(res.message || '图片上传失败')
