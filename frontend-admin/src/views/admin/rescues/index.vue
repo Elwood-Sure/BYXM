@@ -76,7 +76,7 @@
       </el-table>
 
       <el-pagination
-        v-model:page="page" v-model:size="size" :total="total"
+        v-model:current-page="page" v-model:page-size="size" :total="total"
         :page-sizes="[10, 20, 50]"
         :layout="isMobile ? 'prev, pager, next' : 'total, sizes, prev, pager, next, jumper'"
         :small="isMobile"
@@ -287,13 +287,19 @@ const renderMarkers = () => {
 
 const openMarkerInfo = (row, marker) => {
   if (!infoWindow) return
+  const escapeHtml = (s) => String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
   const descSummary = (row.description || '').slice(0, 50) + ((row.description || '').length > 50 ? '...' : '')
   const content = `
     <div style="padding:8px;min-width:220px;font-size:13px;line-height:1.6;">
-      <div style="margin-bottom:6px;"><b>位置：</b>${row.location || '—'}</div>
-      <div style="margin-bottom:6px;"><b>动物数量：</b>${row.animalCount || 0}</div>
-      <div style="margin-bottom:6px;"><b>状态：</b><span style="color:${statusColorMap[row.status] || '#909399'};font-weight:600;">${row.status || '—'}</span></div>
-      <div style="margin-bottom:10px;color:#606266;"><b>描述：</b>${descSummary || '—'}</div>
+      <div style="margin-bottom:6px;"><b>位置：</b>${escapeHtml(row.location) || '—'}</div>
+      <div style="margin-bottom:6px;"><b>动物数量：</b>${Number(row.animalCount) || 0}</div>
+      <div style="margin-bottom:6px;"><b>状态：</b><span style="color:${statusColorMap[row.status] || '#909399'};font-weight:600;">${escapeHtml(row.status) || '—'}</span></div>
+      <div style="margin-bottom:10px;color:#606266;"><b>描述：</b>${escapeHtml(descSummary) || '—'}</div>
       <div style="text-align:right;">
         <button id="map-detail-btn" style="padding:5px 12px;background:#409eff;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:12px;">查看详情</button>
       </div>

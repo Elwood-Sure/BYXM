@@ -21,12 +21,14 @@
             <div class="captcha-row">
               <el-input v-model="form.captchaCode" placeholder="请输入验证码" maxlength="4" />
               <img
+                v-if="captcha.imageBase64"
                 class="captcha-img"
-                :src="'data:image/png;base64,' + captcha.imageBase64"
+                :src="captcha.imageBase64"
                 alt="验证码"
                 title="点击刷新"
                 @click="refreshCaptcha"
               />
+              <span v-else class="captcha-img captcha-placeholder" @click="refreshCaptcha">点击加载</span>
             </div>
           </el-form-item>
           <el-form-item>
@@ -83,6 +85,7 @@ async function refreshCaptcha() {
     }
   } catch (error) {
     console.error('获取验证码失败:', error)
+    ElMessage.error('验证码加载失败，请点击重试')
   }
 }
 
@@ -157,6 +160,15 @@ onMounted(() => {
   border-radius: 4px;
   border: 1px solid #dcdfe6;
   flex-shrink: 0;
+}
+.captcha-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #909399;
+  background: #f5f7fa;
+  cursor: pointer;
 }
 .form-links {
   display: flex;

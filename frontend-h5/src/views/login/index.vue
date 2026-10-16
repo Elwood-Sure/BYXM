@@ -29,11 +29,13 @@
           >
             <template #button>
               <img
+                v-if="captchaImg"
                 :src="captchaImg"
                 class="captcha-img"
                 alt="验证码"
                 @click="refreshCaptcha"
               />
+              <span v-else class="captcha-img captcha-placeholder" @click="refreshCaptcha">点击加载</span>
             </template>
           </van-field>
         </van-cell-group>
@@ -78,11 +80,12 @@ async function getCaptcha() {
   try {
     const res = await getCaptchaApi()
     if (res.code === 200) {
-      captchaKey.value = res.data.captchaKey
-      captchaImg.value = res.data.captchaImg
+      captchaKey.value = res.data.uuid
+      captchaImg.value = res.data.imageBase64
     }
   } catch (error) {
     console.error('获取验证码失败:', error)
+    showToast('验证码加载失败，请点击重试')
   }
 }
 
@@ -149,5 +152,15 @@ onMounted(() => {
   height: 32px;
   cursor: pointer;
   border-radius: 4px;
+}
+.captcha-placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  height: 32px;
+  font-size: 12px;
+  color: #969799;
+  background: #f7f8fa;
 }
 </style>

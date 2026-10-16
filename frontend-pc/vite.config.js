@@ -5,8 +5,8 @@ import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 import { resolve } from 'path'
 
 export default defineConfig({
-  // 生产构建挂 Nginx 子路径；开发模式保持根路径便于本地调试
-  base: process.env.NODE_ENV === 'production' ? '/pc/' : '/',
+  // 生产构建部署在 Nginx 根路径（http://localhost/），与部署地址表一致
+  base: '/',
   plugins: [
     vue(),
     Components({

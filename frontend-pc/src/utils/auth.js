@@ -1,4 +1,4 @@
-const TOKEN_KEY = 'stray_animal_token'
+const TOKEN_KEY = 'stray_animal_token_pc'
 
 export function getToken() {
   return localStorage.getItem(TOKEN_KEY)

@@ -34,7 +34,8 @@ const DANGEROUS_PROTOCOLS = ['javascript:', 'vbscript:', 'data:text/html', 'file
 
 function isSafeProtocol(value) {
   if (!value) return true
-  const lower = String(value).trim().toLowerCase()
+  // 剥离控制字符/空白，防止 java&#x0A;script: 绕过
+  const lower = String(value).replace(/[\u0000-\u0020]/g, '').toLowerCase()
   return !DANGEROUS_PROTOCOLS.some((p) => lower.startsWith(p))
 }
 

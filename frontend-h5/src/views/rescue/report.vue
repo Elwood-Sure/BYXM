@@ -61,11 +61,11 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, onBeforeUnmount } from 'vue'
+import { ref, reactive, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast, showSuccessToast } from 'vant'
 import request from '@/api/request'
-import { loadAMap, createMap, reverseGeocode, isValidCoord } from '@/utils/amap'
+import { loadAMap, createMap, reverseGeocode, geocode, isValidCoord, createMarker } from '@/utils/amap'
 
 const router = useRouter()
 const loading = ref(false)
@@ -84,6 +84,11 @@ const mapLoading = ref(false)
 const mapError = ref(false)
 let mapInstance = null
 let markerInstance = null
+let AMapRef = null
+// 地址与地图双向同步的防回环与防抖状态
+let syncingFromMap = false
+let geocodeTimer = null
+let geocodeSeq = 0
 
 // van-uploader 文件列表（含已上传 URL 与状态标记）
 const imageList = ref([])
@@ -126,23 +131,25 @@ async function initMap() {
   mapError.value = false
   try {
     const AMap = await loadAMap()
+    AMapRef = AMap
     mapInstance = await createMap(mapRef.value, {
       zoom: 12,
       center: [116.397428, 39.90923] // 默认北京中心，用户可自行拖拽
     })
     // 点击地图选点：放置标记 + 逆地理编码回填地址
-    mapInstance.on('click', async (e) => {
+    mapInstance.on('click', (e) => {
       const { lng, lat } = e.lnglat
-      setPickedPosition(lng, lat)
+      syncMapToForm(lng, lat)
     })
-    // 浏览器定位到当前位置（地图中心跟随，失败不阻塞）
+    // 浏览器定位到当前位置：移动地图中心 + 放置标记 + 逆地理编码回填地址（失败不阻塞地图）
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
+        async (pos) => {
           const { latitude, longitude } = pos.coords
-          if (mapInstance) {
-            mapInstance.setCenter([longitude, latitude])
-          }
+          if (!mapInstance) return
+          mapInstance.setCenter([longitude, latitude])
+          // 定位成功后同步选点地址到输入框，保证地图与地址一致
+          await syncMapToForm(longitude, latitude)
         },
         () => { /* 定位失败不阻塞地图 */ },
         { enableHighAccuracy: false, timeout: 8000 }
@@ -156,25 +163,79 @@ async function initMap() {
   }
 }
 
-// 标记选点位置并回填表单
-async function setPickedPosition(lng, lat) {
+function updateMarker(lng, lat) {
+  if (markerInstance) {
+    markerInstance.setPosition([lng, lat])
+    return
+  }
+  markerInstance = createMarker(AMapRef, [lng, lat], { draggable: true })
+  // 标记可拖拽，拖拽后与地址输入框保持同步
+  markerInstance.on('dragend', (e) => {
+    const { lng, lat } = e.lnglat
+    syncMapToForm(lng, lat)
+  })
+  mapInstance.add(markerInstance)
+}
+
+function clearMarker() {
+  if (markerInstance) {
+    markerInstance.setMap(null)
+    markerInstance = null
+  }
+  form.lng = null
+  form.lat = null
+}
+
+// 地图 → 地址：选点/拖拽后保存坐标并回填地址；syncingFromMap 防止反向解析死循环
+async function syncMapToForm(lng, lat) {
   form.lng = Number(Number(lng).toFixed(6))
   form.lat = Number(Number(lat).toFixed(6))
-  // 逆地理编码回填地址描述（失败则用经纬度文本）
-  const address = await reverseGeocode(lng, lat)
-  if (address) {
-    form.location = address
-  } else {
+  updateMarker(lng, lat)
+  syncingFromMap = true
+  try {
+    // 逆地理编码回填地址描述（失败则用经纬度文本兜底，保证输入框与地图始终一致）
+    const address = await reverseGeocode(lng, lat)
+    form.location = address || `${form.lat}, ${form.lng}`
+  } catch (e) {
+    console.error('逆地理编码失败，使用经纬度回填:', e)
     form.location = `${form.lat}, ${form.lng}`
-  }
-  if (mapInstance && markerInstance) {
-    markerInstance.setPosition([lng, lat])
-  } else if (mapInstance) {
-    const AMap = await loadAMap()
-    markerInstance = new AMap.Marker({ position: [lng, lat] })
-    mapInstance.add(markerInstance)
+  } finally {
+    syncingFromMap = false
   }
 }
+
+// 地址 → 地图：手动修改地址后解析坐标并移动标记（输入停顿 600ms 后触发）
+async function geocodeAddress(address) {
+  if (!mapInstance) return
+  const seq = ++geocodeSeq
+  const result = await geocode(address)
+  // 解析期间地址又被修改（含地图回填），丢弃过期结果
+  if (seq !== geocodeSeq || (form.location || '').trim() !== address) return
+  if (!result) {
+    showToast('未能定位该地址，请点击地图选点')
+    return
+  }
+  form.lng = Number(Number(result.lng).toFixed(6))
+  form.lat = Number(Number(result.lat).toFixed(6))
+  updateMarker(result.lng, result.lat)
+  mapInstance.setCenter([result.lng, result.lat])
+  if (mapInstance.getZoom() < 15) mapInstance.setZoom(15)
+}
+
+watch(
+  () => form.location,
+  (val) => {
+    if (syncingFromMap) return
+    clearTimeout(geocodeTimer)
+    if (!val || !val.trim()) {
+      // 地址被清空：同步清除标记与坐标，保持两侧一致
+      clearMarker()
+      return
+    }
+    geocodeTimer = setTimeout(() => geocodeAddress(val.trim()), 600)
+  },
+  { flush: 'sync' }
+)
 
 function locate() {
   if (!navigator.geolocation) {
@@ -185,7 +246,7 @@ function locate() {
   navigator.geolocation.getCurrentPosition(
     async (pos) => {
       const { latitude, longitude } = pos.coords
-      await setPickedPosition(longitude, latitude)
+      await syncMapToForm(longitude, latitude)
       loading.value = false
     },
     () => {
@@ -232,6 +293,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  clearTimeout(geocodeTimer)
   if (mapInstance) {
     mapInstance.destroy()
     mapInstance = null

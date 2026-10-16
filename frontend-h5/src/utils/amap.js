@@ -84,12 +84,54 @@ export async function reverseGeocode(lng, lat) {
   const AMap = await loadAMap()
   return new Promise((resolve) => {
     AMap.plugin('AMap.Geocoder', () => {
+      try {
+        const geocoder = new AMap.Geocoder({ city: '全国' })
+        geocoder.getAddress([Number(lng), Number(lat)], (status, result) => {
+          if (status === 'complete' && result && result.regeocode) {
+            const re = result.regeocode
+            resolve(re.formattedAddress || buildAddress(re.addressComponent))
+          } else {
+            // status 常见值：no_data(无数据) / error(key 未开通 Web 服务或权限不足)
+            console.error('[amap] 逆地理编码失败 status=', status, 'result=', result)
+            resolve('')
+          }
+        })
+      } catch (e) {
+        console.error('[amap] 逆地理编码异常:', e)
+        resolve('')
+      }
+    })
+  })
+}
+
+/**
+ * 用 addressComponent 拼接地址（formattedAddress 缺失时的兜底）
+ */
+function buildAddress(c) {
+  if (!c) return ''
+  return [c.province, c.city, c.district, c.township, c.street, c.streetNumber]
+    .filter(Boolean)
+    .join('')
+}
+
+/**
+ * 正向地理编码：地址描述 → 经纬度（用于手动输入地址后同步地图标记）
+ */
+export async function geocode(address) {
+  const AMap = await loadAMap()
+  return new Promise((resolve) => {
+    AMap.plugin('AMap.Geocoder', () => {
       const geocoder = new AMap.Geocoder({ city: '全国' })
-      geocoder.getAddress([Number(lng), Number(lat)], (status, result) => {
-        if (status === 'complete' && result.regeocode) {
-          resolve(result.regeocode.formattedAddress || '')
+      geocoder.getLocation(address, (status, result) => {
+        if (status === 'complete' && result.geocodes && result.geocodes.length) {
+          const { lng, lat } = result.geocodes[0].location
+          resolve({
+            lng: Number(lng),
+            lat: Number(lat),
+            formattedAddress: result.geocodes[0].formattedAddress || address
+          })
         } else {
-          resolve('')
+          resolve(null)
         }
       })
     })

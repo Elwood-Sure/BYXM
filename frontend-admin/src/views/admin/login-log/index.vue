@@ -56,7 +56,7 @@
       </el-table>
 
       <el-pagination
-        v-model:page="page" v-model:size="size" :total="total"
+        v-model:current-page="page" v-model:page-size="size" :total="total"
         :page-sizes="[10, 20, 50, 100]"
         :layout="isMobile ? 'prev, pager, next' : 'total, sizes, prev, pager, next, jumper'"
         :small="isMobile"

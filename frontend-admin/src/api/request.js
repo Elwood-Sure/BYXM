@@ -38,7 +38,7 @@ request.interceptors.response.use(
       if (status === 401) {
         removeToken()
         ElMessage.error('登录已过期，请重新登录')
-        window.location.href = '/login'
+        window.location.href = (import.meta.env.BASE_URL || '/') + 'login'
       } else if (status === 403) {
         ElMessage.error('没有权限访问')
       } else if (status === 500) {
