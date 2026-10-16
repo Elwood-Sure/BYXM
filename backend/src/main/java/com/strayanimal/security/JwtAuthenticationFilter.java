@@ -31,6 +31,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtUtil jwtUtil;
     private final JwtTokenManager jwtTokenManager;
     private final ObjectMapper objectMapper;
+    private final UserAuthCache userAuthCache;
 
     private static final String[] PUBLIC_PATHS = {
             "/api/public/",
@@ -85,6 +86,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             io.jsonwebtoken.Claims claims = jwtUtil.parseToken(token);
             String username = claims.get("username", String.class);
             String role = claims.get("role", String.class);
+
+            // 回查用户：禁用/删除/降权后旧 token 立即失效（相对 24h 过期）
+            com.strayanimal.entity.User dbUser = userAuthCache.get(userId);
+            if (dbUser == null || !"正常".equals(dbUser.getStatus())) {
+                if (publicPath) {
+                    filterChain.doFilter(request, response);
+                } else {
+                    responseUnauthorized(response, "账号不可用，请重新登录");
+                }
+                return;
+            }
+            // 角色以库为准，防止降权后旧 token 仍带高角色
+            role = dbUser.getRole();
+            username = dbUser.getUsername();
+            userId = dbUser.getId();
 
             SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + role);
             UsernamePasswordAuthenticationToken authentication =

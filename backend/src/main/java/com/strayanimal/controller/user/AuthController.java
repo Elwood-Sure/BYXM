@@ -175,11 +175,21 @@ public class AuthController {
         if (userId == null) {
             throw new BusinessException(ErrorCode.UNAUTHORIZED, "未登录或登录已过期，请重新登录");
         }
-        String token = jwtUtil.generateToken(
-                userId,
-                SecurityUtil.getCurrentUsername(),
-                SecurityUtil.getCurrentRole());
+        // 回查用户，禁用账号不可续期
+        com.strayanimal.entity.User user = userService.getById(userId);
+        if (user == null || !"正常".equals(user.getStatus())) {
+            throw new BusinessException(ErrorCode.UNAUTHORIZED, "账号不可用，请重新登录");
+        }
+        String oldToken = null;
+        if (authorization != null && authorization.startsWith("Bearer ")) {
+            oldToken = authorization.substring(7);
+        }
+        String token = jwtUtil.generateToken(user.getId(), user.getUsername(), user.getRole());
         jwtTokenManager.register(token);
+        // 轮换：旧 token 立即失效
+        if (oldToken != null) {
+            jwtTokenManager.blacklist(oldToken);
+        }
         return Result.ok(token);
     }
 

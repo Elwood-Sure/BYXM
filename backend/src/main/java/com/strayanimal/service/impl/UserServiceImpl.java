@@ -13,6 +13,7 @@ import com.strayanimal.exception.BusinessException;
 import com.strayanimal.mapper.UserMapper;
 import com.strayanimal.security.JwtUtil;
 import com.strayanimal.security.SecurityUtil;
+import com.strayanimal.security.UserAuthCache;
 import com.strayanimal.service.MessageService;
 import com.strayanimal.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +41,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final MessageService messageService;
+    private final UserAuthCache userAuthCache;
 
     @Override
     public Map<String, Object> login(LoginRequest request) {
@@ -82,6 +84,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
                 .eq(User::getUsername, request.getUsername()));
         if (count > 0) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "用户名已存在");
+        }
+        if (request.getPhone() != null && !request.getPhone().isBlank()) {
+            Long phoneCount = count(new LambdaQueryWrapper<User>()
+                    .eq(User::getPhone, request.getPhone()));
+            if (phoneCount != null && phoneCount > 0) {
+                throw new BusinessException(ErrorCode.BIZ_CONFLICT, "该手机号已注册");
+            }
         }
 
         User user = new User();
@@ -150,6 +159,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         }
         user.setPassword(passwordEncoder.encode(newPassword));
         updateById(user);
+        userAuthCache.evict(userId);
         log.info("用户修改密码: userId={}", userId);
     }
 
@@ -177,8 +187,21 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         if (!"正常".equals(status) && !"禁用".equals(status)) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "无效的用户状态，仅支持 '正常' 或 '禁用'");
         }
+        String currentRole = SecurityUtil.getCurrentRole();
+        if ("ADMIN".equals(currentRole) && "SUPER_ADMIN".equals(user.getRole())) {
+            throw new BusinessException(ErrorCode.FORBIDDEN, "无权操作超级管理员账号");
+        }
+        if ("禁用".equals(status) && "SUPER_ADMIN".equals(user.getRole())) {
+            long enabledSuper = count(new LambdaQueryWrapper<User>()
+                    .eq(User::getRole, "SUPER_ADMIN")
+                    .eq(User::getStatus, "正常"));
+            if (enabledSuper <= 1) {
+                throw new BusinessException(ErrorCode.BAD_REQUEST, "不能禁用最后一个可用超级管理员");
+            }
+        }
         user.setStatus(status);
         updateById(user);
+        userAuthCache.evict(id);
         log.info("管理员 {} 变更用户状态: userId={}, status={}", SecurityUtil.getCurrentUserId(), id, status);
     }
 
@@ -194,6 +217,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         }
         user.setPassword(passwordEncoder.encode(newPassword));
         updateById(user);
+        userAuthCache.evict(id);
         log.info("管理员 {} 重置用户密码: userId={}", SecurityUtil.getCurrentUserId(), id);
     }
 
@@ -237,6 +261,24 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         if (!"正常".equals(status) && !"禁用".equals(status)) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "无效的用户状态，仅支持 '正常' 或 '禁用'");
         }
+        List<User> targets = listByIds(ids);
+        String currentRole = SecurityUtil.getCurrentRole();
+        for (User user : targets) {
+            if ("ADMIN".equals(currentRole) && "SUPER_ADMIN".equals(user.getRole())) {
+                throw new BusinessException(ErrorCode.FORBIDDEN, "无权操作超级管理员账号");
+            }
+            if ("禁用".equals(status) && "SUPER_ADMIN".equals(user.getRole())) {
+                long enabledSuper = count(new LambdaQueryWrapper<User>()
+                        .eq(User::getRole, "SUPER_ADMIN")
+                        .eq(User::getStatus, "正常"));
+                long superInBatch = targets.stream()
+                        .filter(u -> "SUPER_ADMIN".equals(u.getRole()) && "正常".equals(u.getStatus()))
+                        .count();
+                if (enabledSuper - superInBatch < 1 && superInBatch > 0) {
+                    throw new BusinessException(ErrorCode.BAD_REQUEST, "不能禁用全部可用超级管理员，至少保留一个");
+                }
+            }
+        }
         List<User> list = ids.stream().map(id -> {
             User user = new User();
             user.setId(id);
@@ -244,6 +286,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             return user;
         }).collect(Collectors.toList());
         updateBatchById(list);
+        ids.forEach(userAuthCache::evict);
         log.info("管理员 {} 批量变更用户状态: ids={}, status={}, count={}",
                 SecurityUtil.getCurrentUserId(), ids, status, ids.size());
     }
@@ -269,6 +312,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             }
         }
         removeById(id);
+        userAuthCache.evict(id);
         log.info("超级管理员 {} 删除用户: userId={}, username={}",
                 SecurityUtil.getCurrentUsername(), id, user.getUsername());
     }
@@ -300,6 +344,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             }
         }
         removeByIds(ids);
+        ids.forEach(userAuthCache::evict);
         log.info("超级管理员 {} 批量删除用户: ids={}, count={}",
                 SecurityUtil.getCurrentUsername(), ids, ids.size());
     }
@@ -307,13 +352,19 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void resetPasswordByPhone(String phone, String newPassword) {
-        User user = getOne(new LambdaQueryWrapper<User>()
+        List<User> users = list(new LambdaQueryWrapper<User>()
                 .eq(User::getPhone, phone));
-        if (user == null) {
+        if (users == null || users.isEmpty()) {
             throw new BusinessException("该手机号未注册");
         }
+        if (users.size() > 1) {
+            log.error("手机号对应多个账号: phone={}, count={}", phone, users.size());
+            throw new BusinessException(ErrorCode.BIZ_CONFLICT, "该手机号存在异常，请联系管理员");
+        }
+        User user = users.get(0);
         user.setPassword(passwordEncoder.encode(newPassword));
         updateById(user);
+        userAuthCache.evict(user.getId());
         log.info("用户通过手机号重置密码: userId={}, phone={}", user.getId(), phone);
     }
 }
