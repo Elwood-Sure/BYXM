@@ -114,13 +114,10 @@ function handleClearCache() {
     type: 'warning'
   }).then(() => {
     try {
-      // 清除 localStorage 中非 token 的缓存数据
-      const token = localStorage.getItem('token')
-      localStorage.clear()
-      if (token) {
-        localStorage.setItem('token', token)
-      }
-      // 清除 sessionStorage
+      // 只清 PC 端业务缓存，保留登录 token 与其它端 token
+      Object.keys(localStorage)
+        .filter((k) => k.startsWith('stray_animal_') && k !== 'stray_animal_token_pc')
+        .forEach((k) => localStorage.removeItem(k))
       sessionStorage.clear()
       ElMessage.success('缓存清除成功')
     } catch (error) {
