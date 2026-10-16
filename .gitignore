@@ -53,6 +53,4 @@ ssl/*.crt
 .claude/.tool_history
 
 .claude/operation_log.jsonl
-.env.example
-.env.example
-.env.example
+out/
