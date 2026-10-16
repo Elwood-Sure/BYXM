@@ -24,7 +24,9 @@ public class AnimalController {
     @Operation(summary = "动物列表（公开）")
     @GetMapping
     public Result<PageResult<Animal>> list(@Valid AnimalPageQuery query) {
-        Page<Animal> page = animalService.queryPage(query);
+        // 公开端仅展示待领养
+        query.setStatus(com.strayanimal.common.constant.AnimalStatus.AVAILABLE);
+        Page<Animal> page = animalService.queryPublicPage(query);
         return Result.ok(PageResult.of(page));
     }
 

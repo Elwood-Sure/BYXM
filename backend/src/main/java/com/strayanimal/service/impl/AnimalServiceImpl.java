@@ -97,21 +97,31 @@ public class AnimalServiceImpl extends ServiceImpl<AnimalMapper, Animal> impleme
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Animal updateAnimal(Long id, AnimalSaveDTO dto) {
-        Animal animal = getById(id);
-        if (animal == null) {
+        Animal existing = getById(id);
+        if (existing == null) {
             throw new BusinessException(ErrorCode.NOT_FOUND, "动物不存在");
         }
-        BeanUtils.copyProperties(dto, animal);
-        animal.setId(id); // 防止id被覆盖
-        updateById(animal);
+        String keepStatus = existing.getStatus();
+        BeanUtils.copyProperties(dto, existing);
+        existing.setId(id);
+        // status 不随编辑表单变更，避免 null 覆盖或绕过状态机
+        existing.setStatus(keepStatus);
+        updateById(existing);
         evictListCache();
         log.info("更新动物: id={}", id);
-        return animal;
+        return existing;
+    }
+
+    private void assertAnimalStatus(String status) {
+        if (!AnimalStatus.AVAILABLE.equals(status) && !AnimalStatus.ADOPTED.equals(status)) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "无效的动物状态: " + status);
+        }
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateStatus(Long id, String status) {
+        assertAnimalStatus(status);
         Animal animal = getById(id);
         if (animal == null) {
             throw new BusinessException(ErrorCode.NOT_FOUND, "动物不存在");
@@ -198,6 +208,7 @@ public class AnimalServiceImpl extends ServiceImpl<AnimalMapper, Animal> impleme
         if (CollectionUtils.isEmpty(ids)) {
             return;
         }
+        assertAnimalStatus(status);
         List<Animal> animals = listByIds(ids);
         animals.forEach(a -> a.setStatus(status));
         updateBatchById(animals);
