@@ -15,7 +15,7 @@ const ALLOWED_TAGS = new Set([
 
 // 标签 → 允许的属性白名单
 const ALLOWED_ATTRS = {
-  a: ['href', 'title', 'target'],
+  a: ['href', 'title', 'target', 'rel'],
   img: ['src', 'alt', 'title', 'width', 'height'],
   th: ['colspan', 'rowspan'],
   td: ['colspan', 'rowspan']
@@ -98,7 +98,24 @@ export function sanitizeHtml(html) {
           if (name === 'target' && !['_blank', '_self', '_top', '_parent'].includes(attr.value)) {
             child.removeAttribute(attr.name)
           }
+          // rel 仅允许 noopener noreferrer 组合（防 tabnabbing）
+          if (name === 'rel') {
+            const allowed = String(attr.value).split(/\s+/).filter((t) => t === 'noopener' || t === 'noreferrer')
+            if (allowed.length === 0) {
+              child.removeAttribute(attr.name)
+            } else {
+              child.setAttribute('rel', allowed.join(' '))
+            }
+          }
         })
+        // a[target=_blank] 强制 rel=noopener noreferrer（防 tabnabbing）
+        if (child.tagName === 'A' && child.getAttribute('target') === '_blank') {
+          const rel = child.getAttribute('rel') || ''
+          const parts = rel.split(/\s+/).filter(Boolean)
+          if (!parts.includes('noopener')) parts.push('noopener')
+          if (!parts.includes('noreferrer')) parts.push('noreferrer')
+          child.setAttribute('rel', parts.join(' '))
+        }
         // 递归处理子节点
         sanitizeNode(child)
       } else if (child.nodeType === 8) {

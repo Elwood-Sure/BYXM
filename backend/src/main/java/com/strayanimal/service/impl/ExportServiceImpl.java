@@ -66,7 +66,7 @@ public class ExportServiceImpl implements ExportService {
                     vo.setNeutered(animal.getSterilized());
                     return vo;
                 },
-                pageIndex -> animalService.page(new Page<>(pageIndex, EXPORT_BATCH_SIZE), wrapper));
+                pageIndex -> animalService.page(newExportPage(pageIndex), wrapper));
     }
 
     @Override
@@ -87,7 +87,7 @@ public class ExportServiceImpl implements ExportService {
                     BeanUtils.copyProperties(user, vo);
                     return vo;
                 },
-                pageIndex -> userService.page(new Page<>(pageIndex, EXPORT_BATCH_SIZE), wrapper));
+                pageIndex -> userService.page(newExportPage(pageIndex), wrapper));
     }
 
     @Override
@@ -119,7 +119,7 @@ public class ExportServiceImpl implements ExportService {
                     if (pageIndex == 1) {
                         return firstPage;
                     }
-                    return adoptionApplyService.page(new Page<>(pageIndex, EXPORT_BATCH_SIZE), wrapper);
+                    return adoptionApplyService.page(newExportPage(pageIndex), wrapper);
                 });
     }
 
@@ -155,7 +155,7 @@ public class ExportServiceImpl implements ExportService {
                     if (pageIndex == 1) {
                         return firstPage;
                     }
-                    return rescueReportService.page(new Page<>(pageIndex, EXPORT_BATCH_SIZE), wrapper);
+                    return rescueReportService.page(newExportPage(pageIndex), wrapper);
                 });
     }
 
@@ -174,7 +174,7 @@ public class ExportServiceImpl implements ExportService {
                     BeanUtils.copyProperties(logItem, vo);
                     return vo;
                 },
-                pageIndex -> operationLogService.page(new Page<>(pageIndex, EXPORT_BATCH_SIZE), wrapper));
+                pageIndex -> operationLogService.page(newExportPage(pageIndex), wrapper));
     }
 
     @Override
@@ -192,7 +192,7 @@ public class ExportServiceImpl implements ExportService {
                     BeanUtils.copyProperties(logItem, vo);
                     return vo;
                 },
-                pageIndex -> loginLogService.page(new Page<>(pageIndex, EXPORT_BATCH_SIZE), wrapper));
+                pageIndex -> loginLogService.page(newExportPage(pageIndex), wrapper));
     }
 
     @Override
@@ -210,7 +210,7 @@ public class ExportServiceImpl implements ExportService {
                     BeanUtils.copyProperties(news, vo);
                     return vo;
                 },
-                pageIndex -> newsService.page(new Page<>(pageIndex, EXPORT_BATCH_SIZE), wrapper));
+                pageIndex -> newsService.page(newExportPage(pageIndex), wrapper));
     }
 
     /**
@@ -264,5 +264,12 @@ public class ExportServiceImpl implements ExportService {
             log.error("Excel 导出失败: {}", e.getMessage(), e);
             throw new BusinessException(ErrorCode.SERVER_ERROR, "Excel 导出失败");
         }
+    }
+
+    /** 导出批次分页：覆盖全局 maxLimit(500)，保持 EXPORT_BATCH_SIZE */
+    private <T> Page<T> newExportPage(long pageIndex) {
+        Page<T> p = new Page<>(pageIndex, EXPORT_BATCH_SIZE);
+        p.setMaxLimit(EXPORT_BATCH_SIZE);
+        return p;
     }
 }
