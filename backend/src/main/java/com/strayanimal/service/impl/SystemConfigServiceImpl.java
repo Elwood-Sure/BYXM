@@ -20,6 +20,26 @@ import java.util.Map;
 @Service
 public class SystemConfigServiceImpl extends ServiceImpl<SystemConfigMapper, SystemConfig> implements SystemConfigService {
 
+    /** 公开配置 key 白名单：站点展示/协议/功能开关；其余 key 不得匿名读取 */
+    private static final java.util.Set<String> PUBLIC_CONFIG_KEYS = java.util.Set.of(
+            "site_name", "site_description", "default_avatar",
+            "contact_phone", "contact_email", "address", "icp",
+            "enable_register", "adoption_notice", "rescue_notice",
+            "agreement_user", "agreement_privacy",
+            // 前端 about 页兼容别名
+            "platformName", "siteName", "version", "description", "platformDesc",
+            "contactPhone", "contactEmail", "contactAddress", "icpRecord",
+            "phone", "email"
+    );
+
+    /** 管理端允许写入的 key 白名单（与设置页表单一致） */
+    private static final java.util.Set<String> WRITABLE_CONFIG_KEYS = java.util.Set.of(
+            "site_name", "site_description", "default_avatar",
+            "contact_phone", "contact_email", "address", "icp",
+            "enable_register", "adoption_notice", "rescue_notice",
+            "agreement_user", "agreement_privacy"
+    );
+
     @Override
     public Map<String, String> getAllConfigMap() {
         List<SystemConfig> list = list();
@@ -28,6 +48,24 @@ public class SystemConfigServiceImpl extends ServiceImpl<SystemConfigMapper, Sys
             map.put(config.getConfigKey(), config.getConfigValue());
         }
         return map;
+    }
+
+    @Override
+    public Map<String, String> getPublicConfigMap() {
+        Map<String, String> all = getAllConfigMap();
+        Map<String, String> pub = new HashMap<>();
+        for (Map.Entry<String, String> e : all.entrySet()) {
+            if (PUBLIC_CONFIG_KEYS.contains(e.getKey())) {
+                pub.put(e.getKey(), e.getValue());
+            }
+        }
+        return pub;
+    }
+
+    @Override
+    public String getAgreementContent(String type) {
+        String key = "privacy".equals(type) ? "agreement_privacy" : "agreement_user";
+        return getConfigValue(key);
     }
 
     @Override
@@ -42,6 +80,9 @@ public class SystemConfigServiceImpl extends ServiceImpl<SystemConfigMapper, Sys
     public void updateConfig(String key, String value) {
         if (key == null || key.trim().isEmpty()) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "配置键不能为空");
+        }
+        if (!WRITABLE_CONFIG_KEYS.contains(key)) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "不支持的配置键: " + key);
         }
         SystemConfig config = getOne(new LambdaQueryWrapper<SystemConfig>()
                 .eq(SystemConfig::getConfigKey, key));

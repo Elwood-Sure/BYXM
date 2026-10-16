@@ -14,6 +14,16 @@ public interface SystemConfigService extends IService<SystemConfig> {
     Map<String, String> getAllConfigMap();
 
     /**
+     * 仅返回可公开的配置（站点展示类），供匿名接口使用
+     */
+    Map<String, String> getPublicConfigMap();
+
+    /**
+     * 用户协议/隐私政策正文；type 为 user|privacy，无配置返回 null
+     */
+    String getAgreementContent(String type);
+
+    /**
      * 获取单个配置值
      */
     String getConfigValue(String key);

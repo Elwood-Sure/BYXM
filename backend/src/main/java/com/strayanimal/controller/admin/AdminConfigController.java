@@ -3,10 +3,12 @@ package com.strayanimal.controller.admin;
 import com.strayanimal.annotation.RequireRole;
 import com.strayanimal.common.LogOperation;
 import com.strayanimal.common.Result;
+import com.strayanimal.dto.ConfigUpdateDTO;
 import com.strayanimal.entity.SystemConfig;
 import com.strayanimal.service.SystemConfigService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,9 +37,9 @@ public class AdminConfigController {
     @Operation(summary = "更新单个配置")
     @PutMapping("/{key}")
     @LogOperation(action = "更新系统配置", targetType = "config")
-    public Result<Void> updateConfig(@PathVariable String key, @RequestBody Map<String, String> body) {
-        String value = body.get("value");
-        systemConfigService.updateConfig(key, value);
+    public Result<Void> updateConfig(@PathVariable String key,
+                                     @Valid @RequestBody ConfigUpdateDTO body) {
+        systemConfigService.updateConfig(key, body.getValue());
         return Result.ok("配置更新成功", null);
     }
 
