@@ -19,4 +19,7 @@ public final class AdoptionApplyStatus {
 
     /** 已签署协议 */
     public static final String AGREED = "已签署协议";
+
+    /** 已撤回（用户主动撤回，终态） */
+    public static final String CANCELLED = "已撤回";
 }

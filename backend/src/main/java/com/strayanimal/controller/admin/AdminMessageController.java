@@ -11,6 +11,7 @@ import com.strayanimal.service.MessageService;
 import com.strayanimal.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.CollectionUtils;
@@ -36,20 +37,13 @@ public class AdminMessageController {
 
     @Operation(summary = "发送系统通知")
     @PostMapping("/send")
-    public Result<Void> send(@RequestBody Map<String, Object> body) {
-        String title = (String) body.get("title");
-        String content = (String) body.get("content");
-        @SuppressWarnings("unchecked")
-        List<Long> userIds = (List<Long>) body.get("userIds");
+    public Result<Void> send(@Valid @RequestBody com.strayanimal.dto.SendMessageDTO dto) {
+        String title = dto.getTitle();
+        String content = dto.getContent();
+        List<Long> userIds = dto.getUserIds();
 
-        if (title == null || title.isBlank()) {
-            return Result.fail(400, "消息标题不能为空");
-        }
-        if (content == null || content.isBlank()) {
-            return Result.fail(400, "消息内容不能为空");
-        }
-
-        if (CollectionUtils.isEmpty(userIds)) {
+        boolean all = Boolean.TRUE.equals(dto.getAll()) || CollectionUtils.isEmpty(userIds);
+        if (all) {
             // 全量推送：发给所有正常状态的用户
             List<Long> allUserIds = userService.lambdaQuery()
                     .eq(User::getStatus, "正常")

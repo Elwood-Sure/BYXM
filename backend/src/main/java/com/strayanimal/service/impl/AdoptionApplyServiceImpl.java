@@ -7,6 +7,7 @@ import com.strayanimal.common.constant.AdoptionApplyStatus;
 import com.strayanimal.common.constant.AnimalStatus;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.strayanimal.dto.AdoptionApplyDTO;
@@ -132,7 +133,16 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
             }
         }
 
-        updateById(apply);
+        boolean updated = update(new LambdaUpdateWrapper<AdoptionApply>()
+                .eq(AdoptionApply::getId, id)
+                .eq(AdoptionApply::getStatus, AdoptionApplyStatus.PENDING)
+                .set(AdoptionApply::getStatus, status)
+                .set(AdoptionApply::getReviewComment, comment)
+                .set(AdoptionApply::getReviewerId, SecurityUtil.getCurrentUserId())
+                .set(AdoptionApply::getReviewTime, LocalDateTime.now()));
+        if (!updated) {
+            throw new BusinessException(ErrorCode.BIZ_CONFLICT, "该申请已被处理，请刷新后重试");
+        }
 
         // 发送审核结果通知
         try {
@@ -158,9 +168,13 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
         if (!AdoptionApplyStatus.APPROVED.equals(apply.getStatus())) {
             throw new BusinessException(ErrorCode.BIZ_CONFLICT, "只有审核通过的申请才能签署协议");
         }
-        apply.setStatus(AdoptionApplyStatus.AGREED);
-        apply.setUpdateTime(LocalDateTime.now());
-        updateById(apply);
+        boolean updated = update(new LambdaUpdateWrapper<AdoptionApply>()
+                .eq(AdoptionApply::getId, id)
+                .eq(AdoptionApply::getStatus, AdoptionApplyStatus.APPROVED)
+                .set(AdoptionApply::getStatus, AdoptionApplyStatus.AGREED));
+        if (!updated) {
+            throw new BusinessException(ErrorCode.BIZ_CONFLICT, "该申请状态已变更，请刷新后重试");
+        }
         log.info("管理员 {} 签署领养协议: applyId={}", SecurityUtil.getCurrentUserId(), id);
     }
 
@@ -178,9 +192,13 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
         if (!AdoptionApplyStatus.PENDING.equals(apply.getStatus())) {
             throw new BusinessException(ErrorCode.BIZ_CONFLICT, "只有待审核的申请才能撤回");
         }
-        apply.setStatus("已撤回");
-        apply.setUpdateTime(LocalDateTime.now());
-        updateById(apply);
+        boolean updated = update(new LambdaUpdateWrapper<AdoptionApply>()
+                .eq(AdoptionApply::getId, id)
+                .eq(AdoptionApply::getStatus, AdoptionApplyStatus.PENDING)
+                .set(AdoptionApply::getStatus, AdoptionApplyStatus.CANCELLED));
+        if (!updated) {
+            throw new BusinessException(ErrorCode.BIZ_CONFLICT, "该申请已被处理，无法撤回");
+        }
         log.info("用户 {} 撤回收养申请: applyId={}", userId, id);
     }
 
