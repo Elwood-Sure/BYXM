@@ -44,7 +44,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(FileException.class)
     public Result<Void> handleFileException(FileException e) {
         log.warn("文件异常: {}", e.getMessage());
-        return Result.fail(4001, e.getMessage());
+        return Result.fail(4002, e.getMessage());
     }
 
     /**

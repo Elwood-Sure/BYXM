@@ -18,7 +18,7 @@ export const useUserStore = defineStore('user', () => {
     if (res.code === 200) {
       token.value = res.data.token
       setToken(res.data.token)
-      userInfo.value = res.data.userInfo || null
+      userInfo.value = res.data.userInfo || res.data.user || null
 
       // 校验管理员角色（以后端返回为准）
       if (!isAdmin.value) {
