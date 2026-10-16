@@ -86,9 +86,16 @@ public class RescueReportServiceImpl extends ServiceImpl<RescueReportMapper, Res
         if (!RescueReportStatus.PENDING.equals(report.getStatus())) {
             throw new BusinessException(ErrorCode.BIZ_CONFLICT, "该救助记录当前状态无法接单处理");
         }
+        boolean updated = update(new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<RescueReport>()
+                .eq(RescueReport::getId, id)
+                .eq(RescueReport::getStatus, RescueReportStatus.PENDING)
+                .set(RescueReport::getStatus, RescueReportStatus.PROCESSING)
+                .set(RescueReport::getHandlerId, SecurityUtil.getCurrentUserId()));
+        if (!updated) {
+            throw new BusinessException(ErrorCode.BIZ_CONFLICT, "该救助已被接单或状态不允许");
+        }
         report.setStatus(RescueReportStatus.PROCESSING);
         report.setHandlerId(SecurityUtil.getCurrentUserId());
-        updateById(report);
 
         // 发送接单通知
         try {
