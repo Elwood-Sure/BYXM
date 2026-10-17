@@ -173,7 +173,6 @@ const fetchList = async () => {
       total.value = res.data.total
     }
   } catch (e) {
-    ElMessage.error('获取列表失败')
   } finally {
     loading.value = false
   }
@@ -231,7 +230,6 @@ const submitDirect = async (id, status) => {
     ElMessage.success('审核通过')
     fetchList()
   } catch (e) {
-    ElMessage.error(e?.message || '操作失败')
   }
 }
 
@@ -253,7 +251,6 @@ const submitReview = async () => {
       reviewVisible.value = false
       fetchList()
     } catch (e) {
-      ElMessage.error(e?.message || '操作失败')
     } finally {
       reviewLoading.value = false
     }
@@ -268,7 +265,6 @@ const handleSign = (row) => {
         ElMessage.success('协议签署成功')
         fetchList()
       } catch (e) {
-        ElMessage.error(e?.message || '签署失败')
       }
     })
     .catch(() => {})
@@ -294,7 +290,6 @@ const handleBatchReview = (status) => {
         clearSelection()
         fetchList()
       } catch (e) {
-        ElMessage.error(e?.message || '操作失败')
       }
     })
     .catch(() => {})
@@ -320,7 +315,6 @@ const submitBatchReject = async () => {
       clearSelection()
       fetchList()
     } catch (e) {
-      ElMessage.error(e?.message || '操作失败')
     } finally {
       batchRejectLoading.value = false
     }
@@ -346,7 +340,6 @@ const handleExport = () => {
         downloadBlob(res.data, `领养列表_${timestamp}.xlsx`)
         ElMessage.success('导出成功')
       } catch (e) {
-        ElMessage.error('导出失败')
       } finally {
         exportLoading.value = false
       }

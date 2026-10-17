@@ -227,7 +227,6 @@ const fetchMapData = async () => {
       mapData.value = res.data.records || []
     }
   } catch (e) {
-    ElMessage.error('获取地图数据失败')
   } finally {
     mapLoading.value = false
   }
@@ -244,7 +243,6 @@ const initMap = async () => {
     })
     renderMarkers()
   } catch (e) {
-    ElMessage.error(e?.message || '地图初始化失败')
   }
 }
 
@@ -388,7 +386,6 @@ const fetchList = async () => {
       total.value = res.data.total
     }
   } catch (e) {
-    ElMessage.error('获取列表失败')
   } finally {
     loading.value = false
   }
@@ -492,7 +489,6 @@ const submitAction = async () => {
     actionVisible.value = false
     fetchList()
   } catch (e) {
-    ElMessage.error(e?.message || '操作失败')
   } finally {
     actionLoading.value = false
   }
@@ -542,7 +538,6 @@ const submitBatchResolve = async () => {
     await doBatchResolve(ids, batchStatus.value, batchResolveForm.followNotes)
     batchResolveVisible.value = false
   } catch (e) {
-    ElMessage.error(e?.message || '操作失败')
   } finally {
     batchResolveLoading.value = false
   }
@@ -574,7 +569,6 @@ const handleExport = () => {
         downloadBlob(res.data, `救助列表_${timestamp}.xlsx`)
         ElMessage.success('导出成功')
       } catch (e) {
-        ElMessage.error('导出失败')
       } finally {
         exportLoading.value = false
       }

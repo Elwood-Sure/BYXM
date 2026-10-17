@@ -114,7 +114,6 @@ const fetchList = async () => {
       total.value = res.data.total
     }
   } catch (e) {
-    ElMessage.error('获取登录日志列表失败')
   } finally {
     loading.value = false
   }
@@ -147,7 +146,6 @@ const handleExport = () => {
         downloadBlob(res.data, `登录日志_${timestamp}.xlsx`)
         ElMessage.success('导出成功')
       } catch (e) {
-        ElMessage.error('导出失败')
       } finally {
         exportLoading.value = false
       }

@@ -147,7 +147,6 @@ const fetchConfig = async () => {
       }
     }
   } catch (e) {
-    ElMessage.error('获取配置失败')
   } finally {
     loading.value = false
   }
@@ -183,7 +182,6 @@ const handleSave = async () => {
       ElMessage.success('保存成功')
     }
   } catch (e) {
-    ElMessage.error(e?.message || '保存失败')
   } finally {
     saving.value = false
   }

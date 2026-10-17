@@ -131,12 +131,23 @@ public class RescueReportServiceImpl extends ServiceImpl<RescueReportMapper, Res
             throw new BusinessException(ErrorCode.BAD_REQUEST, "标记无法处理必须填写原因说明");
         }
         // 已结案/无法处理为终态，记录解决时间
-        if (RescueReportStatus.CLOSED.equals(status) || RescueReportStatus.UNRESOLVED.equals(status)) {
-            report.setResolveTime(LocalDateTime.now());
+        boolean terminal = RescueReportStatus.CLOSED.equals(status) || RescueReportStatus.UNRESOLVED.equals(status);
+        com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<RescueReport> uw =
+                new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<RescueReport>()
+                        .eq(RescueReport::getId, id)
+                        // 非终态才能流转，防并发重复结案
+                        .notIn(RescueReport::getStatus, RescueReportStatus.CLOSED, RescueReportStatus.UNRESOLVED)
+                        .set(RescueReport::getStatus, status)
+                        .set(RescueReport::getFollowNotes, followNotes);
+        if (terminal) {
+            uw.set(RescueReport::getResolveTime, LocalDateTime.now());
+        }
+        boolean updated = update(uw);
+        if (!updated) {
+            throw new BusinessException(ErrorCode.BIZ_CONFLICT, "该救助记录状态已变更，请刷新后重试");
         }
         report.setStatus(status);
         report.setFollowNotes(followNotes);
-        updateById(report);
 
         // 发送结案通知
         try {
@@ -181,18 +192,21 @@ public class RescueReportServiceImpl extends ServiceImpl<RescueReportMapper, Res
                 log.warn("批量结案跳过不存在的救助记录: reportId={}", id);
                 continue;
             }
-            // 只有处理中的才能结案
-            if (!RescueReportStatus.PROCESSING.equals(report.getStatus())) {
-                log.warn("批量结案跳过非处理中状态的救助记录: reportId={}, currentStatus={}", id, report.getStatus());
+            // 只有处理中的才能结案（条件更新，防并发）
+            boolean terminal = RescueReportStatus.CLOSED.equals(status) || RescueReportStatus.UNRESOLVED.equals(status);
+            com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<RescueReport> uw =
+                    new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<RescueReport>()
+                            .eq(RescueReport::getId, id)
+                            .eq(RescueReport::getStatus, RescueReportStatus.PROCESSING)
+                            .set(RescueReport::getStatus, status)
+                            .set(RescueReport::getFollowNotes, followNotes);
+            if (terminal) {
+                uw.set(RescueReport::getResolveTime, LocalDateTime.now());
+            }
+            if (!update(uw)) {
+                log.warn("批量结案跳过非处理中状态的救助记录: reportId={}", id);
                 continue;
             }
-            // 已结案/无法处理为终态，记录解决时间
-            if (RescueReportStatus.CLOSED.equals(status) || RescueReportStatus.UNRESOLVED.equals(status)) {
-                report.setResolveTime(LocalDateTime.now());
-            }
-            report.setStatus(status);
-            report.setFollowNotes(followNotes);
-            updateById(report);
 
             // 发送结案通知
             try {

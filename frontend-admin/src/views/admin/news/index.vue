@@ -164,7 +164,6 @@ const fetchList = async () => {
       total.value = res.data.total
     }
   } catch (e) {
-    ElMessage.error('获取列表失败')
   } finally {
     loading.value = false
   }
@@ -228,7 +227,6 @@ const handleSubmit = async () => {
       }
       dialogVisible.value = false; fetchList()
     } catch (e) {
-      ElMessage.error(e?.message || '操作失败')
     } finally {
       submitting.value = false
     }
@@ -242,7 +240,6 @@ const toggleStatus = async (row) => {
     ElMessage.success('状态更新成功')
     fetchList()
   } catch (e) {
-    ElMessage.error(e?.message || '操作失败')
   }
 }
 
@@ -252,7 +249,6 @@ const handleDelete = async (id) => {
     ElMessage.success('删除成功')
     fetchList()
   } catch (e) {
-    ElMessage.error('删除失败')
   }
 }
 
@@ -268,7 +264,6 @@ const handleBatchDelete = () => {
         clearSelection()
         fetchList()
       } catch (e) {
-        ElMessage.error(e?.message || '批量删除失败')
       }
     })
     .catch(() => {})
@@ -286,7 +281,6 @@ const handleBatchStatus = (status) => {
         clearSelection()
         fetchList()
       } catch (e) {
-        ElMessage.error(e?.message || '操作失败')
       }
     })
     .catch(() => {
@@ -313,7 +307,6 @@ const handleExport = () => {
         downloadBlob(res.data, `资讯列表_${timestamp}.xlsx`)
         ElMessage.success('导出成功')
       } catch (e) {
-        ElMessage.error('导出失败')
       } finally {
         exportLoading.value = false
       }

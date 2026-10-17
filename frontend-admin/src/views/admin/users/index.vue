@@ -201,7 +201,6 @@ const fetchList = async () => {
       total.value = res.data.total
     }
   } catch (e) {
-    ElMessage.error('获取用户列表失败')
   } finally {
     loading.value = false
   }
@@ -232,7 +231,6 @@ const toggleStatus = async (row) => {
     ElMessage.success('状态更新成功')
     fetchList()
   } catch (e) {
-    ElMessage.error(e?.message || '操作失败')
   }
 }
 
@@ -242,7 +240,6 @@ const handleDelete = async (id) => {
     ElMessage.success('删除成功')
     fetchList()
   } catch (e) {
-    ElMessage.error('删除失败')
   }
 }
 
@@ -259,7 +256,6 @@ const handleBatchStatus = (status) => {
         clearSelection()
         fetchList()
       } catch (e) {
-        ElMessage.error(e?.message || '操作失败')
       }
     })
     .catch(() => {
@@ -278,7 +274,6 @@ const handleBatchDelete = () => {
         clearSelection()
         fetchList()
       } catch (e) {
-        ElMessage.error(e?.message || '批量删除失败')
       }
     })
     .catch(() => {})
@@ -328,7 +323,6 @@ const submitAddAdmin = async () => {
       addAdminVisible.value = false
       fetchList()
     } catch (e) {
-      ElMessage.error(e?.message || '新增失败')
     } finally {
       addAdminLoading.value = false
     }
@@ -378,7 +372,6 @@ const submitResetPassword = async () => {
       ElMessage.success('密码重置成功')
       resetPasswordVisible.value = false
     } catch (e) {
-      ElMessage.error(e?.message || '重置失败')
     } finally {
       resetLoading.value = false
     }
@@ -405,7 +398,6 @@ const handleExport = () => {
         downloadBlob(res.data, `用户列表_${timestamp}.xlsx`)
         ElMessage.success('导出成功')
       } catch (e) {
-        ElMessage.error('导出失败')
       } finally {
         exportLoading.value = false
       }

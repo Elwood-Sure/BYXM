@@ -238,11 +238,18 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
                     continue;
                 }
             }
-            apply.setStatus(status);
-            apply.setReviewComment(comment);
-            apply.setReviewerId(reviewerId);
-            apply.setReviewTime(LocalDateTime.now());
-            updateById(apply);
+            boolean updated = update(new LambdaUpdateWrapper<AdoptionApply>()
+                    .eq(AdoptionApply::getId, id)
+                    .eq(AdoptionApply::getStatus, AdoptionApplyStatus.PENDING)
+                    .set(AdoptionApply::getStatus, status)
+                    .set(AdoptionApply::getReviewComment, comment)
+                    .set(AdoptionApply::getReviewerId, reviewerId)
+                    .set(AdoptionApply::getReviewTime, LocalDateTime.now()));
+            if (!updated) {
+                log.warn("批量审核跳过（状态已变更）: applyId={}", id);
+                failedCount++;
+                continue;
+            }
 
             // 发送审核结果通知
             try {
