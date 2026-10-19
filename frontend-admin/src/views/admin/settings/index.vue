@@ -20,7 +20,7 @@
         </el-form-item>
         <el-form-item label="默认头像">
           <el-upload
-            action="/api/admin/file/upload"
+            :action="uploadAction"
             list-type="picture-card"
             :headers="uploadHeaders"
             :on-success="handleAvatarUploadSuccess"
@@ -33,6 +33,36 @@
             <el-icon><Plus /></el-icon>
           </el-upload>
           <div class="upload-tip">建议尺寸 200x200，支持 JPG、PNG 格式</div>
+        </el-form-item>
+        <el-form-item label="网站Logo">
+          <el-upload
+            :action="uploadAction"
+            list-type="picture-card"
+            :headers="uploadHeaders"
+            :on-success="handleLogoUploadSuccess"
+            :on-remove="handleLogoUploadRemove"
+            :file-list="logoFileList"
+            accept="image/*"
+            :limit="1"
+          >
+            <el-icon><Plus /></el-icon>
+          </el-upload>
+          <div class="upload-tip">建议尺寸 200x200 透明底 PNG</div>
+        </el-form-item>
+        <el-form-item label="网站图标">
+          <el-upload
+            :action="uploadAction"
+            list-type="picture-card"
+            :headers="uploadHeaders"
+            :on-success="handleFaviconUploadSuccess"
+            :on-remove="handleFaviconUploadRemove"
+            :file-list="faviconFileList"
+            accept="image/*"
+            :limit="1"
+          >
+            <el-icon><Plus /></el-icon>
+          </el-upload>
+          <div class="upload-tip">建议 32x32 或 64x64 PNG（favicon）</div>
         </el-form-item>
       </el-form>
     </PageCard>
@@ -102,11 +132,16 @@ import { getConfigListApi, batchUpdateConfigApi } from '@/api/systemConfig'
 const loading = ref(false)
 const saving = ref(false)
 const avatarFileList = ref([])
+const logoFileList = ref([])
+const faviconFileList = ref([])
+const uploadAction = `${import.meta.env.VITE_API_BASE_URL || ''}/api/admin/file/upload`
 
 const form = reactive({
   site_name: '',
   site_description: '',
   default_avatar: '',
+  site_logo: '',
+  site_favicon: '',
   contact_phone: '',
   contact_email: '',
   address: '',
@@ -134,6 +169,8 @@ const fetchConfig = async () => {
       form.site_name = data.site_name || ''
       form.site_description = data.site_description || ''
       form.default_avatar = data.default_avatar || ''
+      form.site_logo = data.site_logo || ''
+      form.site_favicon = data.site_favicon || ''
       form.contact_phone = data.contact_phone || ''
       form.contact_email = data.contact_email || ''
       form.address = data.address || ''
@@ -145,6 +182,12 @@ const fetchConfig = async () => {
       if (form.default_avatar) {
         avatarFileList.value = [{ url: form.default_avatar, name: '默认头像' }]
       }
+      if (form.site_logo) {
+        logoFileList.value = [{ url: form.site_logo, name: '网站Logo' }]
+      }
+      if (form.site_favicon) {
+        faviconFileList.value = [{ url: form.site_favicon, name: '网站图标' }]
+      }
     }
   } catch (e) {
   } finally {
@@ -154,12 +197,32 @@ const fetchConfig = async () => {
 
 const handleAvatarUploadSuccess = (res) => {
   if (res.code === 200) {
-    form.default_avatar = res.data
+    form.default_avatar = res.data?.url || res.data
   }
 }
 
 const handleAvatarUploadRemove = () => {
   form.default_avatar = ''
+}
+
+const handleLogoUploadSuccess = (res) => {
+  if (res.code === 200) {
+    form.site_logo = res.data?.url || res.data
+  }
+}
+
+const handleLogoUploadRemove = () => {
+  form.site_logo = ''
+}
+
+const handleFaviconUploadSuccess = (res) => {
+  if (res.code === 200) {
+    form.site_favicon = res.data?.url || res.data
+  }
+}
+
+const handleFaviconUploadRemove = () => {
+  form.site_favicon = ''
 }
 
 const handleSave = async () => {
@@ -169,6 +232,8 @@ const handleSave = async () => {
       site_name: form.site_name,
       site_description: form.site_description,
       default_avatar: form.default_avatar,
+      site_logo: form.site_logo,
+      site_favicon: form.site_favicon,
       contact_phone: form.contact_phone,
       contact_email: form.contact_email,
       address: form.address,

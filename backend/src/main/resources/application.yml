@@ -61,7 +61,7 @@ jwt:
 
 file:
   upload:
-    path: ${FILE_UPLOAD_PATH:uploads/}
+    upload-path: ${FILE_UPLOAD_PATH:uploads/}
     allowed-extensions: jpg,jpeg,png,webp
     max-file-size: 5242880
     max-request-size: 20971520

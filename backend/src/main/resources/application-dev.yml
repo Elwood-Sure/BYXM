@@ -49,7 +49,7 @@ jwt:
 # 文件上传配置
 file:
   upload:
-    path: ${FILE_UPLOAD_PATH:D:/BYXM/uploads/}
+    upload-path: ${FILE_UPLOAD_PATH:D:/BYXM/uploads/}
     allowed-extensions: jpg,jpeg,png,webp
     max-file-size: 5242880
     max-request-size: 20971520

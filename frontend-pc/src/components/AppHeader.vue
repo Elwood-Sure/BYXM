@@ -2,7 +2,8 @@
   <el-header class="pc-header">
     <div class="header-container">
       <h1 class="logo" @click="$router.push('/')">
-        <span class="logo-icon">🐾</span>
+        <img v-if="siteLogo" :src="assetUrl(siteLogo)" class="logo-img" alt="logo" />
+        <span v-else class="logo-icon">🐾</span>
         流浪动物救助领养平台
       </h1>
       <div class="header-menu">
@@ -116,11 +117,13 @@ import {
 } from '@/api/message'
 import { formatDateTime } from '@/utils/format'
 import { assetUrl } from '@/utils/assetUrl'
+import { getAllConfigApi } from '@/api/config'
 
 const router = useRouter()
 const userStore = useUserStore()
 
 const unreadCount = ref(0)
+const siteLogo = ref('')
 const recentMessages = ref([])
 const recentLoading = ref(false)
 
@@ -201,6 +204,11 @@ async function handleMarkAllRead() {
 }
 
 onMounted(() => {
+  getAllConfigApi().then((res) => {
+    if (res.code === 200 && res.data?.site_logo) {
+      siteLogo.value = res.data.site_logo
+    }
+  }).catch(() => {})
   if (userStore.isLoggedIn && !userStore.userInfo) {
     userStore.fetchUserInfo()
   }
@@ -242,6 +250,12 @@ onMounted(() => {
 }
 .logo-icon {
   font-size: 24px;
+}
+.logo-img {
+  height: 32px;
+  width: 32px;
+  object-fit: contain;
+  border-radius: 6px;
 }
 .header-menu {
   display: flex;

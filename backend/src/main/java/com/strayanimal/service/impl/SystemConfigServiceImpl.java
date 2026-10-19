@@ -23,6 +23,7 @@ public class SystemConfigServiceImpl extends ServiceImpl<SystemConfigMapper, Sys
     /** 公开配置 key 白名单：站点展示/协议/功能开关；其余 key 不得匿名读取 */
     private static final java.util.Set<String> PUBLIC_CONFIG_KEYS = java.util.Set.of(
             "site_name", "site_description", "default_avatar",
+            "site_logo", "site_favicon",
             "contact_phone", "contact_email", "address", "icp",
             "enable_register", "adoption_notice", "rescue_notice",
             "agreement_user", "agreement_privacy",
@@ -35,6 +36,7 @@ public class SystemConfigServiceImpl extends ServiceImpl<SystemConfigMapper, Sys
     /** 管理端允许写入的 key 白名单（与设置页表单一致） */
     private static final java.util.Set<String> WRITABLE_CONFIG_KEYS = java.util.Set.of(
             "site_name", "site_description", "default_avatar",
+            "site_logo", "site_favicon",
             "contact_phone", "contact_email", "address", "icp",
             "enable_register", "adoption_notice", "rescue_notice",
             "agreement_user", "agreement_privacy"

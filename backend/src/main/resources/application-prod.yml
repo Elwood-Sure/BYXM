@@ -27,7 +27,7 @@ jwt:
 
 file:
   upload:
-    path: ${FILE_UPLOAD_PATH:/app/uploads}
+    upload-path: ${FILE_UPLOAD_PATH:/app/uploads}
 
 sms:
   aliyun:
