@@ -36,6 +36,7 @@
         </div>
       </el-alert>
 
+      <TableWrap>
       <el-table :data="list" v-loading="loading" stripe style="width:100%"
         ref="tableRef" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="50" />
@@ -62,18 +63,19 @@
           </template>
         </el-table-column>
       </el-table>
+      </TableWrap>
 
       <el-pagination
         v-model:current-page="page" v-model:page-size="size" :total="total"
         :page-sizes="[10, 20, 50]"
-        :layout="isMobile ? 'prev, pager, next' : 'total, sizes, prev, pager, next, jumper'"
+        :layout="isMobile ? 'total, prev, pager, next' : 'total, sizes, prev, pager, next, jumper'"
         :small="isMobile"
         @change="fetchList" class="pagination"
       />
     </el-card>
 
     <!-- 详情弹窗 -->
-    <el-dialog v-model="detailVisible" title="领养申请详情" :width="isMobile ? '92%' : '650px'">
+    <el-dialog v-model="detailVisible" title="领养申请详情" :fullscreen="isMobile" :width="isMobile ? '92%' : '650px'">
       <el-descriptions :column="2" border v-if="currentRow">
         <el-descriptions-item label="申请编号" :span="2">{{ currentRow.id }}</el-descriptions-item>
         <el-descriptions-item label="申请人">{{ currentRow.applicantName }}</el-descriptions-item>
@@ -92,7 +94,7 @@
     </el-dialog>
 
     <!-- 审核弹窗 -->
-    <el-dialog v-model="reviewVisible" title="领养审核" :width="isMobile ? '92%' : '500px'">
+    <el-dialog v-model="reviewVisible" title="领养审核" :fullscreen="isMobile" :width="isMobile ? '92%' : '500px'">
       <el-form :model="reviewForm" :rules="reviewRules" ref="reviewFormRef" label-width="80px">
         <el-form-item label="审核结果" prop="status">
           <el-radio-group v-model="reviewForm.status">
@@ -111,7 +113,7 @@
     </el-dialog>
 
     <!-- 批量拒绝弹窗 -->
-    <el-dialog v-model="batchRejectVisible" title="批量拒绝" :width="isMobile ? '92%' : '500px'">
+    <el-dialog v-model="batchRejectVisible" title="批量拒绝" :fullscreen="isMobile" :width="isMobile ? '92%' : '500px'">
       <el-form :model="batchRejectForm" :rules="batchRejectRules" ref="batchRejectFormRef" label-width="80px">
         <el-form-item label="拒绝原因" prop="comment">
           <el-input v-model="batchRejectForm.comment" type="textarea" :rows="4" placeholder="请填写拒绝原因（必填）" />
@@ -134,6 +136,7 @@ import { getAdoptionListApi, reviewAdoptionApi, signAdoptionApi, batchReviewAdop
 import { useMobile } from '@/composables/useMobile'
 import { downloadBlob } from '@/utils/download'
 import SearchForm from '@/components/SearchForm.vue'
+import TableWrap from '@/components/TableWrap.vue'
 
 const { isMobile } = useMobile()
 
