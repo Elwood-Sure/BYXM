@@ -115,7 +115,19 @@ onMounted(loadCaptcha)
   box-shadow: 0 8px 32px rgba(0,0,0,0.15);
 }
 @media (max-width: 768px) {
-  .login-card { padding: 28px 20px; }
+  .login-container { padding: 16px; }
+  .login-card {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 28px 20px;
+  }
+  .login-title { font-size: 20px; }
+  .login-btn { width: 100%; }
+  .captcha-img, .captcha-placeholder {
+    height: 40px;
+    min-width: 110px;
+  }
 }
 .login-title {
   text-align: center;

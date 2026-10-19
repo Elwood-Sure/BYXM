@@ -103,6 +103,9 @@ import { ref, reactive, onMounted, nextTick, onBeforeUnmount } from 'vue'
 import * as echarts from 'echarts'
 import { Goods, Document, Van, User, House, FirstAidKit, UserFilled } from '@element-plus/icons-vue'
 import request from '@/api/request'
+import { useMobile } from '@/composables/useMobile'
+
+const { isMobile } = useMobile()
 
 const trendChartRef = ref(null)
 const pieChartRef = ref(null)
@@ -141,6 +144,11 @@ const fetchStats = async () => {
     if (res.code === 200) {
       Object.assign(stats, res.data)
       nextTick(() => {
+        if (isMobile.value) {
+          ;[trendChartRef, pieChartRef, userChartRef].forEach((r) => {
+            if (r.value) r.value.style.height = '260px'
+          })
+        }
         initTrendChart()
         initPieChart()
         initUserChart()
@@ -222,6 +230,20 @@ onBeforeUnmount(() => {
 .dashboard { padding: 0; }
 .page-title { font-size: 20px; color: #303133; margin-bottom: 20px; }
 .stat-row { margin-bottom: 20px; }
+
+@media (max-width: 768px) {
+  .stat-row :deep(.el-col) {
+    margin-bottom: 8px;
+    max-width: 50%;
+    flex: 0 0 50%;
+  }
+  .stat-card {
+    margin-bottom: 8px;
+    padding: 8px !important;
+  }
+  .stat-icon { display: none !important; }
+  .stat-value { font-size: 20px; }
+}
 .stat-card { cursor: default; }
 .stat-content { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
 .stat-info { display: flex; flex-direction: column; }
