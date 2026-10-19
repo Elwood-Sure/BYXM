@@ -228,5 +228,48 @@ const handleCommand = (cmd) => {
   .admin-main { padding: 12px; }
   .header-title { font-size: 14px; }
   .user-info > .el-icon:first-child { display: none; }
+
+  /* 表格横向滚动 */
+  :deep(.table-wrap) {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* 筛选两列 */
+  :deep(.filter-grid-mobile) {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px;
+  }
+  :deep(.filter-grid-mobile .el-form-item) {
+    margin-right: 0;
+    margin-bottom: 8px;
+  }
+  :deep(.filter-grid-mobile .el-form-item__content),
+  :deep(.filter-grid-mobile .el-select),
+  :deep(.filter-grid-mobile .el-input) {
+    width: 100%;
+  }
+
+  /* 弹窗触控 */
+  :deep(.el-dialog) {
+    margin: 8px auto !important;
+  }
+  :deep(.mobile-full-dialog) {
+    --el-dialog-padding-primary: 12px;
+  }
+
+  /* 主操作按钮加大 */
+  :deep(.mobile-primary-btn),
+  :deep(.el-button--primary:not(.is-link):not(.is-text)) {
+    min-height: 40px;
+  }
+
+  /* 分页 */
+  :deep(.el-pagination) {
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
 }
 </style>
