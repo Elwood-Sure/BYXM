@@ -49,6 +49,7 @@
         </div>
       </el-alert>
 
+      <TableWrap>
       <el-table :data="list" v-loading="loading" stripe style="width:100%"
         ref="tableRef" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="50" />
@@ -74,6 +75,7 @@
           </template>
         </el-table-column>
       </el-table>
+      </TableWrap>
 
       <el-pagination
         v-model:current-page="page" v-model:page-size="size" :total="total"
@@ -120,7 +122,7 @@
     </el-card>
 
     <!-- 详情弹窗 -->
-    <el-dialog v-model="detailVisible" title="救助详情" :width="isMobile ? '92%' : '650px'">
+    <el-dialog v-model="detailVisible" title="救助详情" :fullscreen="isMobile" :width="isMobile ? '92%' : '650px'">
       <div v-loading="detailLoading">
         <el-descriptions :column="1" border v-if="currentRow">
           <el-descriptions-item label="上报编号">{{ currentRow.id }}</el-descriptions-item>
@@ -155,7 +157,7 @@
     </el-dialog>
 
     <!-- 操作弹窗 -->
-    <el-dialog v-model="actionVisible" :title="actionTitle" :width="isMobile ? '92%' : '500px'">
+    <el-dialog v-model="actionVisible" :title="actionTitle" :fullscreen="isMobile" :width="isMobile ? '92%' : '500px'">
       <el-form :model="actionForm" label-width="90px">
         <el-form-item label="跟进记录">
           <el-input v-model="actionForm.followNotes" type="textarea" :rows="4" :placeholder="actionPlaceholder" />
@@ -168,7 +170,7 @@
     </el-dialog>
 
     <!-- 批量结案弹窗 -->
-    <el-dialog v-model="batchResolveVisible" :title="batchResolveTitle" :width="isMobile ? '92%' : '500px'">
+    <el-dialog v-model="batchResolveVisible" :title="batchResolveTitle" :fullscreen="isMobile" :width="isMobile ? '92%' : '500px'">
       <el-form :model="batchResolveForm" label-width="90px">
         <el-form-item label="跟进记录">
           <el-input v-model="batchResolveForm.followNotes" type="textarea" :rows="4" :placeholder="batchResolvePlaceholder" />
@@ -189,6 +191,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Download } from '@element-plus/icons-vue'
 import { getRescueListApi, getRescueDetailApi, handleRescueApi, resolveRescueApi, unableRescueApi, batchResolveRescuesApi, exportRescuesApi } from '@/api/rescue'
 import { useMobile } from '@/composables/useMobile'
+import TableWrap from '@/components/TableWrap.vue'
 import { downloadBlob } from '@/utils/download'
 import { loadAMap, createMap, isValidCoord } from '@/utils/amap'
 import SearchForm from '@/components/SearchForm.vue'
@@ -682,7 +685,8 @@ onMounted(() => fetchList())
 }
 
 @media (max-width: 768px) {
-  .map-container { height: 400px; }
+  .map-container { height: 280px !important; max-height: 50vh; }
+  .map-canvas { height: 280px !important; }
   .map-legend {
     top: 12px;
     right: 12px;
