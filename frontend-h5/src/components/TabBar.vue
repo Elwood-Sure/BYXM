@@ -3,6 +3,7 @@
     <van-tabbar-item to="/" icon="home-o">首页</van-tabbar-item>
     <van-tabbar-item to="/animals" icon="cluster-o">动物</van-tabbar-item>
     <van-tabbar-item to="/rescue/report" icon="newspaper-o">救助</van-tabbar-item>
+    <van-tabbar-item to="/volunteer" icon="friends-o">义工</van-tabbar-item>
     <van-tabbar-item to="/profile" icon="user-o">
       <template #icon>
         <van-badge :content="badgeContent" :show="showBadge" :max="99">

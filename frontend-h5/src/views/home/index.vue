@@ -44,10 +44,7 @@
         >
           <template #tags>
             <van-tag type="primary" size="small">{{ animal.status === '待领养' ? '待领养' : '已领养' }}</van-tag>
-            <div class="volunteer-entry">
-    <van-button type="primary" block size="small" @click="$router.push('/volunteer')">志愿者/义工招募</van-button>
-  </div>
-</template>
+          </template>
           <template #footer>
             <van-button size="small" @click.stop="goDetail(animal.id)">查看详情</van-button>
           </template>
@@ -71,9 +68,6 @@ import { getBannerListApi } from '@/api/banner'
 import { assetUrl } from '@/utils/assetUrl'
 
 const router = useRouter()
-async function goVolunteer() {
-  router.push('/volunteer')
-}
 const active = ref(0)
 const loading = ref(false)
 const finished = ref(false)
@@ -227,11 +221,5 @@ onMounted(() => {
   color: #323233;
 }
 
-
-.volunteer-row {
-  display: flex;
-  justify-content: flex-end;
-  margin: 8px 16px;
-}
 </style>
 
