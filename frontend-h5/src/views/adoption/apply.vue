@@ -135,8 +135,16 @@ const firstImage = computed(() => {
   return ''
 })
 
-const housingOptions = ['自有', '租赁', '宿舍']
-const expOptions = ['是', '否']
+const housingOptions = [
+  { text: '自有住房', value: '自有住房' },
+  { text: '租赁', value: '租赁' },
+  { text: '与家人同住', value: '与家人同住' },
+  { text: '宿舍', value: '宿舍' }
+]
+const expOptions = [
+  { text: '有养宠经验', value: '有' },
+  { text: '无养宠经验', value: '无' }
+]
 
 const form = reactive({
   applicantName: '',
@@ -148,13 +156,15 @@ const form = reactive({
   reason: ''
 })
 
-function onHousingConfirm({ selectedOptions }) {
-  form.housingType = selectedOptions[0]?.text || ''
+function onHousingConfirm({ selectedValues, selectedOptions }) {
+  const v = selectedValues?.[0] ?? selectedOptions?.[0]
+  form.housingType = (typeof v === 'string' ? v : v?.text) || ''
   showHousingPicker.value = false
 }
 
-function onExpConfirm({ selectedOptions }) {
-  form.hasExperience = selectedOptions[0]?.text || ''
+function onExpConfirm({ selectedValues, selectedOptions }) {
+  const v = selectedValues?.[0] ?? selectedOptions?.[0]
+  form.hasExperience = (typeof v === 'string' ? v : v?.text) || ''
   showExpPicker.value = false
 }
 
