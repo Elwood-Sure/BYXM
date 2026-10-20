@@ -3,7 +3,7 @@ import { getToken, removeToken } from '@/utils/auth'
 import { showToast } from 'vant'
 
 const request = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
+  baseURL: import.meta.env.VITE_API_BASE_URL || '',
   timeout: 15000
 })
 
