@@ -8,10 +8,10 @@ export function getCaptchaApi() {
 }
 
 /**
- * 发送短信验证码
+ * 发送邮箱验证码
  */
-export function sendCodeApi(phone) {
-  return request.post('/api/auth/send-code', { phone })
+export function sendCodeApi(email) {
+  return request.post('/api/auth/send-code', { email })
 }
 
 /**

@@ -98,30 +98,29 @@ public class AuthController {
     @Operation(summary = "用户注册")
     @PostMapping("/register")
     public Result<Void> register(@Valid @RequestBody RegisterRequest request) {
-        // 校验短信验证码
-        if (!verificationCodeService.verify(request.getPhone(), request.getCode())) {
+        // 校验邮箱验证码
+        if (!verificationCodeService.verify(request.getEmail(), request.getCode())) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "验证码错误或已过期");
         }
         userService.register(request);
         return Result.ok();
     }
 
-    @Operation(summary = "发送短信验证码")
+    @Operation(summary = "发送邮箱验证码")
     @PostMapping("/send-code")
     public Result<Void> sendCode(@RequestBody Map<String, String> body, HttpServletRequest httpRequest) {
-        String phone = body.get("phone");
-        if (phone == null || !phone.matches("^1[3-9]\\d{9}$")) {
-            throw new BusinessException(ErrorCode.BAD_REQUEST, "手机号格式不正确");
+        String email = body.get("email");
+        if (email == null || !email.matches("^[\\w.-]+@[\\w.-]+\\.\\w+$")) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "邮箱格式不正确");
         }
         String ip = getClientIp(httpRequest);
-        // IP 维度 60s 冷却，防轮换号码短信轰炸
-        String ipKey = "sms:ip:cooldown:" + ip;
+        // IP 维度 60s 冷却，防轮换邮箱轰炸
+        String ipKey = "email:ip:cooldown:" + ip;
         Boolean first = redisTemplate.opsForValue().setIfAbsent(ipKey, "1", 60, java.util.concurrent.TimeUnit.SECONDS);
         if (Boolean.FALSE.equals(first)) {
             throw new BusinessException(ErrorCode.TOO_MANY_REQUESTS, "发送过于频繁，请稍后再试");
         }
-        // 安全加固（SEC-1）：验证码仅通过短信通道下发，严禁在响应中返回明文
-        verificationCodeService.sendVerificationCode(phone);
+        verificationCodeService.sendVerificationCode(email);
         return Result.ok();
     }
 
@@ -135,12 +134,12 @@ public class AuthController {
     @Operation(summary = "忘记密码重置")
     @PostMapping("/forget-password")
     public Result<Void> forgetPassword(@Valid @RequestBody ForgetPasswordRequest request) {
-        // 校验短信验证码
-        if (!verificationCodeService.verify(request.getPhone(), request.getCode())) {
+        // 校验邮箱验证码
+        if (!verificationCodeService.verify(request.getEmail(), request.getCode())) {
             throw new BusinessException("验证码错误或已过期");
         }
         // 重置密码
-        userService.resetPasswordByPhone(request.getPhone(), request.getNewPassword());
+        userService.resetPasswordByEmail(request.getEmail(), request.getNewPassword());
         return Result.ok();
     }
 

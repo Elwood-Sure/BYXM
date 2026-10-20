@@ -11,16 +11,16 @@
           <h2>重置密码</h2>
         </template>
         <el-form :model="form" :rules="rules" ref="formRef" label-position="top">
-          <el-form-item label="手机号" prop="phone">
-            <el-input v-model="form.phone" placeholder="请输入手机号" maxlength="11" />
+          <el-form-item label="邮箱" prop="email">
+            <el-input v-model="form.email" placeholder="请输入注册邮箱" />
           </el-form-item>
-          <el-form-item label="短信验证码" prop="code">
+          <el-form-item label="邮箱验证码" prop="code">
             <div class="code-row">
-              <el-input v-model="form.code" placeholder="请输入短信验证码" maxlength="6" />
+              <el-input v-model="form.code" placeholder="请输入邮箱验证码" maxlength="6" />
               <el-button
                 type="primary"
                 plain
-                :disabled="countdown > 0 || !form.phone"
+                :disabled="countdown > 0 || !form.email"
                 @click="handleSendCode"
                 class="code-btn"
               >
@@ -61,17 +61,17 @@ const countdown = ref(0)
 let countdownTimer = null
 
 const form = reactive({
-  phone: '',
+  email: '',
   code: '',
   password: '',
   confirmPassword: ''
 })
 
-const validatePhone = (rule, value, callback) => {
+const validateEmail = (rule, value, callback) => {
   if (!value) {
-    callback(new Error('请输入手机号'))
+    callback(new Error('请输入注册邮箱'))
   } else if (!/^1[3-9]\d{9}$/.test(value)) {
-    callback(new Error('请输入正确的手机号'))
+    callback(new Error('请输入正确的邮箱'))
   } else {
     callback()
   }
@@ -88,8 +88,8 @@ const validateConfirm = (rule, value, callback) => {
 }
 
 const rules = {
-  phone: [{ validator: validatePhone, trigger: 'blur' }],
-  code: [{ required: true, message: '请输入短信验证码', trigger: 'blur' }],
+  email: [{ validator: validateEmail, trigger: 'blur' }],
+  code: [{ required: true, message: '请输入邮箱验证码', trigger: 'blur' }],
   password: [
     { required: true, message: '请输入新密码', trigger: 'blur' },
     { min: 6, max: 20, message: '密码长度为6-20位', trigger: 'blur' }
@@ -118,10 +118,10 @@ onBeforeUnmount(() => {
 
 async function handleSendCode() {
   // 先校验手机号
-  const valid = await formRef.value.validateField('phone').catch(() => false)
+  const valid = await formRef.value.validateField('email').catch(() => false)
   if (!valid) return
   try {
-    const res = await sendCodeApi(form.phone)
+    const res = await sendCodeApi(form.email)
     if (res.code === 200) {
       ElMessage.success('验证码发送成功')
       startCountdown()
@@ -137,9 +137,9 @@ async function handleReset() {
   loading.value = true
   try {
     const res = await forgetPasswordApi({
-      phone: form.phone,
+      email: form.email,
       code: form.code,
-      password: form.password
+      newPassword: form.password
     })
     if (res.code === 200) {
       ElMessage.success('密码重置成功，请重新登录')

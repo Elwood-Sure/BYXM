@@ -64,4 +64,6 @@ public interface UserService extends IService<User> {
      * @param newPassword 新密码（明文）
      */
     void resetPasswordByPhone(String phone, String newPassword);
+
+    void resetPasswordByEmail(String email, String newPassword);
 }

@@ -6,17 +6,20 @@
       <van-form @submit="handleReset">
         <van-cell-group inset>
           <van-field
-            v-model="form.phone"
-            name="phone"
-            label="手机号"
-            placeholder="请输入手机号"
-            :rules="[{ pattern: /^1[3-9]\d{9}$/, message: '请输入正确手机号' }]"
+            v-model="form.email"
+            name="email"
+            label="邮箱"
+            placeholder="请输入注册邮箱"
+            :rules="[
+              { required: true, message: '请输入邮箱' },
+              { pattern: /^[\w.-]+@[\w.-]+\.\w+$/, message: '请输入正确邮箱' }
+            ]"
           />
           <van-field
             v-model="form.code"
             name="code"
             label="验证码"
-            placeholder="请输入短信验证码"
+            placeholder="请输入邮箱验证码"
             :rules="[{ required: true, message: '请输入验证码' }]"
           >
             <template #button>
@@ -93,7 +96,7 @@ const confirmPasswordVisible = ref(false)
 let countdownTimer = null
 
 const form = reactive({
-  phone: '',
+  email: '',
   code: '',
   password: '',
   confirmPassword: ''
@@ -114,7 +117,6 @@ function startCountdown() {
   }, 1000)
 }
 
-// FE-7：组件卸载时清理倒计时定时器
 onBeforeUnmount(() => {
   if (countdownTimer) {
     clearInterval(countdownTimer)
@@ -123,19 +125,19 @@ onBeforeUnmount(() => {
 })
 
 async function handleSendCode() {
-  if (!form.phone) {
-    showToast('请先输入手机号')
+  if (!form.email) {
+    showToast('请先输入邮箱')
     return
   }
-  if (!/^1[3-9]\d{9}$/.test(form.phone)) {
-    showToast('请输入正确的手机号')
+  if (!/^[\w.-]+@[\w.-]+\.\w+$/.test(form.email)) {
+    showToast('请输入正确的邮箱')
     return
   }
   sending.value = true
   try {
-    const res = await sendCodeApi(form.phone)
+    const res = await sendCodeApi(form.email)
     if (res.code === 200) {
-      showToast('验证码发送成功')
+      showToast('验证码已发送至邮箱')
       startCountdown()
     }
   } catch (error) {
@@ -149,9 +151,9 @@ async function handleReset() {
   loading.value = true
   try {
     const res = await forgetPasswordApi({
-      phone: form.phone,
+      email: form.email,
       code: form.code,
-      password: form.password
+      newPassword: form.password
     })
     if (res.code === 200) {
       showToast('密码重置成功，请重新登录')

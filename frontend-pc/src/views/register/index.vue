@@ -20,16 +20,16 @@
           <el-form-item label="确认密码" prop="confirmPassword">
             <el-input v-model="form.confirmPassword" type="password" placeholder="请再次输入密码" show-password />
           </el-form-item>
-          <el-form-item label="手机号" prop="phone">
-            <el-input v-model="form.phone" placeholder="请输入手机号" />
+          <el-form-item label="邮箱" prop="email">
+            <el-input v-model="form.email" placeholder="请输入邮箱" />
           </el-form-item>
-          <el-form-item label="短信验证码" prop="code">
+          <el-form-item label="邮箱验证码" prop="code">
             <div class="code-row">
-              <el-input v-model="form.code" placeholder="请输入短信验证码" maxlength="6" />
+              <el-input v-model="form.code" placeholder="请输入邮箱验证码" maxlength="6" />
               <el-button
                 type="primary"
                 plain
-                :disabled="countdown > 0 || !form.phone"
+                :disabled="countdown > 0 || !form.email"
                 @click="handleSendCode"
                 class="code-btn"
               >
@@ -37,8 +37,8 @@
               </el-button>
             </div>
           </el-form-item>
-          <el-form-item label="邮箱" prop="email">
-            <el-input v-model="form.email" placeholder="请输入邮箱(选填)" />
+          <el-form-item label="手机号" prop="phone">
+            <el-input v-model="form.phone" placeholder="请输入手机号(选填)" />
           </el-form-item>
           <el-form-item>
             <el-button type="primary" :loading="loading" @click="handleRegister" style="width: 100%">
@@ -81,11 +81,11 @@ const validateConfirm = (rule, value, callback) => {
   }
 }
 
-const validatePhone = (rule, value, callback) => {
+const validateEmail = (rule, value, callback) => {
   if (!value) {
-    callback(new Error('请输入手机号'))
-  } else if (!/^1[3-9]\d{9}$/.test(value)) {
-    callback(new Error('请输入正确的手机号'))
+    callback(new Error('请输入邮箱'))
+  } else if (!/^[\w.-]+@[\w.-]+\.\w+$/.test(value)) {
+    callback(new Error('请输入正确的邮箱'))
   } else {
     callback()
   }
@@ -101,8 +101,8 @@ const rules = {
     { required: true, message: '请确认密码', trigger: 'blur' },
     { validator: validateConfirm, trigger: 'blur' }
   ],
-  phone: [{ validator: validatePhone, trigger: 'blur' }],
-  code: [{ required: true, message: '请输入短信验证码', trigger: 'blur' }]
+  email: [{ required: true, validator: validateEmail, trigger: 'blur' }],
+  code: [{ required: true, message: '请输入邮箱验证码', trigger: 'blur' }]
 }
 
 function startCountdown() {
@@ -125,13 +125,13 @@ onBeforeUnmount(() => {
 })
 
 async function handleSendCode() {
-  // 先校验手机号
-  const valid = await formRef.value.validateField('phone').catch(() => false)
+  // 先校验邮箱
+  const valid = await formRef.value.validateField('email').catch(() => false)
   if (!valid) return
   try {
-    const res = await sendCodeApi(form.phone)
+    const res = await sendCodeApi(form.email)
     if (res.code === 200) {
-      ElMessage.success('验证码发送成功')
+      ElMessage.success('验证码已发送至邮箱')
       startCountdown()
     }
   } catch (error) {
@@ -147,7 +147,7 @@ async function handleRegister() {
     const res = await registerApi({
       username: form.username,
       password: form.password,
-      phone: form.phone,
+      phone: form.phone || undefined,
       code: form.code,
       email: form.email
     })

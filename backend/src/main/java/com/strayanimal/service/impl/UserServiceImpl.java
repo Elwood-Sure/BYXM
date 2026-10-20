@@ -92,6 +92,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
                 throw new BusinessException(ErrorCode.BIZ_CONFLICT, "该手机号已注册");
             }
         }
+        if (request.getEmail() != null && !request.getEmail().isBlank()) {
+            Long emailCount = count(new LambdaQueryWrapper<User>()
+                    .eq(User::getEmail, request.getEmail()));
+            if (emailCount != null && emailCount > 0) {
+                throw new BusinessException(ErrorCode.BIZ_CONFLICT, "该邮箱已注册");
+            }
+        }
 
         User user = new User();
         user.setUsername(request.getUsername());
@@ -366,5 +373,24 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         updateById(user);
         userAuthCache.evict(user.getId());
         log.info("用户通过手机号重置密码: userId={}, phone={}", user.getId(), phone);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void resetPasswordByEmail(String email, String newPassword) {
+        List<User> users = list(new LambdaQueryWrapper<User>()
+                .eq(User::getEmail, email));
+        if (users == null || users.isEmpty()) {
+            throw new BusinessException("该邮箱未注册");
+        }
+        if (users.size() > 1) {
+            log.error("邮箱对应多个账号: email={}, count={}", email, users.size());
+            throw new BusinessException(ErrorCode.BIZ_CONFLICT, "该邮箱存在异常，请联系管理员");
+        }
+        User user = users.get(0);
+        user.setPassword(passwordEncoder.encode(newPassword));
+        updateById(user);
+        userAuthCache.evict(user.getId());
+        log.info("用户通过邮箱重置密码: userId={}, email={}", user.getId(), email);
     }
 }
