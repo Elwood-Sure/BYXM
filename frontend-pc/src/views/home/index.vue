@@ -8,6 +8,7 @@
           <el-button text @click="$router.push('/animals')">动物列表</el-button>
           <el-button text @click="$router.push('/news')">救助资讯</el-button>
           <el-button text @click="$router.push('/rescue/report')">救助上报</el-button>
+          <el-button text @click="$router.push('/volunteer')">志愿者</el-button>
           <el-button v-if="!userStore.isLoggedIn" text @click="$router.push('/login')">登录</el-button>
           <el-button v-if="!userStore.isLoggedIn" text type="primary" @click="$router.push('/register')">注册</el-button>
           <el-dropdown v-else trigger="click">
