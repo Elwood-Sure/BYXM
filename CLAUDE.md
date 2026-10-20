@@ -51,7 +51,7 @@ AIGC:
 | 安全 | Spring Security + JWT | jjwt **0.12.6**，无状态认证，BCrypt 密码 |
 | API 文档 | Knife4j | **4.5.0**（knife4j-openapi3-jakarta-spring-boot-starter），`/doc.html` |
 | 文件 | commons-io | 2.15.1；本地磁盘存储，`/uploads/` 前缀 |
-| 短信 | 阿里云号码认证-短信认证 | **dypnsapi20170525:2.0.0**（tea-openapi 0.3.12），见「已知坑」 |
+| 验证码 | 邮箱 SMTP（QQ 邮箱） | `spring-boot-starter-mail` + 自研 `EmailService`，本地生成验证码 + Redis 校验 |
 | 构建 | Maven | 3.9.11（自定义 `backend/maven-settings.xml`）；前端 npm |
 | 容器化 | Docker + Docker Compose | backend + nginx + mysql + redis 四服务编排 |
 | 反向代理 | Nginx | nginx:alpine，动静分离 + 反代（见端口映射） |
@@ -123,16 +123,16 @@ npm run build    # 生产 dist，nginx 挂载 ./frontend-*/dist
 
 ## 环境约定
 
-1. **`.env` 才是 compose 实际加载的文件**（compose 中 `${DB_USERNAME}`、`${JWT_SECRET}`、`${ALIYUN_SMS_*}` 等均从根目录 `.env` 取值）；**`.env.example` 仅是模板**，改动模板不影响运行。
+1. **`.env` 才是 compose 实际加载的文件**（compose 中 `${DB_USERNAME}`、`${JWT_SECRET}`、`${MAIL_USERNAME}` 等均从根目录 `.env` 取值）；**`.env.example` 仅是模板**，改动模板不影响运行。
 2. **宿主 shell 环境变量优先级高于 `.env`**：compose 变量解析顺序为「宿主 shell 环境变量 > `.env` > compose 内默认值」，部署排查时注意宿主上残留变量会覆盖 `.env` 真实值。
 3. `.env` 已在 `.gitignore` 中忽略，**严禁提交**含真实密钥的 `.env` 到版本库。
 4. 后端 `application*.yml` 全部使用 `${VAR}` 占位，不硬编码密钥/密码/连接串；compose 中 backend 注入 `SPRING_PROFILES_ACTIVE=prod`（本地默认 dev）。
 5. `.env` 变量名清单（**只列变量名，值严禁外泄/硬编码**）：
    - `DB_USERNAME` / `DB_PASSWORD`
    - `JWT_SECRET`（缺失或不足 32 字节时后端拒绝启动）
-   - `ALIYUN_SMS_ACCESS_KEY_ID` / `ALIYUN_SMS_ACCESS_KEY_SECRET`
-   - `ALIYUN_SMS_SIGN_NAME` / `ALIYUN_SMS_TEMPLATE_CODE` / `ALIYUN_SMS_ENDPOINT`（默认 `dypnsapi.aliyuncs.com`）
-   - `ALIYUN_SMS_SCHEME_NAME` / `ALIYUN_SMS_CODE_LENGTH`（默认 6）/ `ALIYUN_SMS_VALID_TIME`（默认 300）
+   - `MAIL_SMTP_HOST`（默认 `smtp.qq.com`）/ `MAIL_SMTP_PORT`（默认 465）
+   - `MAIL_USERNAME` / `MAIL_PASSWORD`（QQ 邮箱 SMTP **授权码**，非登录密码）
+   - `MAIL_FROM_NAME`（默认「流浪动物救助领养平台」）
    - （`.env.example` 另含模板：`FILE_UPLOAD_PATH`、`CORS_ALLOWED_ORIGINS`、`DRUID_MONITOR_USERNAME`/`DRUID_MONITOR_PASSWORD`，仅 dev 生效）
 6. **部署盘点四步法**：①递归搜全 `docker-compose*.yml` / `nginx*.conf` / `Dockerfile*` / `frp*.toml` / `.env` / `application-*.yml`（注意本地变体如 `docker-compose-localdb.yml`、`Dockerfile.runtime` 及工具目录内的 frp 配置）；②逐一读取；③按「关键内容摘要 + 是否需重写/冗余」列清单；④交叉比对 env 引用关系与 frp client/server 拓扑。
 7. **部署就绪核查**须交叉验证：Nginx 路由 vs 后端 URL 前缀（如 `/uploads`）、SSL 真实证书且 `server_name` 改域名、宿主机 80/443/3306 端口占用、`dist`/`jar` 产物时间戳须晚于源码、`.env` 须在部署机创建。
@@ -166,14 +166,13 @@ npm run build    # 生产 dist，nginx 挂载 ./frontend-*/dist
 
 ## 已知坑
 
-### 1. 阿里云短信已改造为 dypnsapi（严禁回退旧实现）
-- 原实现为 `dysmsapi` `SendSms`（验证码由后端生成、Redis 存明文），**已废弃**。
-- 现实现：`dypnsapi20170525` `SendSmsVerifyCode` / `CheckSmsVerifyCode`，**验证码由阿里云动态生成，Redis 不存明文**。
-- pom：`dysmsapi20170525:4.6.0 → dypnsapi20170525:2.0.0`（tea-openapi 0.3.12 保留）。
-- `SmsService.sendVerificationCodeSms(phone)` **无 code 入参**；新增 `verifySmsCode` 调 `checkSmsVerifyCode`，成功判据 `Code==OK && model.verifyResult=="true"`。
-- `VerificationCodeService` 仅保留 `sms:cooldown:`（60s）键，删除了 `sms:code:` / `sms:fail:`。
-- `SmsProperties` 新增 `schemeName` / `codeLength=6L` / `validTime=300L`，endpoint 默认 `dypnsapi.aliyuncs.com`。
-- `.env` 与 `docker-compose.yml` backend.environment 均已同步注入 `ALIYUN_SMS_*` 变量（见环境约定）。
+### 1. 注册/找回密码使用邮箱验证码（QQ SMTP，勿改回短信）
+
+- 无企业短信签名时，短信通道不可用；现实现为 **邮箱验证码** 完全替代短信。
+- 流程：`POST /api/auth/send-code`（body `{email}`）→ 本地生成 6 位码写 Redis（5 分钟）→ `EmailService` 经 QQ SMTP 发送；校验一次性有效，错 5 次作废。
+- 配置：`.env` 中 `MAIL_USERNAME`、`MAIL_PASSWORD`（授权码）、`MAIL_SMTP_HOST=smtp.qq.com`、`MAIL_SMTP_PORT=465`。
+- DTO：`RegisterRequest.email`/`code`，`ForgetPasswordRequest.email`/`code`/`newPassword`；手机选填。
+- 前端 h5/pc 注册、忘记密码均为「邮箱 + 邮箱验证码」。
 
 ### 2. nginx 端口不一致 + 停止状态
 - 旧 `stray_nginx` 容器绑定 `8081->80`，与 compose 声明 `80:80` 不符；需重建容器对齐（`docker compose up -d --force-recreate nginx`）。
