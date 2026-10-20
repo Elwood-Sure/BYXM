@@ -33,6 +33,17 @@
         <form class="login-form" @submit.prevent="handleLogin">
           <input v-model="username" class="field" placeholder="用户名" autocomplete="username" />
           <input v-model="password" type="password" class="field" placeholder="密码" autocomplete="current-password" />
+          <div class="captcha-row">
+            <input v-model="captchaCode" class="field captcha-input" placeholder="图形验证码" autocomplete="off" />
+            <img
+              v-if="captchaImg"
+              :src="captchaImg"
+              class="captcha-img"
+              title="点击刷新验证码"
+              @click="loadCaptcha"
+            />
+            <span v-else class="captcha-img captcha-placeholder" @click="loadCaptcha">加载验证码</span>
+          </div>
           <button type="submit" class="primary-btn" :disabled="loading">
             {{ loading ? '登录中…' : '登录并进入' }}
           </button>
@@ -57,8 +68,24 @@ const ADMIN_URL = import.meta.env.VITE_ADMIN_URL
 
 const username = ref('')
 const password = ref('')
+const captchaCode = ref('')
+const captchaImg = ref('')
+const captchaKey = ref('')
 const loading = ref(false)
 const errorMsg = ref('')
+
+async function loadCaptcha() {
+  try {
+    const res = await request.get('/api/auth/captcha')
+    if (res.code === 200 && res.data) {
+      captchaImg.value = res.data.imageBase64 || ''
+      captchaKey.value = res.data.uuid || ''
+      captchaCode.value = ''
+    }
+  } catch (e) {
+    errorMsg.value = '验证码加载失败，点击图片重试'
+  }
+}
 
 // 设备判断：窄屏或移动 UA → 手机端，否则电脑端
 const isMobile = ref(false)
@@ -96,11 +123,17 @@ async function handleLogin() {
     errorMsg.value = '请输入用户名和密码'
     return
   }
+  if (!captchaCode.value) {
+    errorMsg.value = '请输入图形验证码'
+    return
+  }
   loading.value = true
   try {
     const res = await request.post('/api/auth/login', {
       username: username.value,
-      password: password.value
+      password: password.value,
+      captchaKey: captchaKey.value,
+      captchaCode: captchaCode.value
     })
     const data = res.data || {}
     token = data.token
@@ -115,6 +148,7 @@ async function handleLogin() {
     }
   } catch (e) {
     errorMsg.value = e.message || '登录失败，请检查用户名或密码'
+    loadCaptcha()
   } finally {
     loading.value = false
   }
@@ -123,6 +157,7 @@ async function handleLogin() {
 onMounted(() => {
   detectDevice()
   window.addEventListener('resize', detectDevice)
+  loadCaptcha()
 })
 
 // FE-8：组件卸载时移除 resize 监听
@@ -224,6 +259,31 @@ onBeforeUnmount(() => {
 .field:focus {
   outline: none;
   border-color: #409eff;
+}
+.captcha-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.captcha-input {
+  flex: 1;
+}
+.captcha-img {
+  width: 110px;
+  height: 44px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid #dcdfe6;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.captcha-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #909399;
+  background: #f5f7fa;
 }
 .primary-btn {
   width: 100%;
