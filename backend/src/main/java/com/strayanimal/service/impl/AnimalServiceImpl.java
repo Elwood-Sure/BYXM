@@ -197,7 +197,7 @@ public class AnimalServiceImpl extends ServiceImpl<AnimalMapper, Animal> impleme
 
     @Override
     public Page<Animal> queryPublicPage(AnimalPageQuery query) {
-        query.setStatus(AnimalStatus.AVAILABLE);
+        // status 为空表示查询全部（含已领养），由调用方决定是否筛选
         return queryPage(query);
     }
 

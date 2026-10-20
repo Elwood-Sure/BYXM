@@ -211,8 +211,8 @@ async function loadMapAnimals() {
 
     const AMap = await loadAMap()
     mapInstance = await createMap(mapRef.value, {
-      zoom: 4,
-      center: [104.195397, 35.86166] // 全国视野
+      zoom: 8,
+      center: [104.4, 31.0] // 四川（天府学院多校区）
     })
     markers = spots.map((a) => {
       const marker = new AMap.Marker({

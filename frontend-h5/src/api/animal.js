@@ -19,5 +19,5 @@ export function getAnimalDetailApi(id) {
  * 复用分页接口 + 大 size，仅取有坐标的记录
  */
 export function getAnimalMapApi(params) {
-  return request.get('/api/animals', { params: { ...params, size: 999 } })
+  return request.get('/api/animals', { params: { ...params, size: 100 } })
 }
