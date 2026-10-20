@@ -78,4 +78,40 @@ public class AdminAdoptionController {
         adoptionApplyService.batchReview(dto.getIds(), dto.getStatus(), dto.getComment());
         return Result.ok();
     }
+
+    @Operation(summary = "安排家访")
+    @PostMapping("/{id}/visit")
+    @LogOperation(action = "安排家访", targetType = "adoption")
+    public Result<Void> scheduleVisit(@PathVariable Long id, @RequestBody java.util.Map<String, String> body) {
+        adoptionApplyService.scheduleVisit(id, body.get("visitTime"), body.get("visitNote"));
+        return Result.ok();
+    }
+
+    @Operation(summary = "家访结果")
+    @PostMapping("/{id}/visit-result")
+    @LogOperation(action = "录入家访结果", targetType = "adoption")
+    public Result<Void> visitResult(@PathVariable Long id, @RequestBody java.util.Map<String, Object> body) {
+        boolean passed = Boolean.TRUE.equals(body.get("passed"));
+        String note = body.get("note") != null ? String.valueOf(body.get("note")) : null;
+        adoptionApplyService.visitResult(id, passed, note);
+        return Result.ok();
+    }
+
+    @Operation(summary = "确认接宠")
+    @PostMapping("/{id}/pickup")
+    @LogOperation(action = "确认接宠", targetType = "adoption")
+    public Result<Void> pickup(@PathVariable Long id) {
+        adoptionApplyService.markPickedUp(id);
+        return Result.ok();
+    }
+
+    @Operation(summary = "完成领养/回访结案")
+    @PostMapping("/{id}/complete")
+    @LogOperation(action = "完成领养", targetType = "adoption")
+    public Result<Void> complete(@PathVariable Long id, @RequestBody(required = false) java.util.Map<String, String> body) {
+        String note = body != null ? body.get("note") : null;
+        adoptionApplyService.completeAdoption(id, note);
+        return Result.ok();
+    }
+
 }

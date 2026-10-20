@@ -134,6 +134,7 @@ const allMenus = [
   { index: '/admin/dashboard', title: '数据看板', icon: DataAnalysis, roles: ['SUPER_ADMIN', 'ADMIN'] },
   { index: '/admin/animals', title: '动物管理', icon: Goods, roles: ['SUPER_ADMIN', 'ADMIN'] },
   { index: '/admin/adoptions', title: '领养审核', icon: Document, roles: ['SUPER_ADMIN', 'ADMIN'] },
+  { index: '/admin/volunteers', title: '志愿者管理', icon: UserFilled, roles: ['SUPER_ADMIN', 'ADMIN'] },
   { index: '/admin/rescues', title: '救助管理', icon: Van, roles: ['SUPER_ADMIN', 'ADMIN'] },
   { index: '/admin/users', title: '用户管理', icon: User, roles: ['SUPER_ADMIN', 'ADMIN'] },
   { index: '/admin/logs', title: '操作日志', icon: Timer, roles: ['SUPER_ADMIN', 'ADMIN'] },

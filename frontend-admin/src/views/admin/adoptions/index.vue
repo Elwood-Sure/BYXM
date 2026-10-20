@@ -12,7 +12,12 @@
             <el-option label="待审核" value="待审核" />
             <el-option label="审核通过" value="审核通过" />
             <el-option label="已拒绝" value="已拒绝" />
+            <el-option label="家访中" value="家访中" />
+            <el-option label="家访通过" value="家访通过" />
             <el-option label="已签署协议" value="已签署协议" />
+            <el-option label="已接宠" value="已接宠" />
+            <el-option label="回访中" value="回访中" />
+            <el-option label="已完成" value="已完成" />
           </el-select>
         </el-form-item>
       </SearchForm>
@@ -59,7 +64,11 @@
             <el-button size="small" type="primary" @click="openDetail(row)">详情</el-button>
             <el-button v-if="row.status === '待审核'" size="small" type="success" @click="handleReview(row, '审核通过')">通过</el-button>
             <el-button v-if="row.status === '待审核'" size="small" type="danger" @click="handleReview(row, '已拒绝')">拒绝</el-button>
-            <el-button v-if="row.status === '审核通过'" size="small" type="warning" @click="handleSign(row)">签署协议</el-button>
+            <el-button v-if="row.status === '审核通过'" size="small" type="primary" @click="handleVisit(row)">安排家访</el-button>
+            <el-button v-if="row.status === '家访中'" size="small" type="success" @click="handleVisitResult(row, true)">家访通过</el-button>
+            <el-button v-if="row.status === '家访中'" size="small" type="danger" @click="handleVisitResult(row, false)">家访不通过</el-button>
+            <el-button v-if="row.status === '已签署协议'" size="small" type="warning" @click="handlePickup(row)">确认接宠</el-button>
+            <el-button v-if="row.status === '已接宠' || row.status === '回访中'" size="small" type="success" @click="handleComplete(row)">完成领养</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -132,7 +141,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Download } from '@element-plus/icons-vue'
-import { getAdoptionListApi, reviewAdoptionApi, signAdoptionApi, batchReviewAdoptionsApi, exportAdoptionsApi } from '@/api/adoption'
+import { getAdoptionListApi, reviewAdoptionApi, signAdoptionApi, batchReviewAdoptionsApi, exportAdoptionsApi, scheduleVisitApi, visitResultApi, pickupAdoptionApi, completeAdoptionApi } from '@/api/adoption'
 import { useMobile } from '@/composables/useMobile'
 import { downloadBlob } from '@/utils/download'
 import SearchForm from '@/components/SearchForm.vue'
@@ -194,7 +203,7 @@ const handleReset = () => {
 }
 
 const statusType = (status) => {
-  const map = { '待审核': 'warning', '审核通过': 'success', '已拒绝': 'danger', '已签署协议': '' }
+  const map = { '待审核': 'warning', '审核通过': 'success', '家访中': 'warning', '家访通过': 'primary', '已签署协议': '', '已接宠': 'success', '回访中': 'warning', '已完成': 'success', '已拒绝': 'danger', '已撤回': 'info' }
   return map[status] || 'info'
 }
 

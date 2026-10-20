@@ -18,4 +18,6 @@ public class AnimalPageQuery extends PageQuery {
 
     /** 关键词搜索（名称模糊匹配） */
     private String keyword;
+
+    private String urgency;
 }

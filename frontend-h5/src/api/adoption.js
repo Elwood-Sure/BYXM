@@ -34,3 +34,12 @@ export function checkApplied(animalId) {
 export function cancelAdoption(id) {
   return request.post(`/api/adoption/${id}/cancel`)
 }
+
+
+export function userSignAgreementApi(id) {
+  return request.post(`/api/adoption/${id}/sign`)
+}
+
+export function submitFollowUpApi(id, data) {
+  return request.post(`/api/adoption/${id}/follow-up`, data)
+}

@@ -38,6 +38,10 @@ public class RescueReport {
     private String followNotes;
 
     @TableField(fill = FieldFill.INSERT)
+    private String urgency;
+
+    private String rescueType;
+
     private LocalDateTime createTime;
 
     private LocalDateTime resolveTime;

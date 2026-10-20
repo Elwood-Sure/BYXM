@@ -44,3 +44,20 @@ export function exportAdoptionsApi(params) {
     responseType: 'blob'
   })
 }
+
+
+export function scheduleVisitApi(id, data) {
+  return request.post(`/api/admin/adoptions/${id}/visit`, data)
+}
+
+export function visitResultApi(id, data) {
+  return request.post(`/api/admin/adoptions/${id}/visit-result`, data)
+}
+
+export function pickupAdoptionApi(id) {
+  return request.post(`/api/admin/adoptions/${id}/pickup`)
+}
+
+export function completeAdoptionApi(id, data) {
+  return request.post(`/api/admin/adoptions/${id}/complete`, data)
+}

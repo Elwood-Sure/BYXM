@@ -266,4 +266,104 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
         }
         log.info("管理员 {} 批量审核领养申请: ids={}, status={}, 成功数量={}, 失败/跳过数量={}", reviewerId, ids, status, successCount, failedCount);
     }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void scheduleVisit(Long id, String visitTime, String visitNote) {
+        boolean ok = update(new LambdaUpdateWrapper<AdoptionApply>()
+                .eq(AdoptionApply::getId, id)
+                .in(AdoptionApply::getStatus, AdoptionApplyStatus.APPROVED, AdoptionApplyStatus.VISITING)
+                .set(AdoptionApply::getStatus, AdoptionApplyStatus.VISITING)
+                .set(AdoptionApply::getVisitTime, visitTime != null ? LocalDateTime.parse(visitTime.replace(' ', 'T')) : LocalDateTime.now())
+                .set(AdoptionApply::getVisitStatus, "已安排")
+                .set(AdoptionApply::getVisitNote, visitNote));
+        if (!ok) {
+            throw new BusinessException(ErrorCode.BIZ_CONFLICT, "当前状态无法安排家访");
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void visitResult(Long id, boolean passed, String note) {
+        String next = passed ? AdoptionApplyStatus.VISIT_PASSED : AdoptionApplyStatus.REJECTED;
+        boolean ok = update(new LambdaUpdateWrapper<AdoptionApply>()
+                .eq(AdoptionApply::getId, id)
+                .eq(AdoptionApply::getStatus, AdoptionApplyStatus.VISITING)
+                .set(AdoptionApply::getStatus, next)
+                .set(AdoptionApply::getVisitStatus, passed ? "通过" : "不通过")
+                .set(AdoptionApply::getVisitNote, note));
+        if (!ok) {
+            throw new BusinessException(ErrorCode.BIZ_CONFLICT, "当前状态无法录入家访结果");
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void userSignAgreement(Long id) {
+        AdoptionApply apply = getById(id);
+        if (apply == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "领养申请不存在");
+        }
+        Long userId = SecurityUtil.getCurrentUserId();
+        if (!apply.getUserId().equals(userId)) {
+            throw new BusinessException(ErrorCode.FORBIDDEN, "无权签署他人申请");
+        }
+        boolean ok = update(new LambdaUpdateWrapper<AdoptionApply>()
+                .eq(AdoptionApply::getId, id)
+                .eq(AdoptionApply::getStatus, AdoptionApplyStatus.VISIT_PASSED)
+                .set(AdoptionApply::getStatus, AdoptionApplyStatus.AGREED)
+                .set(AdoptionApply::getAgreementSigned, 1)
+                .set(AdoptionApply::getSignTime, LocalDateTime.now()));
+        if (!ok) {
+            throw new BusinessException(ErrorCode.BIZ_CONFLICT, "当前状态无法签署协议（需家访通过）");
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void markPickedUp(Long id) {
+        boolean ok = update(new LambdaUpdateWrapper<AdoptionApply>()
+                .eq(AdoptionApply::getId, id)
+                .eq(AdoptionApply::getStatus, AdoptionApplyStatus.AGREED)
+                .set(AdoptionApply::getStatus, AdoptionApplyStatus.PICKED_UP)
+                .set(AdoptionApply::getPickTime, LocalDateTime.now()));
+        if (!ok) {
+            throw new BusinessException(ErrorCode.BIZ_CONFLICT, "当前状态无法确认接宠");
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void submitFollowUp(Long id, String note, String images) {
+        AdoptionApply apply = getById(id);
+        if (apply == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "领养申请不存在");
+        }
+        if (!apply.getUserId().equals(SecurityUtil.getCurrentUserId())) {
+            throw new BusinessException(ErrorCode.FORBIDDEN, "无权操作他人申请");
+        }
+        boolean ok = update(new LambdaUpdateWrapper<AdoptionApply>()
+                .eq(AdoptionApply::getId, id)
+                .in(AdoptionApply::getStatus, AdoptionApplyStatus.PICKED_UP, AdoptionApplyStatus.FOLLOW_UP)
+                .set(AdoptionApply::getStatus, AdoptionApplyStatus.FOLLOW_UP)
+                .set(AdoptionApply::getFollowUpNote, note)
+                .set(AdoptionApply::getFollowUpImages, images)
+                .set(AdoptionApply::getFollowUpTime, LocalDateTime.now()));
+        if (!ok) {
+            throw new BusinessException(ErrorCode.BIZ_CONFLICT, "当前状态无法提交回访");
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void completeAdoption(Long id, String note) {
+        boolean ok = update(new LambdaUpdateWrapper<AdoptionApply>()
+                .eq(AdoptionApply::getId, id)
+                .in(AdoptionApply::getStatus, AdoptionApplyStatus.PICKED_UP, AdoptionApplyStatus.FOLLOW_UP)
+                .set(AdoptionApply::getStatus, AdoptionApplyStatus.COMPLETED)
+                .set(AdoptionApply::getReviewComment, note));
+        if (!ok) {
+            throw new BusinessException(ErrorCode.BIZ_CONFLICT, "当前状态无法完成领养");
+        }
+    }
 }

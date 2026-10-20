@@ -49,6 +49,14 @@ public class Animal {
     private BigDecimal lat;
 
     @TableField(fill = FieldFill.INSERT)
+    private String deworming;
+
+    private String treatmentRecord;
+
+    private String rescueStory;
+
+    private String urgency;
+
     private LocalDateTime createTime;
 
     @TableField(fill = FieldFill.INSERT_UPDATE)

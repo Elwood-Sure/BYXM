@@ -190,6 +190,22 @@
         <el-form-item label="位置">
           <el-input v-model="form.shelterLocation" placeholder="救助站所在位置" />
         </el-form-item>
+        <el-form-item label="紧急程度">
+          <el-select v-model="form.urgency" placeholder="普通" clearable>
+            <el-option label="普通" value="普通" />
+            <el-option label="紧急" value="紧急" />
+            <el-option label="特急" value="特急" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="驱虫">
+          <el-input v-model="form.deworming" placeholder="如：2026-09 已驱虫" />
+        </el-form-item>
+        <el-form-item label="治疗记录">
+          <el-input v-model="form.treatmentRecord" type="textarea" :rows="2" placeholder="诊疗/用药记录" />
+        </el-form-item>
+        <el-form-item label="救助故事">
+          <el-input v-model="form.rescueStory" type="textarea" :rows="2" placeholder="被发现与救助经过" />
+        </el-form-item>
         <el-form-item label="描述">
           <el-input v-model="form.description" type="textarea" :rows="3" maxlength="500" show-word-limit />
         </el-form-item>
@@ -314,7 +330,7 @@ const formRef = ref(null)
 const form = reactive({
   name: '', species: '', breed: '', age: '', gender: '', size: '',
   healthStatus: '', vaccinated: '否', sterilized: '否',
-  description: '', shelterLocation: '', imageUrls: ''
+  description: '', shelterLocation: '', deworming: '', treatmentRecord: '', rescueStory: '', urgency: '普通', imageUrls: ''
 })
 
 const rules = {
@@ -346,7 +362,7 @@ const openDialog = (row) => {
       name: row.name, species: row.species, breed: row.breed || '',
       age: row.age || '', gender: row.gender || '', size: row.size || '',
       healthStatus: row.healthStatus || '', vaccinated: row.vaccinated || '否',
-      sterilized: row.sterilized || '否', description: row.description || '',
+      sterilized: row.sterilized || '否', description: row.description || '', deworming: row.deworming || '', treatmentRecord: row.treatmentRecord || '', rescueStory: row.rescueStory || '', urgency: row.urgency || '普通',
       shelterLocation: row.shelterLocation || '', imageUrls: row.imageUrls || ''
     })
     imageFileList.value = (row.imageUrls || '')
@@ -364,7 +380,7 @@ const resetForm = () => {
   Object.assign(form, {
     name: '', species: '', breed: '', age: '', gender: '', size: '',
     healthStatus: '', vaccinated: '否', sterilized: '否',
-    description: '', shelterLocation: '', imageUrls: ''
+    description: '', shelterLocation: '', deworming: '', treatmentRecord: '', rescueStory: '', urgency: '普通', imageUrls: ''
   })
   imageFileList.value = []
 }

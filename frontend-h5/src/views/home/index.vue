@@ -44,7 +44,10 @@
         >
           <template #tags>
             <van-tag type="primary" size="small">{{ animal.status === '待领养' ? '待领养' : '已领养' }}</van-tag>
-          </template>
+            <div class="volunteer-entry">
+    <van-button type="primary" block size="small" @click="$router.push('/volunteer')">志愿者/义工招募</van-button>
+  </div>
+</template>
           <template #footer>
             <van-button size="small" @click.stop="goDetail(animal.id)">查看详情</van-button>
           </template>
@@ -219,5 +222,13 @@ onMounted(() => {
   font-size: 18px;
   font-weight: bold;
   color: #323233;
+}
+
+.volunteer-entry {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 64px;
+  z-index: 20;
 }
 </style>

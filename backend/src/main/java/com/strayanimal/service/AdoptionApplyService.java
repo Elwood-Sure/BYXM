@@ -39,6 +39,24 @@ public interface AdoptionApplyService extends IService<AdoptionApply> {
      */
     void signAgreement(Long id);
 
+    /** 安排家访 */
+    void scheduleVisit(Long id, String visitTime, String visitNote);
+
+    /** 家访通过/不通过 */
+    void visitResult(Long id, boolean passed, String note);
+
+    /** 用户电子签协议 */
+    void userSignAgreement(Long id);
+
+    /** 确认接宠 */
+    void markPickedUp(Long id);
+
+    /** 用户提交回访 */
+    void submitFollowUp(Long id, String note, String images);
+
+    /** 管理员完成回访/结案 */
+    void completeAdoption(Long id, String note);
+
     /**
      * 用户撤回待审核的申请
      */

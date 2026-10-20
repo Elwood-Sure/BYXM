@@ -28,6 +28,11 @@ const routes = [
         component: () => import('@/views/admin/animals/index.vue')
       },
       {
+        path: 'volunteers',
+        name: 'VolunteersManage',
+        component: () => import('@/views/admin/volunteers/index.vue')
+      },
+      {
         path: 'adoptions',
         name: 'AdoptionsManage',
         component: () => import('@/views/admin/adoptions/index.vue')

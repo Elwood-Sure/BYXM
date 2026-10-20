@@ -36,4 +36,6 @@ public class AdoptionApplyDTO {
 
     @NotBlank(message = "领养原因不能为空")
     private String reason;
+
+    private String income;
 }

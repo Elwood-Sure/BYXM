@@ -50,4 +50,19 @@ public class AdoptionController {
         adoptionApplyService.cancelApply(id);
         return Result.ok("申请已撤回", null);
     }
+
+    @Operation(summary = "用户签署领养协议")
+    @PostMapping("/{id}/sign")
+    public Result<Void> sign(@PathVariable Long id) {
+        adoptionApplyService.userSignAgreement(id);
+        return Result.ok();
+    }
+
+    @Operation(summary = "提交领养回访")
+    @PostMapping("/{id}/follow-up")
+    public Result<Void> followUp(@PathVariable Long id, @RequestBody java.util.Map<String, String> body) {
+        adoptionApplyService.submitFollowUp(id, body.get("note"), body.get("images"));
+        return Result.ok();
+    }
+
 }

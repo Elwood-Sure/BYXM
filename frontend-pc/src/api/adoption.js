@@ -20,3 +20,12 @@ export function getMyAdoptions(params) {
 export function getAdoptionDetail(id) {
   return request.get(`/api/adoption/${id}`)
 }
+
+
+export function userSignAgreementApi(id) {
+  return request.post(`/api/adoption/${id}/sign`)
+}
+
+export function submitFollowUpApi(id, data) {
+  return request.post(`/api/adoption/${id}/follow-up`, data)
+}
