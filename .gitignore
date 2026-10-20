@@ -54,3 +54,17 @@ ssl/*.crt
 
 .claude/operation_log.jsonl
 out/
+
+# 临时脚本与生成素材（本地工作产物，不入库）
+_banner_imgs/
+_flow_imgs/
+_pet_imgs/
+_site_icons/
+_*.py
+_*.sql
+_*.ps1
+_*.json
+_*.txt
+petsave.asia_nginx/
+ssl/*.bak
+ssl/*.pfx
