@@ -55,6 +55,7 @@
       <van-tabbar-item icon="home-o" to="/">首页</van-tabbar-item>
       <van-tabbar-item icon="search" to="/animals">动物列表</van-tabbar-item>
       <van-tabbar-item icon="add-o" to="/rescue/report">救助上报</van-tabbar-item>
+      <van-tabbar-item icon="friends-o" to="/volunteer">义工</van-tabbar-item>
       <van-tabbar-item icon="contact" to="/profile">我的</van-tabbar-item>
     </van-tabbar>
   </div>
