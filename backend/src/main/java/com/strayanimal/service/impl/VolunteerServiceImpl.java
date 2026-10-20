@@ -44,6 +44,15 @@ public class VolunteerServiceImpl extends ServiceImpl<VolunteerApplyMapper, Volu
     }
 
     @Override
+    public String getMyStatus() {
+        VolunteerApply one = getOne(new LambdaQueryWrapper<VolunteerApply>()
+                .eq(VolunteerApply::getUserId, SecurityUtil.getCurrentUserId())
+                .orderByDesc(VolunteerApply::getCreateTime)
+                .last("LIMIT 1"));
+        return one == null ? null : one.getStatus();
+    }
+
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public void review(Long id, String status, String comment) {
         if (!"已通过".equals(status) && !"已拒绝".equals(status)) {

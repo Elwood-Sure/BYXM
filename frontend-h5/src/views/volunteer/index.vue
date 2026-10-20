@@ -1,65 +1,75 @@
 <template>
   <div class="page">
-    <van-nav-bar title="志愿者招募" left-text="返回" left-arrow @click-left="$router.back()" placeholder />
-    <div class="form-container">
-      <h2 class="form-title">义工报名</h2>
-      <van-form @submit="handleSubmit">
-        <van-cell-group inset>
-          <van-field v-model="form.name" label="姓名" placeholder="请输入姓名"
-            :rules="[{ required: true, message: '请输入姓名' }]" />
-          <van-field v-model="form.phone" label="手机号" placeholder="请输入手机号"
-            :rules="[{ required: true, pattern: /^1[3-9]\d{9}$/, message: '请输入正确手机号' }]" />
-          <van-field v-model="form.email" label="邮箱" placeholder="选填" />
-          <van-field v-model="form.type" label="服务类型" readonly is-link
-            placeholder="请选择" @click="showType = true"
-            :rules="[{ required: true, message: '请选择服务类型' }]" />
-          <van-field v-model="form.availableTime" label="可服务时间" placeholder="如：周末全天" />
-          <van-field v-model="form.message" type="textarea" label="留言" placeholder="介绍自己或想参与的活动"
-            rows="3" maxlength="500" show-word-limit />
-        </van-cell-group>
-        <div style="margin: 16px;">
-          <van-button round block type="primary" native-type="submit" :loading="loading">提交报名</van-button>
+    <van-nav-bar title="志愿者/义工" left-text="返回" left-arrow @click-left="$router.back()" placeholder />
+    <div class="body">
+      <van-loading v-if="loading" vertical>加载中...</van-loading>
+      <template v-else>
+        <van-notice-bar
+          v-if="status === '待审核'"
+          left-icon="info-o"
+          text="报名已提交，等待管理员审核"
+        />
+        <van-notice-bar
+          v-else-if="status === '已拒绝'"
+          left-icon="warning-o"
+          text="报名未通过，可修改后重新报名"
+        />
+        <div class="cards">
+          <div v-if="approved" class="card" @click="router.push('/volunteer/work')">
+            <div class="title">志愿者工作台</div>
+            <div class="desc">查看可协助的救助任务、打卡与反馈</div>
+          </div>
+          <div v-if="!approved" class="card primary" @click="router.push('/volunteer/apply')">
+            <div class="title">申请成为志愿者</div>
+            <div class="desc">遛狗 · 送养 · 拍照 · 活动协助</div>
+          </div>
+          <div class="card" @click="router.push('/volunteer/apply')">
+            <div class="title">{{ approved ? '查看/更新报名信息' : '了解报名条件' }}</div>
+            <div class="desc">服务类型与可服务时间</div>
+          </div>
         </div>
-      </van-form>
-      <van-cell-group inset title="服务类型说明">
-        <van-cell title="遛狗" label="定期到校内带狗狗散步" />
-        <van-cell title="送养" label="协助对接领养家庭" />
-        <van-cell title="拍照" label="为待领养动物拍摄照片" />
-        <van-cell title="其他" label="活动组织、物资搬运等" />
-      </van-cell-group>
+        <p class="tip">状态：<b>{{ status || '未报名' }}</b>。管理员通过后即可进入工作台。</p>
+      </template>
     </div>
-    <van-popup v-model:show="showType" position="bottom">
-      <van-picker :columns="types" @confirm="(v) => { form.type = v; showType = false }" @cancel="showType = false" />
-    </van-popup>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
-import { showToast } from 'vant'
-import { applyVolunteerApi } from '@/api/volunteer'
+import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import request from '@/api/request'
 
-const loading = ref(false)
-const showType = ref(false)
-const types = ['遛狗', '送养', '拍照', '其他']
-const form = reactive({ name: '', phone: '', email: '', type: '', availableTime: '', message: '' })
+const router = useRouter()
+const loading = ref(true)
+const status = ref('')
+const approved = ref(false)
 
-async function handleSubmit() {
-  loading.value = true
+onMounted(async () => {
   try {
-    const res = await applyVolunteerApi({ ...form })
-    if (res.code === 200) {
-      showToast('报名成功，请等待审核')
+    const res = await request.get('/api/volunteers/status')
+    if (res.code === 200 && res.data) {
+      status.value = res.data.status || ''
+      approved.value = !!res.data.approved
     }
   } catch (e) {
     console.error(e)
   } finally {
     loading.value = false
   }
-}
+})
 </script>
 
 <style scoped>
-.form-container { padding: 24px 12px 40px; }
-.form-title { text-align: center; font-size: 20px; margin-bottom: 16px; }
+.body { padding: 16px; }
+.cards { display: flex; flex-direction: column; gap: 12px; }
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.card.primary { background: #e8f3ff; border: 1px solid #9ecbff; }
+.title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.desc { font-size: 13px; color: #666; }
+.tip { margin-top: 16px; font-size: 13px; color: #999; }
 </style>

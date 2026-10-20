@@ -45,6 +45,7 @@
     <el-main class="main-content">
       <div class="section-header">
         <h2>待领养动物</h2>
+          <el-button type="primary" plain size="small" class="vol-btn" @click="goVolunteer">我要当志愿者</el-button>
         <el-button text type="primary" @click="$router.push('/animals')">查看全部</el-button>
       </div>
       <div class="animal-grid" v-loading="loading">
@@ -409,4 +410,7 @@ onMounted(() => {
   padding: 20px;
   border-top: 1px solid #ebeef5;
 }
+
+.vol-wrap { text-align: right; margin: 12px 0; }
+.vol-btn { margin-left: 12px; }
 </style>

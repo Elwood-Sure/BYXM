@@ -9,4 +9,7 @@ public interface VolunteerService extends IService<VolunteerApply> {
     Page<VolunteerApply> queryMyPage(int page, int size);
     Page<VolunteerApply> queryAdminPage(int page, int size, String status);
     void review(Long id, String status, String comment);
+
+    /** 当前用户志愿者状态：null=未报名，否则 待审核/已通过/已拒绝 */
+    String getMyStatus();
 }

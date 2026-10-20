@@ -15,3 +15,7 @@ export function getAdminVolunteersApi(params) {
 export function reviewVolunteerApi(id, data) {
   return request.put(`/api/admin/volunteers/${id}/review`, data)
 }
+
+export function getMyVolunteerStatusApi() {
+  return request.get('/api/volunteers/status')
+}

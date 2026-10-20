@@ -36,6 +36,13 @@ public class VolunteerController {
         return Result.ok();
     }
 
+    @Operation(summary = "我的志愿者状态")
+    @GetMapping("/status")
+    public Result<java.util.Map<String, Object>> status() {
+        String st = volunteerService.getMyStatus();
+        return Result.ok(java.util.Map.of("status", st == null ? "" : st, "approved", "已通过".equals(st)));
+    }
+
     @Operation(summary = "我的报名")
     @GetMapping("/my")
     public Result<PageResult<VolunteerApply>> my(@RequestParam(defaultValue = "1") int page,

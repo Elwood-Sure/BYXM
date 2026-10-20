@@ -3,6 +3,18 @@ import { getToken } from '@/utils/auth'
 
 const routes = [
   {
+    path: '/volunteer/apply',
+    name: 'VolunteerApply',
+    component: () => import('@/views/volunteer/apply.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/volunteer/work',
+    name: 'VolunteerWork',
+    component: () => import('@/views/volunteer/work.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
     path: '/volunteer',
     name: 'Volunteer',
     component: () => import('@/views/volunteer/index.vue'),

@@ -71,6 +71,9 @@ import { getBannerListApi } from '@/api/banner'
 import { assetUrl } from '@/utils/assetUrl'
 
 const router = useRouter()
+async function goVolunteer() {
+  router.push('/volunteer')
+}
 const active = ref(0)
 const loading = ref(false)
 const finished = ref(false)
@@ -224,11 +227,11 @@ onMounted(() => {
   color: #323233;
 }
 
-.volunteer-entry {
-  position: fixed;
-  left: 12px;
-  right: 12px;
-  bottom: 64px;
-  z-index: 20;
+
+.volunteer-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: 8px 16px;
 }
 </style>
+
