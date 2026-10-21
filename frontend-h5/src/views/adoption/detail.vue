@@ -52,6 +52,22 @@
         <p class="submit-time">提交时间：{{ formatDateTime(detail.createTime) }}</p>
       </div>
 
+      <!-- 家访通过：签署领养协议 -->
+      <div class="action-footer" v-if="detail.status === '家访通过'">
+        <van-button round block type="primary" :loading="signing" @click="handleSign">
+          在线签署领养协议
+        </van-button>
+      </div>
+
+      <!-- 已签署/已接宠：回访反馈 -->
+      <div class="detail-section" v-if="detail.status === '已接宠' || detail.status === '回访中'">
+        <h4>回访反馈</h4>
+        <van-field v-model="followNote" type="textarea" rows="3" placeholder="请填写宠物近况（饮食、健康、适应情况）" />
+        <van-button round block type="success" style="margin-top:12px" :loading="following" @click="handleFollowUp">
+          提交回访反馈
+        </van-button>
+      </div>
+
       <!-- 撤回按钮（仅待审核状态显示） -->
       <div class="action-footer" v-if="detail.status === '待审核'">
         <van-button round block type="danger" :loading="canceling" @click="handleCancel">
@@ -65,8 +81,8 @@
 <script setup>
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { showDialog, showSuccessToast } from 'vant'
-import { getAdoptionDetail, cancelAdoption } from '@/api/adoption'
+import { showDialog, showSuccessToast, showConfirmDialog } from 'vant'
+import { getAdoptionDetail, cancelAdoption, userSignAgreementApi, submitFollowUpApi } from '@/api/adoption'
 import { formatDateTime } from '@/utils/format'
 
 const route = useRoute()
@@ -77,6 +93,9 @@ const detail = ref(null)
 const loading = ref(false)
 const error = ref(false)
 const canceling = ref(false)
+const signing = ref(false)
+const following = ref(false)
+const followNote = ref('')
 
 function statusTagType(status) {
   if (status === '审核通过' || status === '已签署协议') return 'success'

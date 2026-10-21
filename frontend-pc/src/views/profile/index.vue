@@ -56,6 +56,12 @@
             </template>
           </el-table-column>
           <el-table-column label="申请时间" prop="createTime" min-width="170" :formatter="formatTime" />
+        <el-table-column label="操作" width="160">
+          <template #default="{ row }">
+            <el-button v-if="row.status === '家访通过'" size="small" type="primary" @click="signAgreement(row)">签署协议</el-button>
+            <el-button v-else-if="row.status === '已接宠' || row.status === '回访中'" size="small" type="success" @click="openFollowUp(row)">回访反馈</el-button>
+          </template>
+        </el-table-column>
         </el-table>
         <el-empty v-else description="暂无申请记录" :image-size="80" />
       </el-card>
@@ -111,6 +117,15 @@
       </template>
     </el-dialog>
   </div>
+
+    <el-dialog v-model="followVisible" title="回访反馈" width="480px">
+      <el-input v-model="followNote" type="textarea" :rows="4" placeholder="请填写宠物近况（饮食、健康、适应情况）" />
+      <template #footer>
+        <el-button @click="followVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitFollowUp">提交</el-button>
+      </template>
+    </el-dialog>
+
 </template>
 
 <script setup>
@@ -148,6 +163,46 @@ function rescueStatusType(status) {
 
 function formatTime(row, column, cellValue) {
   return formatDateTime(cellValue)
+}
+
+const followVisible = ref(false)
+const followRow = ref(null)
+const followNote = ref('')
+
+async function signAgreement(row) {
+  try {
+    await ElMessageBox.confirm('确认在线签署领养协议吗？', '签署确认')
+  } catch {
+    return
+  }
+  try {
+    const res = await request.post(`/api/adoption/${row.id}/sign`)
+    if (res.code === 200) {
+      ElMessage.success('协议签署成功')
+      fetchAdoptions()
+    }
+  } catch (e) {}
+}
+
+function openFollowUp(row) {
+  followRow.value = row
+  followNote.value = ''
+  followVisible.value = true
+}
+
+async function submitFollowUp() {
+  if (!followNote.value.trim()) {
+    ElMessage.warning('请填写回访内容')
+    return
+  }
+  try {
+    const res = await request.post(`/api/adoption/${followRow.value.id}/follow-up`, { note: followNote.value })
+    if (res.code === 200) {
+      ElMessage.success('回访反馈已提交')
+      followVisible.value = false
+      fetchAdoptions()
+    }
+  } catch (e) {}
 }
 
 async function fetchAdoptions() {
