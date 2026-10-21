@@ -32,6 +32,7 @@
               :initial-index="0"
               fit="cover"
               :preview-teleported="true"
+              :lazy="false"
               class="detail-main-image"
             >
               <template #error>
@@ -52,6 +53,7 @@
                 :key="idx"
                 :src="img"
                 fit="cover"
+                lazy
                 class="thumb-item"
               />
             </div>
@@ -225,6 +227,15 @@ function fetchDetail() {
     .then((res) => {
       if (res.code === 200) {
         animal.value = res.data
+        // 提前预加载首图，降低 LCP
+        const first = (res.data?.imageUrls || '').split(',').filter(Boolean)[0]
+        if (first) {
+          const link = document.createElement('link')
+          link.rel = 'preload'
+          link.as = 'image'
+          link.href = assetUrl(first)
+          document.head.appendChild(link)
+        }
       }
     })
     .catch(() => {

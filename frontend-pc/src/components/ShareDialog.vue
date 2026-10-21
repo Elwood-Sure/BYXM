@@ -4,8 +4,8 @@
       <!-- 二维码区域 -->
       <div class="qrcode-section">
         <div class="qrcode-box" ref="qrcodeRef">
-          <canvas v-if="qrcodeLoaded" ref="canvasRef"></canvas>
-          <div v-else class="qrcode-placeholder">
+          <canvas ref="canvasRef" class="qrcode-canvas" :class="{ hidden: !qrcodeLoaded }"></canvas>
+          <div v-if="!qrcodeLoaded" class="qrcode-placeholder">
             <el-icon class="is-loading" :size="32"><Loading /></el-icon>
           </div>
         </div>
@@ -84,9 +84,10 @@ const qrcodeLoaded = ref(false)
 
 watch(() => props.modelValue, (val) => {
   visible.value = val
-  if (val && props.shareUrl) {
+  if (val) {
+    // 等 dialog 挂载 canvas 后再画
     nextTick(() => {
-      generateQRCode()
+      setTimeout(() => generateQRCode(), 50)
     })
   }
 })
@@ -96,23 +97,23 @@ watch(visible, (val) => {
 })
 
 async function generateQRCode() {
+  if (!props.shareUrl || !canvasRef.value) return
   qrcodeLoaded.value = false
   try {
     const QRCode = (await import('qrcode')).default
-    if (canvasRef.value && QRCode) {
-      await QRCode.toCanvas(canvasRef.value, props.shareUrl, {
-        width: 160,
-        margin: 2,
-        color: {
-          dark: '#303133',
-          light: '#ffffff'
-        }
-      })
-      qrcodeLoaded.value = true
-    }
+    await QRCode.toCanvas(canvasRef.value, props.shareUrl, {
+      width: 160,
+      margin: 2,
+      errorCorrectionLevel: 'M',
+      color: {
+        dark: '#303133',
+        light: '#ffffff'
+      }
+    })
+    qrcodeLoaded.value = true
   } catch (error) {
     console.error('生成二维码失败:', error)
-    // 二维码生成失败不影响使用，静默处理
+    qrcodeLoaded.value = false
   }
 }
 
@@ -184,9 +185,15 @@ function shareToQQ() {
   align-items: center;
   justify-content: center;
   background: #fff;
+  position: relative;
 }
 .qrcode-box canvas {
   display: block;
+}
+.qrcode-box canvas.hidden {
+  visibility: hidden;
+  position: absolute;
+  pointer-events: none;
 }
 .qrcode-placeholder {
   color: #c0c4cc;
@@ -195,6 +202,8 @@ function shareToQQ() {
   justify-content: center;
   width: 100%;
   height: 100%;
+  position: absolute;
+  background: #fff;
 }
 .qrcode-tip {
   margin: 0;

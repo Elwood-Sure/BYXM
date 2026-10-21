@@ -6,7 +6,7 @@
     @click="$emit('click', animal)"
   >
     <div class="card-image">
-      <el-image :src="firstImage" fit="cover" class="animal-img">
+      <el-image :src="firstImage" fit="cover" class="animal-img" lazy>
         <template #error>
           <div class="image-placeholder">
             <el-icon :size="40"><Picture /></el-icon>

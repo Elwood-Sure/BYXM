@@ -15,7 +15,7 @@
       <!-- 图片轮播 -->
       <van-swipe v-if="imageList.length > 0" :autoplay="0" indicator-color="#2f6b4f" class="detail-swipe">
         <van-swipe-item v-for="(img, idx) in imageList" :key="idx" @click="onPreview(idx)">
-          <van-image :src="img" width="100%" height="300" fit="cover" />
+          <van-image :src="img" width="100%" height="300" fit="cover" :lazy-load="idx > 0" />
         </van-swipe-item>
       </van-swipe>
       <van-image v-else src="" width="100%" height="300" fit="cover" class="detail-placeholder">
@@ -266,6 +266,14 @@ async function fetchDetail() {
     const res = await getAnimalDetailApi(animalId)
     if (res.code === 200) {
       animal.value = res.data
+      const first = (res.data?.imageUrls || '').split(',').filter(Boolean)[0]
+      if (first) {
+        const link = document.createElement('link')
+        link.rel = 'preload'
+        link.as = 'image'
+        link.href = assetUrl(first)
+        document.head.appendChild(link)
+      }
     }
   } catch (e) {
     error.value = true
