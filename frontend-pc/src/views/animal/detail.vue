@@ -68,14 +68,6 @@
                 >
                   分享
                 </el-button>
-                <el-button
-                  class="favorite-btn"
-                  :type="isFavorited ? 'danger' : 'default'"
-                  :icon="isFavorited ? StarFilled : Star"
-                  circle
-                  @click.stop="toggleFavorite"
-                  :loading="favoriteLoading"
-                />
               </div>
             </div>
             <el-tag :type="animal.status === '待领养' ? 'primary' : 'success'" size="large">
@@ -163,11 +155,10 @@
 import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getAnimalDetailApi } from '@/api/animal'
-import { addFavorite, removeFavorite, checkFavoriteStatus } from '@/api/favorite'
 import { getToken } from '@/utils/auth'
 import { ElMessage } from 'element-plus'
 import request from '@/api/request'
-import { Loading, Picture, Star, StarFilled, Share } from '@element-plus/icons-vue'
+import { Loading, Picture, Share } from '@element-plus/icons-vue'
 import ShareDialog from '@/components/ShareDialog.vue'
 import { assetUrl } from '@/utils/assetUrl'
 import { loadAMap, createMap, isValidCoord, createMarker } from '@/utils/amap'
@@ -180,8 +171,6 @@ const animal = ref(null)
 const loading = ref(false)
 const error = ref(false)
 const hasPendingApply = ref(false)
-const isFavorited = ref(false)
-const favoriteLoading = ref(false)
 
 // 地图相关
 const mapContainer = ref(null)
@@ -212,46 +201,6 @@ async function checkPendingApply() {
     }
   } catch {
     // 查询失败不影响详情展示，静默忽略
-  }
-}
-
-async function checkFavorite() {
-  if (!getToken()) return
-  try {
-    const res = await checkFavoriteStatus(animalId)
-    if (res.code === 200) {
-      isFavorited.value = res.data
-    }
-  } catch {
-    // 查询失败静默忽略
-  }
-}
-
-async function toggleFavorite() {
-  if (!getToken()) {
-    ElMessage.warning('请先登录后再收藏')
-    router.push('/login')
-    return
-  }
-  favoriteLoading.value = true
-  try {
-    if (isFavorited.value) {
-      const res = await removeFavorite(animalId)
-      if (res.code === 200) {
-        isFavorited.value = false
-        ElMessage.success('已取消收藏')
-      }
-    } else {
-      const res = await addFavorite(animalId)
-      if (res.code === 200) {
-        isFavorited.value = true
-        ElMessage.success('收藏成功')
-      }
-    }
-  } catch (error) {
-    console.error('收藏操作失败:', error)
-  } finally {
-    favoriteLoading.value = false
   }
 }
 
@@ -335,7 +284,6 @@ onMounted(() => {
   // 数据返回后由 watch 触发；兜底再试一次
   setTimeout(() => initMap(), 500)
   checkPendingApply()
-  checkFavorite()
 })
 
 onBeforeUnmount(() => {
@@ -413,9 +361,6 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 12px;
-}
-.favorite-btn {
-  margin-top: -4px;
 }
 .detail-header-info h1 {
   font-size: 28px;

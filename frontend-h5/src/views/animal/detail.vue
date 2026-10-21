@@ -1,14 +1,6 @@
 <template>
   <div class="page">
     <van-nav-bar title="动物详情" left-text="返回" left-arrow @click-left="$router.back()" placeholder>
-      <template #right>
-        <van-icon
-          :name="isFavorited ? 'heart' : 'heart-o'"
-          :size="22"
-          :color="isFavorited ? '#ee0a24' : '#c8c9cc'"
-          @click="handleFavorite"
-        />
-      </template>
     </van-nav-bar>
     <div v-if="loading" class="loading-container">
       <van-loading type="spinner" size="32" />
@@ -131,7 +123,6 @@ import { getAnimalDetailApi } from '@/api/animal'
 import { getToken } from '@/utils/auth'
 import request from '@/api/request'
 import { loadAMap, isValidCoord, getBrowserPositionGCJ02, formatDistance, distanceViaAMap, drivingDistanceViaAMap, staticMapUrl, reverseGeocode } from '@/utils/amap'
-import { useFavoriteStore } from '@/stores/favorite'
 import { showToast, showImagePreview } from 'vant'
 import { assetUrl } from '@/utils/assetUrl'
 
@@ -145,9 +136,6 @@ const error = ref(false)
 const hasPendingApply = ref(false)
 const showShare = ref(false)
 
-// 收藏相关
-const favoriteStore = useFavoriteStore()
-const isFavorited = computed(() => favoriteStore.favoriteIds.has(Number(animalId)))
 
 // 地图相关
 const mapRef = ref(null)
@@ -280,14 +268,6 @@ function goApply() {
   router.push(`/adoption/apply/${animalId}`)
 }
 
-async function handleFavorite() {
-  if (!getToken()) {
-    showToast('请先登录')
-    router.push('/login')
-    return
-  }
-  await favoriteStore.toggleFavorite(animalId)
-}
 
 const distanceText = ref('')
 const myPos = ref(null)
@@ -427,8 +407,7 @@ onMounted(() => {
   fetchDetail()
   checkPendingApply()
   if (getToken()) {
-    favoriteStore.loadStatus(animalId)
-  }
+    }
 })
 
 onBeforeUnmount(() => {

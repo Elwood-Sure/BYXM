@@ -79,12 +79,6 @@ const routes = [
     meta: { requiresAuth: true }
   },
   {
-    path: '/favorites',
-    name: 'Favorites',
-    component: () => import('@/views/favorite/index.vue'),
-    meta: { requiresAuth: true }
-  },
-  {
     path: '/messages',
     name: 'Messages',
     component: () => import('@/views/message/index.vue'),
