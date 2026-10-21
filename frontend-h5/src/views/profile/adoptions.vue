@@ -72,7 +72,7 @@ async function fetchList() {
   loading.value = true
   error.value = false
   try {
-    const res = await request.get('/api/adoption/my', { params: { page: 1, size } })
+    const res = await request.get('/api/adoption/my', { params: { page: 1, size: size.value } })
     if (res.code === 200) {
       records.value = (res.data && res.data.records) || []
       page.value = 1
@@ -90,7 +90,7 @@ async function fetchList() {
 async function loadMore() {
   try {
     const next = page.value + 1
-    const res = await request.get('/api/adoption/my', { params: { page: next, size } })
+    const res = await request.get('/api/adoption/my', { params: { page: next, size: size.value } })
     if (res.code === 200) {
       records.value = [...records.value, ...((res.data && res.data.records) || [])]
       page.value = next
