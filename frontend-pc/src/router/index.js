@@ -9,6 +9,18 @@ const routes = [
     meta: { requiresAuth: true }
   },
   {
+    path: '/volunteer/apply',
+    name: 'VolunteerApply',
+    component: () => import('@/views/volunteer/apply.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/volunteer/work',
+    name: 'VolunteerWork',
+    component: () => import('@/views/volunteer/work.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
     path: '/',
     name: 'Home',
     component: () => import('@/views/home/index.vue')

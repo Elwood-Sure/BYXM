@@ -23,7 +23,7 @@
       </van-form>
     </div>
     <van-popup v-model:show="showType" position="bottom">
-      <van-picker :columns="types" @confirm="(v) => { form.type = v; showType = false }" @cancel="showType = false" />
+      <van-picker :columns="types" @confirm="({ selectedValues }) => { form.type = selectedValues[0]; showType = false }" @cancel="showType = false" />
     </van-popup>
   </div>
 </template>
