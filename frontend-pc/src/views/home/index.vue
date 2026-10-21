@@ -52,7 +52,7 @@
           <div class="hero-card">
             <div class="hero-card-title">今日推荐</div>
             <template v-if="animals[0]">
-              <img class="hero-card-img" :src="assetUrl(animals[0].coverImage || '')" :alt="animals[0].name" />
+              <img class="hero-card-img" :src="assetUrl(animals[0].imageUrls || '')" :alt="animals[0].name" />
               <div class="hero-card-name">{{ animals[0].name }}</div>
               <div class="hero-card-meta">{{ animals[0].species }} · {{ animals[0].breed || '未知' }}</div>
             </template>
@@ -113,7 +113,7 @@
         <el-empty v-if="!loading && animals.length === 0" description="暂无待领养动物" />
         <div v-for="animal in animals" :key="animal.id" class="animal-card" @click="goDetail(animal.id)">
           <div class="animal-cover">
-            <img :src="assetUrl(animal.coverImage || '')" :alt="animal.name" />
+            <img :src="assetUrl(String(animal.imageUrls || '').split(',')[0])" :alt="animal.name" />
             <span v-if="animal.urgency && animal.urgency !== '普通'" class="urgency">{{ animal.urgency }}</span>
             <span class="status-chip" :class="{ adopted: animal.status !== '待领养' }">{{ animal.status }}</span>
           </div>

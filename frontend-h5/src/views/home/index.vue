@@ -86,7 +86,7 @@
           @click="goDetail(animal.id)"
         >
           <div class="animal-cover">
-            <img v-if="animal.coverImage" :src="assetUrl(animal.coverImage)" :alt="animal.name" />
+            <img v-if="animal.imageUrls" :src="assetUrl(animal.imageUrls)" :alt="animal.name" />
             <div v-else class="cover-ph">🐾</div>
             <span v-if="animal.urgency && animal.urgency !== '普通'" class="urgency">{{ animal.urgency }}</span>
             <span class="status-chip" :class="{ adopted: animal.status !== '待领养' }">

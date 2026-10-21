@@ -93,7 +93,7 @@
           shadow="hover"
           @click="goDetail(animal.id)"
         >
-          <el-image :src="assetUrl(animal.coverImage || '')" fit="cover" class="animal-image">
+          <el-image :src="assetUrl(String(animal.imageUrls || '').split(',')[0])" fit="cover" class="animal-image">
             <template #error>
               <div class="image-placeholder">
                 <el-icon><Picture /></el-icon>

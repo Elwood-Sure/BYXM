@@ -12,7 +12,7 @@
           :key="animal.id"
           :title="animal.name"
           :desc="`${animal.species} · ${animal.breed || '未知'} · ${animal.age || '未知'}龄`"
-          :thumb="assetUrl(animal.coverImage || '')"
+          :thumb="assetUrl(String(animal.imageUrls || '').split(',')[0])"
           @click="goDetail(animal.id)"
         >
           <template #tags>
