@@ -184,3 +184,22 @@ export function formatDistance(meters) {
   if (meters < 1000) return `${meters} 米`
   return `${(meters / 1000).toFixed(1)} 公里`
 }
+
+
+/**
+ * 使用高德官方 GeometryUtil.distance 计算两点实际距离（米）
+ * @param {object} AMap window.AMap
+ * @param {{lat:number,lng:number}} p1
+ * @param {{lat:number,lng:number}} p2
+ */
+export function distanceViaAMap(AMap, p1, p2) {
+  if (AMap && AMap.GeometryUtil && typeof AMap.GeometryUtil.distance === 'function') {
+    // 接受 [lng,lat] 数组或 AMap.LngLat
+    return Math.round(AMap.GeometryUtil.distance(
+      [Number(p1.lng), Number(p1.lat)],
+      [Number(p2.lng), Number(p2.lat)]
+    ))
+  }
+  // 回退：官方方法不可用时用 Haversine
+  return calcDistanceMeters(p1.lat, p1.lng, p2.lat, p2.lng)
+}
