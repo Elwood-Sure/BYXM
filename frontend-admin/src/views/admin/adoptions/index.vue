@@ -121,6 +121,29 @@
       </template>
     </el-dialog>
 
+
+    <!-- 安排家访弹窗 -->
+    <el-dialog v-model="visitVisible" title="安排家访" :fullscreen="isMobile" :width="isMobile ? '92%' : '520px'">
+      <el-form :model="visitForm" ref="visitFormRef" label-width="90px">
+        <el-form-item label="指派人员" prop="assigneeId" required>
+          <el-select v-model="visitForm.assigneeId" placeholder="选择工作人员（志愿者申请已通过）" filterable style="width:100%">
+            <el-option v-for="s in staffOptions" :key="s.userId || s.id" :label="s.name || s.username" :value="s.userId || s.id" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="家访日期" prop="visitTime" required>
+          <el-date-picker v-model="visitForm.visitTime" type="datetime" placeholder="选择家访日期时间"
+            value-format="YYYY-MM-DD HH:mm:ss" style="width:100%" />
+        </el-form-item>
+        <el-form-item label="备注" prop="visitNote">
+          <el-input v-model="visitForm.visitNote" type="textarea" :rows="3" placeholder="家访说明（可选）" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="visitVisible = false">取消</el-button>
+        <el-button type="primary" :loading="visitLoading" @click="submitVisit">确认派遣</el-button>
+      </template>
+    </el-dialog>
+
     <!-- 批量拒绝弹窗 -->
     <el-dialog v-model="batchRejectVisible" title="批量拒绝" :fullscreen="isMobile" :width="isMobile ? '92%' : '500px'">
       <el-form :model="batchRejectForm" :rules="batchRejectRules" ref="batchRejectFormRef" label-width="80px">
@@ -142,6 +165,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Download } from '@element-plus/icons-vue'
 import { getAdoptionListApi, reviewAdoptionApi, signAdoptionApi, batchReviewAdoptionsApi, exportAdoptionsApi, scheduleVisitApi, visitResultApi, pickupAdoptionApi, completeAdoptionApi } from '@/api/adoption'
+import { getAdminVolunteersApi } from '@/api/volunteer'
 import { useMobile } from '@/composables/useMobile'
 import { downloadBlob } from '@/utils/download'
 import SearchForm from '@/components/SearchForm.vue'
@@ -275,6 +299,102 @@ const handleSign = (row) => {
       try {
         await signAdoptionApi(row.id)
         ElMessage.success('协议签署成功')
+        fetchList()
+      } catch (e) {
+      }
+    })
+    .catch(() => {})
+}
+
+
+// ---------- 家访 / 接宠 / 完成 ----------
+const visitVisible = ref(false)
+const visitLoading = ref(false)
+const visitTarget = ref(null)
+const visitFormRef = ref(null)
+const visitForm = reactive({ assigneeId: null, visitTime: '', visitNote: '' })
+const staffOptions = ref([])
+
+async function loadStaffOptions() {
+  try {
+    const res = await getAdminVolunteersApi({ page: 1, size: 100, status: '已通过' })
+    const records = res?.data?.records || []
+    staffOptions.value = records.map((r) => ({
+      userId: r.userId ?? r.id,
+      name: r.name || r.username || `用户${r.userId ?? r.id}`
+    }))
+  } catch (e) {
+    staffOptions.value = []
+  }
+}
+
+const handleVisit = (row) => {
+  visitTarget.value = row
+  visitForm.assigneeId = null
+  visitForm.visitTime = ''
+  visitForm.visitNote = ''
+  visitVisible.value = true
+  loadStaffOptions()
+}
+
+const submitVisit = async () => {
+  if (!visitForm.assigneeId) {
+    ElMessage.warning('请选择指派工作人员')
+    return
+  }
+  if (!visitForm.visitTime) {
+    ElMessage.warning('请选择家访日期')
+    return
+  }
+  visitLoading.value = true
+  try {
+    await scheduleVisitApi(visitTarget.value.id, {
+      visitTime: visitForm.visitTime,
+      visitNote: visitForm.visitNote,
+      assigneeId: visitForm.assigneeId
+    })
+    ElMessage.success('家访已安排并派遣')
+    visitVisible.value = false
+    fetchList()
+  } catch (e) {
+  } finally {
+    visitLoading.value = false
+  }
+}
+
+const handleVisitResult = (row, passed) => {
+  const tip = passed ? '确认家访通过？' : '确认家访不通过？不通过将拒绝该申请'
+  ElMessageBox.confirm(tip, '家访结果')
+    .then(async () => {
+      try {
+        await visitResultApi(row.id, { passed, note: '' })
+        ElMessage.success(passed ? '家访通过' : '已拒绝')
+        fetchList()
+      } catch (e) {
+      }
+    })
+    .catch(() => {})
+}
+
+const handlePickup = (row) => {
+  ElMessageBox.confirm('确认接宠？状态将变为「已接宠」', '接宠确认')
+    .then(async () => {
+      try {
+        await pickupAdoptionApi(row.id)
+        ElMessage.success('已确认接宠')
+        fetchList()
+      } catch (e) {
+      }
+    })
+    .catch(() => {})
+}
+
+const handleComplete = (row) => {
+  ElMessageBox.confirm('确认完成该领养流程？', '完成领养')
+    .then(async () => {
+      try {
+        await completeAdoptionApi(row.id, { note: '' })
+        ElMessage.success('领养已完成')
         fetchList()
       } catch (e) {
       }

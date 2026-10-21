@@ -82,8 +82,15 @@ public class AdminAdoptionController {
     @Operation(summary = "安排家访")
     @PostMapping("/{id}/visit")
     @LogOperation(action = "安排家访", targetType = "adoption")
-    public Result<Void> scheduleVisit(@PathVariable Long id, @RequestBody java.util.Map<String, String> body) {
-        adoptionApplyService.scheduleVisit(id, body.get("visitTime"), body.get("visitNote"));
+    public Result<Void> scheduleVisit(@PathVariable Long id, @RequestBody java.util.Map<String, Object> body) {
+        String visitTime = body.get("visitTime") != null ? String.valueOf(body.get("visitTime")) : null;
+        String visitNote = body.get("visitNote") != null ? String.valueOf(body.get("visitNote")) : null;
+        Long assigneeId = null;
+        Object aid = body.get("assigneeId");
+        if (aid != null && !String.valueOf(aid).isBlank() && !"null".equals(String.valueOf(aid))) {
+            assigneeId = Long.valueOf(String.valueOf(aid).trim());
+        }
+        adoptionApplyService.scheduleVisit(id, visitTime, visitNote, assigneeId);
         return Result.ok();
     }
 

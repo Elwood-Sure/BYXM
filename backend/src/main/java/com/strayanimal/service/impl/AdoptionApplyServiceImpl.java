@@ -269,16 +269,30 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void scheduleVisit(Long id, String visitTime, String visitNote) {
+    public void scheduleVisit(Long id, String visitTime, String visitNote, Long assigneeId) {
         boolean ok = update(new LambdaUpdateWrapper<AdoptionApply>()
                 .eq(AdoptionApply::getId, id)
                 .in(AdoptionApply::getStatus, AdoptionApplyStatus.APPROVED, AdoptionApplyStatus.VISITING)
                 .set(AdoptionApply::getStatus, AdoptionApplyStatus.VISITING)
                 .set(AdoptionApply::getVisitTime, visitTime != null ? LocalDateTime.parse(visitTime.replace(' ', 'T')) : LocalDateTime.now())
                 .set(AdoptionApply::getVisitStatus, "已安排")
+                .set(AdoptionApply::getVisitAssigneeId, assigneeId)
                 .set(AdoptionApply::getVisitNote, visitNote));
         if (!ok) {
             throw new BusinessException(ErrorCode.BIZ_CONFLICT, "当前状态无法安排家访");
+        }
+        try {
+            AdoptionApply apply = getById(id);
+            if (apply != null && assigneeId != null) {
+                messageService.sendMessage(assigneeId, "家访任务派遣",
+                        "您被指派负责家访（申请#" + id + "，时间 " + visitTime + "）。请准时到访。", "VOLUNTEER", id, "HOME_VISIT");
+            }
+            if (apply != null) {
+                messageService.sendMessage(apply.getUserId(), "家访已安排",
+                        "您的领养申请家访已安排，时间 " + visitTime + "。", "ADOPTION", id, "ADOPTION_APPLY");
+            }
+        } catch (Exception e) {
+            log.warn("发送家访安排消息失败: id={}", id, e);
         }
     }
 

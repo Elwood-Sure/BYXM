@@ -13,7 +13,7 @@
           <el-button text @click="$router.push('/animals')">动物列表</el-button>
           <el-button text @click="$router.push('/news')">救助资讯</el-button>
           <el-button text @click="$router.push('/rescue/report')">救助上报</el-button>
-          <el-button text @click="$router.push('/volunteer')">志愿者</el-button>
+          <el-button text @click="$router.push('/volunteer')">工作台</el-button>
           <el-button v-if="!userStore.isLoggedIn" text @click="$router.push('/login')">登录</el-button>
           <el-button v-if="!userStore.isLoggedIn" type="primary" round class="header-cta" @click="$router.push('/register')">立即注册</el-button>
           <el-dropdown v-else trigger="click">
@@ -74,7 +74,7 @@
         </div>
         <div class="quick-item" @click="$router.push('/volunteer')">
           <div class="qi-icon">🤝</div>
-          <div><h3>志愿义工</h3><p>遛狗拍照，参与校园公益</p></div>
+          <div><h3>志愿工作台</h3><p>遛狗拍照，参与校园公益</p></div>
         </div>
         <div class="quick-item" @click="$router.push('/news')">
           <div class="qi-icon">📖</div>

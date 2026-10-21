@@ -1,6 +1,6 @@
 <template>
   <div class="page">
-    <van-nav-bar title="志愿者/义工" left-text="返回" left-arrow @click-left="$router.back()" placeholder />
+    <van-nav-bar title="志愿工作台" left-text="返回" left-arrow @click-left="$router.back()" placeholder />
     <div class="body">
       <van-loading v-if="loading" vertical>加载中...</van-loading>
       <template v-else>
@@ -16,7 +16,7 @@
         />
         <div class="cards">
           <div v-if="approved" class="card" @click="router.push('/volunteer/work')">
-            <div class="title">志愿者工作台</div>
+            <div class="title">工作人员工作台</div>
             <div class="desc">查看可协助的救助任务、打卡与反馈</div>
           </div>
           <div v-if="!approved" class="card primary" @click="router.push('/volunteer/apply')">

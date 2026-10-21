@@ -40,7 +40,7 @@ public interface AdoptionApplyService extends IService<AdoptionApply> {
     void signAgreement(Long id);
 
     /** 安排家访 */
-    void scheduleVisit(Long id, String visitTime, String visitNote);
+    void scheduleVisit(Long id, String visitTime, String visitNote, Long assigneeId);
 
     /** 家访通过/不通过 */
     void visitResult(Long id, boolean passed, String note);

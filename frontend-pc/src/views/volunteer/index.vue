@@ -27,8 +27,7 @@ const approved = ref(false)
 
 function goApply() { router.push('/volunteer/apply') }
 function goWork() {
-  // 简化：PC 工作台与 H5 同思路，跳到申请页展示说明或后续扩展
-  router.push('/volunteer/apply')
+  router.push('/volunteer/work')
 }
 
 onMounted(async () => {

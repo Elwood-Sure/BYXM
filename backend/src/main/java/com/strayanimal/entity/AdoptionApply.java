@@ -53,6 +53,8 @@ public class AdoptionApply {
     private LocalDateTime visitTime;
 
     private String visitNote;
+    /** 家访主责工作人员 userId（志愿者申请已通过） */
+    private Long visitAssigneeId;
 
     private Integer agreementSigned;
 
