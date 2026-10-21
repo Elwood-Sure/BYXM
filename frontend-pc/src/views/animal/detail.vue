@@ -122,7 +122,14 @@
               <p>地图加载失败</p>
               <el-button type="primary" size="small" @click="initMap">重试</el-button>
             </div>
-            <div ref="mapContainer" class="map-container" />
+            <div class="map-fallback">
+            <div class="mf-bg">
+              <div class="mf-grid" />
+              <div class="mf-pin">📍</div>
+              <div class="mf-label">{{ animal.shelterLocation || '救助站' }}</div>
+            </div>
+          </div>
+          <div ref="mapContainer" class="map-container" />
           <img
             v-if="staticMapImg"
             class="static-map"
@@ -474,6 +481,52 @@ onBeforeUnmount(() => {
   gap: 8px;
   z-index: 10;
   border-radius: 4px;
+}
+.map-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.mf-bg {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(160deg, #d8ebe2 0%, #b8d9c8 45%, #e8f2ec 100%);
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+}
+.mf-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(47,107,79,0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(47,107,79,0.12) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+.mf-pin {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -100%);
+  font-size: 36px;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.25));
+}
+.mf-label {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translateX(-50%);
+  background: rgba(47,107,79,0.9);
+  color: #fff;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.map-container {
+  position: relative;
+  z-index: 1;
 }
 .static-map {
   width: 100%;

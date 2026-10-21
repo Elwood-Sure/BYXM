@@ -52,7 +52,13 @@
                 查看距我多远
               </van-button>
             </div>
-            <div class="detail-map" ref="mapRef"></div>
+            <div class="detail-map">
+              <div class="mf-bg">
+                <div class="mf-pin">📍</div>
+                <div class="mf-label">{{ animal.shelterLocation || '救助站位置' }}</div>
+              </div>
+              <div ref="mapRef" class="detail-map-inner" />
+            </div>
             <img v-if="staticMapImg" class="static-map" :src="staticMapImg" alt="救助站位置" />
             <p class="map-addr"><b>地址：</b>{{ animal.shelterLocation || '未知' }}</p>
             <p v-if="!distanceText" class="map-tip">点击上方按钮可定位并计算与救助点的距离</p>
@@ -397,6 +403,25 @@ onBeforeUnmount(() => {
   color: #666;
   line-height: 1.6;
 }
+.detail-map { position: relative; }
+.mf-bg {
+  position: absolute; inset: 0;
+  background: linear-gradient(160deg, #d8ebe2, #b8d9c8);
+  border-radius: 8px;
+}
+.mf-pin {
+  position: absolute; left: 50%; top: 40%;
+  transform: translate(-50%, -100%);
+  font-size: 32px;
+}
+.mf-label {
+  position: absolute; left: 50%; top: 50%;
+  transform: translateX(-50%);
+  background: rgba(47,107,79,0.92); color: #fff;
+  padding: 4px 10px; border-radius: 999px; font-size: 12px;
+  white-space: nowrap; max-width: 90%; overflow: hidden;
+}
+.detail-map-inner { position: absolute; inset: 0; border-radius: 8px; }
 .detail-map {
   height: 200px;
   margin: 12px 16px;
