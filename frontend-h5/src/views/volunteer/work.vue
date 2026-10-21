@@ -93,7 +93,16 @@ function canReport(item) {
 }
 
 async function onResult(item, passed) {
-  const note = passed ? '' : (window.prompt('请填写不通过原因（可选）') || '')
+  let note = ''
+  if (!passed) {
+    note = window.prompt('请填写不通过原因（必填）\n例如：居住空间不足 / 家人不同意 / 环境不安全') || ''
+    if (!note.trim()) {
+      showToast('不通过必须填写原因')
+      return
+    }
+  } else {
+    note = window.prompt('请填写家访意见（可选）') || ''
+  }
   try {
     const res = await request.post(`/api/home-visits/${item.applyId}/result`, { passed, note })
     if (res.code === 200) {

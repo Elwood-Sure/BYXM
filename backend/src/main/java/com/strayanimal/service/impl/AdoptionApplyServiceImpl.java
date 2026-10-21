@@ -132,6 +132,10 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
                 throw new BusinessException(ErrorCode.BIZ_CONFLICT, "该动物当前状态不可领养，可能已被其他申请领养，请刷新后重试");
             }
         }
+        // 审核拒绝：动物退回待领养，允许重新申请
+        if (AdoptionApplyStatus.REJECTED.equals(status)) {
+            animalService.markAvailableIfAdopted(apply.getAnimalId());
+        }
 
         boolean updated = update(new LambdaUpdateWrapper<AdoptionApply>()
                 .eq(AdoptionApply::getId, id)
@@ -308,6 +312,12 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
                 .set(AdoptionApply::getVisitNote, note));
         if (!ok) {
             throw new BusinessException(ErrorCode.BIZ_CONFLICT, "当前状态无法录入家访结果");
+        }
+        if (!passed) {
+            AdoptionApply apply = getById(id);
+            if (apply != null) {
+                animalService.markAvailableIfAdopted(apply.getAnimalId());
+            }
         }
     }
 

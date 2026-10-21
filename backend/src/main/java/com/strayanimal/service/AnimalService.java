@@ -28,6 +28,9 @@ public interface AnimalService extends IService<Animal> {
      */
     boolean markAdoptedIfPending(Long id);
 
+    /** 拒绝/失败时把动物退回待领养，允许重新申请 */
+    boolean markAvailableIfAdopted(Long id);
+
     void removeAnimal(Long id);
 
     /**

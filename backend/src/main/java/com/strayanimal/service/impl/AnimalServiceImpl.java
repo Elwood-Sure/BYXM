@@ -134,6 +134,20 @@ public class AnimalServiceImpl extends ServiceImpl<AnimalMapper, Animal> impleme
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    public boolean markAvailableIfAdopted(Long id) {
+        boolean updated = lambdaUpdate()
+                .eq(Animal::getId, id)
+                .eq(Animal::getStatus, AnimalStatus.ADOPTED)
+                .set(Animal::getStatus, AnimalStatus.AVAILABLE)
+                .update();
+        if (updated) {
+            evictListCache();
+            log.info("动物退回待领养（申请被拒/家访未通过）: id={}", id);
+        }
+        return updated;
+    }
+
+    @Override
     public boolean markAdoptedIfPending(Long id) {
         boolean updated = lambdaUpdate()
                 .eq(Animal::getId, id)

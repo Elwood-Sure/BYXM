@@ -68,6 +68,20 @@
         </van-button>
       </div>
 
+      <!-- 家访意见 / 未通过原因 -->
+      <div class="detail-section" v-if="detail.visitNote || detail.status === '已拒绝'">
+        <h4>{{ detail.status === '已拒绝' ? '未通过原因' : '家访意见' }}</h4>
+        <p class="reason-text">{{ detail.visitNote || detail.reviewComment || '未填写' }}</p>
+        <van-button
+          v-if="detail.status === '已拒绝'"
+          round
+          block
+          type="primary"
+          style="margin-top:12px"
+          @click="goReapply"
+        >重新申请这只动物</van-button>
+      </div>
+
       <!-- 撤回按钮（仅待审核状态显示） -->
       <div class="action-footer" v-if="detail.status === '待审核'">
         <van-button round block type="danger" :loading="canceling" @click="handleCancel">
@@ -98,7 +112,7 @@ const following = ref(false)
 const followNote = ref('')
 
 function statusTagType(status) {
-  if (status === '审核通过' || status === '已签署协议') return 'success'
+  if (status === '审核通过' || status === '家访通过' || status === '已签署协议' || status === '已完成') return 'success'
   if (status === '已拒绝') return 'danger'
   if (status === '已撤回') return 'warning'
   return 'primary'
@@ -139,6 +153,15 @@ async function handleCancel() {
     console.error('撤回失败:', error)
   } finally {
     canceling.value = false
+  }
+}
+
+function goReapply() {
+  const animalId = detail.value?.animalId
+  if (animalId) {
+    router.push(`/adoption/apply/${animalId}`)
+  } else {
+    router.push('/animals')
   }
 }
 

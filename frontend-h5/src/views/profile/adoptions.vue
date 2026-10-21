@@ -26,12 +26,18 @@
           v-for="record in records"
           :key="record.id"
           :title="`动物 #${record.animalId}`"
-          :label="formatDate(record.createTime)"
+          
           is-link
           @click="goDetail(record.id)"
         >
           <template #value>
             <van-tag :type="statusTagType(record.status)">{{ record.status }}</van-tag>
+          </template>
+          <template #label>
+            <span>{{ formatDate(record.createTime) }}</span>
+            <div v-if="record.status === '已拒绝' && (record.visitNote || record.reviewComment)" class="reject-reason">
+              原因：{{ record.visitNote || record.reviewComment }}
+            </div>
           </template>
         </van-cell>
       </van-cell-group>
@@ -115,6 +121,11 @@ fetchList()
 }
 .empty-action {
   margin-top: 8px;
+}
+.reject-reason {
+  color: #ee0a24;
+  font-size: 12px;
+  margin-top: 4px;
 }
 .apply-group {
   margin-top: 16px;

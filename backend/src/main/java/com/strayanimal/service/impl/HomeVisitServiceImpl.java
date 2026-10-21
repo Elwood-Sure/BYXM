@@ -13,6 +13,7 @@ import com.strayanimal.entity.HomeVisitVote;
 import com.strayanimal.entity.VolunteerApply;
 import com.strayanimal.mapper.AdoptionApplyMapper;
 import com.strayanimal.mapper.AnimalMapper;
+import com.strayanimal.service.AnimalService;
 import com.strayanimal.mapper.HomeVisitSignupMapper;
 import com.strayanimal.mapper.HomeVisitVoteMapper;
 import com.strayanimal.mapper.VolunteerApplyMapper;
@@ -38,6 +39,7 @@ public class HomeVisitServiceImpl extends ServiceImpl<HomeVisitSignupMapper, Hom
     private final AnimalMapper animalMapper;
     private final VolunteerApplyMapper volunteerApplyMapper;
     private final MessageService messageService;
+    private final AnimalService animalService;
     private final HomeVisitVoteMapper homeVisitVoteMapper;
 
     private void requireStaff() {
@@ -274,13 +276,22 @@ public class HomeVisitServiceImpl extends ServiceImpl<HomeVisitSignupMapper, Hom
         }
 
         if (decided) {
+            String reason = votes.stream()
+                    .filter(v -> Integer.valueOf(0).equals(v.getPassed()) && v.getNote() != null && !v.getNote().isBlank())
+                    .map(HomeVisitVote::getNote)
+                    .findFirst()
+                    .orElse(note);
             boolean ok = adoptionApplyMapper.update(null,
                     new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<AdoptionApply>()
                             .eq(AdoptionApply::getId, applyId)
                             .eq(AdoptionApply::getStatus, "家访中")
                             .set(AdoptionApply::getStatus, next)
-                            .set(AdoptionApply::getVisitStatus, visitStatus)) > 0;
+                            .set(AdoptionApply::getVisitStatus, visitStatus)
+                            .set(AdoptionApply::getVisitNote, reason)) > 0;
             if (ok) {
+                if ("已拒绝".equals(next)) {
+                    animalService.markAvailableIfAdopted(apply.getAnimalId());
+                }
                 try {
                     messageService.sendMessage(apply.getUserId(), userTitle, userContent,
                             "ADOPTION", applyId, "ADOPTION_APPLY");

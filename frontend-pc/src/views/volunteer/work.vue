@@ -50,6 +50,16 @@
       </el-tab-pane>
     </el-tabs>
   </div>
+
+    <el-dialog v-model="voteVisible" :title="votePassed ? '家访通过 · 填写意见' : '家访不通过 · 填写原因'" width="480px">
+      <el-input v-model="voteNote" type="textarea" :rows="4"
+        :placeholder="votePassed ? '家访意见（可选）' : '请填写不通过原因（必填），例如：居住空间不足 / 家人不同意'" />
+      <template #footer>
+        <el-button @click="voteVisible = false">取消</el-button>
+        <el-button :type="votePassed ? 'success' : 'danger'" @click="submitVote">提交投票</el-button>
+      </template>
+    </el-dialog>
+
 </template>
 
 <script setup>
@@ -72,15 +82,31 @@ function canReport(item) {
   return item.status === '家访中'
 }
 
-async function onResult(row, passed) {
-  let note = ''
-  if (!passed) {
-    note = window.prompt('请填写不通过原因（可选）') || ''
+const voteVisible = ref(false)
+const votePassed = ref(true)
+const voteRow = ref(null)
+const voteNote = ref('')
+
+function onResult(row, passed) {
+  voteRow.value = row
+  votePassed.value = passed
+  voteNote.value = ''
+  voteVisible.value = true
+}
+
+async function submitVote() {
+  if (!votePassed.value && !voteNote.value.trim()) {
+    ElMessage.warning('不通过必须填写原因')
+    return
   }
   try {
-    const res = await request.post(`/api/home-visits/${row.applyId}/result`, { passed, note })
+    const res = await request.post(`/api/home-visits/${voteRow.value.applyId}/result`, {
+      passed: votePassed.value,
+      note: voteNote.value
+    })
     if (res.code === 200) {
-      ElMessage.success(passed ? '已投票：通过' : '已投票：不通过')
+      ElMessage.success(votePassed.value ? '已投票：通过' : '已投票：不通过')
+      voteVisible.value = false
       load()
     }
   } catch (e) {}

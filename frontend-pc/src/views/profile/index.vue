@@ -56,6 +56,13 @@
             </template>
           </el-table-column>
           <el-table-column label="申请时间" prop="createTime" min-width="170" :formatter="formatTime" />
+        <el-table-column label="意见/原因" min-width="180">
+          <template #default="{ row }">
+            <span v-if="row.status === '已拒绝'" style="color:#f56c6c">{{ row.visitNote || row.reviewComment || '—' }}</span>
+            <span v-else-if="row.visitNote">{{ row.visitNote }}</span>
+            <span v-else>—</span>
+          </template>
+        </el-table-column>
         <el-table-column label="操作" width="160">
           <template #default="{ row }">
             <el-button v-if="row.status === '家访通过'" size="small" type="primary" @click="signAgreement(row)">签署协议</el-button>
