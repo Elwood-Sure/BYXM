@@ -240,24 +240,25 @@ async function checkPendingApply() {
   }
 }
 
-function fetchDetail() {
+async function fetchDetail() {
   loading.value = true
   error.value = false
-  getAnimalDetailApi(animalId)
-    .then((res) => {
-      if (res.code === 200) {
-        animal.value = res.data
-        if (hasCoord.value) {
-          nextTick(() => initPositionMap())
-        }
-      }
-    })
-    .catch(() => {
-      error.value = true
-    })
-    .finally(() => {
-      loading.value = false
-    })
+  try {
+    const res = await getAnimalDetailApi(animalId)
+    if (res.code === 200) {
+      animal.value = res.data
+    }
+  } catch (e) {
+    error.value = true
+    console.error('[detail] 加载失败', e)
+  } finally {
+    loading.value = false
+    // 数据到位后再初始化地图，确保 v-if 已渲染
+    if (hasCoord.value) {
+      await nextTick()
+      await initPositionMap()
+    }
+  }
 }
 
 function goApply() {
@@ -307,9 +308,12 @@ async function calcMyDistance() {
 async function initPositionMap() {
   const a = animal.value
   if (!a || !hasCoord.value) return
-  // 等待 DOM（v-if 渲染 mapRef）
   await nextTick()
-  if (!mapRef.value) return
+  if (!mapRef.value) {
+    console.error('[amap] mapRef 未挂载')
+    return
+  }
+  console.info('[amap] 开始初始化救助站地图', a.lng, a.lat)
   if (mapInstance) {
     mapInstance.destroy()
     mapInstance = null
@@ -334,6 +338,7 @@ async function initPositionMap() {
       if (mapInstance && mapInstance.resize) mapInstance.resize()
     })
     mapReady.value = true
+    console.info('[amap] 救助站地图已就绪')
   } catch (e) {
     console.error('[amap] 详情地图加载失败:', e)
   } finally {
