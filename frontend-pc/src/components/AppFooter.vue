@@ -38,7 +38,7 @@ const currentYear = new Date().getFullYear()
 
 <style scoped>
 .pc-footer {
-  background: #2c3e50;
+  background: #1e4a36;
   color: #fff;
   padding: 0;
   height: auto;
@@ -63,7 +63,7 @@ const currentYear = new Date().getFullYear()
 }
 .footer-desc {
   font-size: 13px;
-  color: #909399;
+  color: #b9cdc1;
   margin: 0;
 }
 .footer-links {
@@ -79,23 +79,23 @@ const currentYear = new Date().getFullYear()
 .link-group a {
   display: block;
   font-size: 13px;
-  color: #909399;
+  color: #b9cdc1;
   text-decoration: none;
   line-height: 2;
   transition: color 0.2s;
 }
 .link-group a:hover {
-  color: #409eff;
+  color: #e08a3c;
 }
 .footer-bottom {
-  border-top: 1px solid #3d566e;
+  border-top: 1px solid #2e5a45;
   padding: 16px 24px;
   text-align: center;
 }
 .footer-bottom p {
   margin: 0;
   font-size: 12px;
-  color: #6c7a89;
+  color: #9db2a5;
 }
 @media (max-width: 768px) {
   .footer-container {

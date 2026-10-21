@@ -18,7 +18,7 @@ defineProps({
   },
   color: {
     type: String,
-    default: '#1989fa'
+    default: '#2f6b4f'
   }
 })
 </script>

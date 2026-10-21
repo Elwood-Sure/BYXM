@@ -25,7 +25,7 @@ defineProps({
 
 <style scoped>
 .page-card {
-  border-radius: 8px;
+  border-radius: 14px;
 }
 .card-header {
   display: flex;
@@ -33,13 +33,13 @@ defineProps({
   justify-content: space-between;
   padding-bottom: 16px;
   margin-bottom: 16px;
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 1px solid #e5e9e3;
 }
 .card-title {
   margin: 0;
   font-size: 16px;
   font-weight: 600;
-  color: #303133;
+  color: #2b3a33;
 }
 .card-extra {
   display: flex;

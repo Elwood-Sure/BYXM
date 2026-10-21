@@ -9,9 +9,9 @@
           <div class="stat-content">
             <div class="stat-info">
               <div class="stat-label">待领养动物</div>
-              <div class="stat-value" style="color: #409EFF;">{{ stats.pendingAnimals }}</div>
+              <div class="stat-value" style="color: #2f6b4f;">{{ stats.pendingAnimals }}</div>
             </div>
-            <el-icon class="stat-icon" style="color: #409EFF;" :size="48"><Goods /></el-icon>
+            <el-icon class="stat-icon" style="color: #2f6b4f;" :size="48"><Goods /></el-icon>
           </div>
         </el-card>
       </el-col>
@@ -20,9 +20,9 @@
           <div class="stat-content">
             <div class="stat-info">
               <div class="stat-label">待审核领养</div>
-              <div class="stat-value" style="color: #E6A23C;">{{ stats.pendingAdoptions }}</div>
+              <div class="stat-value" style="color: #e08a3c;">{{ stats.pendingAdoptions }}</div>
             </div>
-            <el-icon class="stat-icon" style="color: #E6A23C;" :size="48"><Document /></el-icon>
+            <el-icon class="stat-icon" style="color: #e08a3c;" :size="48"><Document /></el-icon>
           </div>
         </el-card>
       </el-col>
@@ -31,9 +31,9 @@
           <div class="stat-content">
             <div class="stat-info">
               <div class="stat-label">待处理救助</div>
-              <div class="stat-value" style="color: #F56C6C;">{{ stats.pendingRescues }}</div>
+              <div class="stat-value" style="color: #c4553d;">{{ stats.pendingRescues }}</div>
             </div>
-            <el-icon class="stat-icon" style="color: #F56C6C;" :size="48"><Van /></el-icon>
+            <el-icon class="stat-icon" style="color: #c4553d;" :size="48"><Van /></el-icon>
           </div>
         </el-card>
       </el-col>
@@ -42,9 +42,9 @@
           <div class="stat-content">
             <div class="stat-info">
               <div class="stat-label">注册用户</div>
-              <div class="stat-value" style="color: #67C23A;">{{ stats.totalUsers }}</div>
+              <div class="stat-value" style="color: #5c9e6e;">{{ stats.totalUsers }}</div>
             </div>
-            <el-icon class="stat-icon" style="color: #67C23A;" :size="48"><User /></el-icon>
+            <el-icon class="stat-icon" style="color: #5c9e6e;" :size="48"><User /></el-icon>
           </div>
         </el-card>
       </el-col>
@@ -53,9 +53,9 @@
           <div class="stat-content">
             <div class="stat-info">
               <div class="stat-label">领养率</div>
-              <div class="stat-value" style="color: #67C23A;">{{ stats.adoptionRate }}%</div>
+              <div class="stat-value" style="color: #5c9e6e;">{{ stats.adoptionRate }}%</div>
             </div>
-            <el-icon class="stat-icon" style="color: #67C23A;" :size="48"><House /></el-icon>
+            <el-icon class="stat-icon" style="color: #5c9e6e;" :size="48"><House /></el-icon>
           </div>
         </el-card>
       </el-col>
@@ -64,9 +64,9 @@
           <div class="stat-content">
             <div class="stat-info">
               <div class="stat-label">救助完成率</div>
-              <div class="stat-value" style="color: #409EFF;">{{ stats.rescueCompletionRate }}%</div>
+              <div class="stat-value" style="color: #2f6b4f;">{{ stats.rescueCompletionRate }}%</div>
             </div>
-            <el-icon class="stat-icon" style="color: #409EFF;" :size="48"><FirstAidKit /></el-icon>
+            <el-icon class="stat-icon" style="color: #2f6b4f;" :size="48"><FirstAidKit /></el-icon>
           </div>
         </el-card>
       </el-col>
@@ -186,8 +186,8 @@ const initPieChart = () => {
     series: [{
       type: 'pie', radius: ['40%', '65%'],
       data: [
-        { name: '待领养', value: stats.pendingAnimals, itemStyle: { color: '#409EFF' } },
-        { name: '已领养', value: stats.adoptedAnimals, itemStyle: { color: '#67C23A' } }
+        { name: '待领养', value: stats.pendingAnimals, itemStyle: { color: '#2f6b4f' } },
+        { name: '已领养', value: stats.adoptedAnimals, itemStyle: { color: '#5c9e6e' } }
       ],
       label: { show: true, formatter: '{b}: {d}%' }
     }]
@@ -204,7 +204,7 @@ const initUserChart = () => {
     tooltip: { trigger: 'axis' },
     xAxis: { type: 'category', data: ['1月', '2月', '3月', '4月', '5月', '6月'] },
     yAxis: { type: 'value' },
-    series: [{ name: '新增用户', type: 'bar', barWidth: '40%', data: stats.userTrend, itemStyle: { color: '#67C23A' } }],
+    series: [{ name: '新增用户', type: 'bar', barWidth: '40%', data: stats.userTrend, itemStyle: { color: '#5c9e6e' } }],
     grid: { left: 50, right: 20, bottom: 30 }
   })
   const handler = () => chart.resize()
@@ -228,7 +228,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .dashboard { padding: 0; }
-.page-title { font-size: 20px; color: #303133; margin-bottom: 20px; }
+.page-title { font-size: 20px; color: #2b3a33; margin-bottom: 20px; }
 .stat-row { margin-bottom: 20px; }
 
 @media (max-width: 768px) {
@@ -247,7 +247,7 @@ onBeforeUnmount(() => {
 .stat-card { cursor: default; }
 .stat-content { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
 .stat-info { display: flex; flex-direction: column; }
-.stat-label { font-size: 14px; color: #909399; margin-bottom: 8px; }
+.stat-label { font-size: 14px; color: #7b857d; margin-bottom: 8px; }
 .stat-value { font-size: 32px; font-weight: bold; }
 .chart-box { height: 350px; }
 .chart-row { margin-bottom: 20px; }
@@ -256,4 +256,20 @@ onBeforeUnmount(() => {
   .stat-value { font-size: 24px; }
   .chart-box { height: 260px; }
 }
+
+.dashboard { background: var(--bg); }
+.page-title { color: var(--text); font-weight: 800; }
+.stat-card {
+  border: none;
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.stat-icon { opacity: 0.85; }
+.stat-value { font-size: 22px; font-weight: 800; color: var(--text); }
+:deep(.el-card) {
+  border: none;
+  border-radius: var(--radius);
+}
+
 </style>

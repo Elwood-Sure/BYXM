@@ -322,7 +322,7 @@ onBeforeUnmount(() => {
 }
 .filter-reset {
   font-size: 14px;
-  color: #1989fa;
+  color: #2f6b4f;
   cursor: pointer;
 }
 .filter-body {
@@ -356,4 +356,27 @@ onBeforeUnmount(() => {
   padding-bottom: calc(12px + env(safe-area-inset-bottom));
   border-top: 1px solid #ebedf0;
 }
+
+.page { background: var(--bg); min-height: 100vh; padding-bottom: 64px; }
+.filter-btn { color: var(--brand); }
+:deep(.van-search) { background: transparent; }
+:deep(.van-tabs__wrap) {
+  background: var(--card);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+:deep(.van-tab--active) { color: var(--brand); font-weight: 700; }
+:deep(.van-tabs__line) { background: var(--brand); }
+:deep(.van-card) {
+  background: var(--card);
+  border-radius: var(--radius);
+  margin: 8px 12px;
+  overflow: hidden;
+}
+:deep(.van-card__thumb) {
+  width: 110px;
+  height: 110px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
 </style>

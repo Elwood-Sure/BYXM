@@ -58,9 +58,9 @@ const statusType = computed(() => {
 <style scoped>
 .animal-card {
   background: #fff;
-  border-radius: 8px;
+  border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 16px rgba(46, 75, 61, 0.08);
 }
 .card-image {
   position: relative;
@@ -74,6 +74,9 @@ const statusType = computed(() => {
   width: 100%;
   height: 100%;
 }
+.card-image :deep(.van-image__img) {
+  border-radius: 14px 14px 0 0;
+}
 .status-tag {
   position: absolute;
   top: 8px;
@@ -85,7 +88,7 @@ const statusType = computed(() => {
 .animal-name {
   font-size: 15px;
   font-weight: 600;
-  color: #323233;
+  color: #2b3a33;
   margin: 0 0 4px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -93,7 +96,7 @@ const statusType = computed(() => {
 }
 .animal-desc {
   font-size: 12px;
-  color: #969799;
+  color: #7b857d;
   margin: 0 0 6px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -101,7 +104,7 @@ const statusType = computed(() => {
 }
 .animal-meta {
   font-size: 11px;
-  color: #c8c9cc;
+  color: #aab3ad;
 }
 .location {
   display: inline-block;

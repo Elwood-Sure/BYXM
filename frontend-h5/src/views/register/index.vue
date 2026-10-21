@@ -186,7 +186,7 @@ async function handleRegister() {
   color: #969799;
 }
 .form-footer a {
-  color: #1989fa;
+  color: #2f6b4f;
   margin-left: 4px;
 }
 </style>

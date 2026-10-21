@@ -371,7 +371,7 @@ onMounted(() => fetchList())
 .batch-bar { margin-bottom: 12px; }
 .batch-bar-content { display: flex; align-items: center; justify-content: space-between; width: 100%; }
 .batch-bar-actions { display: flex; gap: 10px; align-items: center; }
-.batch-bar-actions b { color: #409eff; margin: 0 2px; }
+.batch-bar-actions b { color: #2f6b4f; margin: 0 2px; }
 .batch-tip { color: #909399; font-size: 13px; margin-top: -4px; }
 .batch-tip b { color: #f56c6c; }
 @media (max-width: 768px) {

@@ -11,7 +11,7 @@
     <div class="news-content">
       <!-- 加载中（首次） -->
       <div v-if="loading && newsList.length === 0" class="loading-box">
-        <van-loading color="#1989fa" size="24">加载中...</van-loading>
+        <van-loading color="#2f6b4f" size="24">加载中...</van-loading>
       </div>
 
       <!-- 空数据 -->
@@ -201,4 +201,13 @@ onMounted(fetchList)
   gap: 12px;
   margin-top: auto;
 }
+
+.page { background: var(--bg); min-height: 100vh; padding-bottom: 64px; }
+:deep(.van-card), :deep(.van-cell) {
+  background: var(--card);
+  border-radius: var(--radius);
+  margin: 8px 12px;
+  overflow: hidden;
+}
+
 </style>

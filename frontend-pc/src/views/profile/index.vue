@@ -266,7 +266,7 @@ function handleLogout() {
 .logo {
   font-size: 20px;
   cursor: pointer;
-  color: #409eff;
+  color: #2f6b4f;
 }
 .header-menu {
   display: flex;
@@ -315,4 +315,12 @@ function handleLogout() {
   color: #909399;
   font-size: 12px;
 }
+
+.page { background: var(--bg); min-height: 100vh; }
+:deep(.el-card) {
+  border: none;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
 </style>

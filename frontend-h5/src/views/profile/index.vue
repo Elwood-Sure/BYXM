@@ -64,7 +64,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   padding: 24px 16px;
-  background: linear-gradient(135deg, #1989fa, #07c160);
+  background: linear-gradient(135deg, #1e4a36, #2f6b4f);
   color: #fff;
 }
 .user-name {
@@ -78,4 +78,12 @@ onMounted(() => {
 .logout-wrapper {
   padding: 24px 16px;
 }
+
+.page { background: var(--bg); min-height: 100vh; padding-bottom: 64px; }
+:deep(.van-cell-group) {
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin: 12px;
+}
+
 </style>

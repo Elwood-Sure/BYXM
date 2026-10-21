@@ -199,26 +199,51 @@ const handleCommand = (cmd) => {
 
 <style scoped>
 .admin-layout { height: 100vh; }
-.admin-sidebar { background-color: #304156; overflow-y: auto; }
+.admin-sidebar { background-color: #1e4a36; overflow-y: auto; }
 .sidebar-header {
   height: 60px; display: flex; align-items: center; justify-content: center;
-  color: #fff; font-size: 18px; font-weight: bold; border-bottom: 1px solid rgba(255,255,255,0.1);
+  color: #fff; font-size: 18px; font-weight: bold; border-bottom: 1px solid rgba(255,255,255,0.12);
 }
 .sidebar-title-short { font-size: 14px; }
 .admin-header {
   display: flex; align-items: center; justify-content: space-between;
-  background: #fff; border-bottom: 1px solid #e6e6e6; padding: 0 20px; height: 60px;
+  background: #fff; border-bottom: 1px solid #e5e9e3; padding: 0 20px; height: 60px;
 }
 .header-left { display: flex; align-items: center; gap: 10px; }
 .header-right { display: flex; align-items: center; }
-.header-title { font-size: 16px; font-weight: 600; color: #303133; }
-.user-info { display: flex; align-items: center; gap: 6px; cursor: pointer; color: #606266; }
-.admin-main { background: #f0f2f5; padding: 20px; overflow-y: auto; }
+.header-title { font-size: 16px; font-weight: 600; color: #2b3a33; }
+.user-info { display: flex; align-items: center; gap: 6px; cursor: pointer; color: #7b857d; }
+.admin-main { background: var(--fx-bg); padding: 20px; overflow-y: auto; }
+
+/* 菜单覆盖：统一森林绿侧边栏主题（组件 props 生成的背景被 !important 覆盖） */
+:deep(.el-menu) {
+  border-right: none;
+  background-color: #1e4a36 !important;
+}
+:deep(.el-menu-item),
+:deep(.el-sub-menu__title) {
+  color: #b9cdc1 !important;
+  background-color: #1e4a36 !important;
+}
+:deep(.el-menu-item:hover),
+:deep(.el-sub-menu__title:hover) {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+:deep(.el-menu-item.is-active) {
+  color: #e08a3c;
+  background-color: rgba(224, 138, 60, 0.14) !important;
+}
+:deep(.el-sub-menu .el-menu-item) {
+  background-color: #173b2b !important;
+}
+:deep(.el-sub-menu .el-menu-item:hover) {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
 
 /* 移动端抽屉：菜单主题与侧边栏一致 */
 :deep(.mobile-drawer .el-drawer__body) {
   padding: 0;
-  background-color: #304156;
+  background-color: #1e4a36;
 }
 :deep(.mobile-drawer .el-menu) {
   border-right: none;
@@ -273,4 +298,27 @@ const handleCommand = (cmd) => {
     flex-wrap: wrap;
   }
 }
+
+.admin-sidebar {
+  background: #22332c !important;
+}
+:deep(.el-menu) {
+  background: transparent;
+  border-right: none;
+}
+:deep(.el-menu-item.is-active) {
+  background: rgba(91,184,146,0.25) !important;
+  color: #b8e6cf !important;
+}
+:deep(.el-menu-item:hover) {
+  background: rgba(91,184,146,0.12) !important;
+}
+.admin-header {
+  background: var(--card);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+.admin-main {
+  background: var(--bg);
+}
+
 </style>

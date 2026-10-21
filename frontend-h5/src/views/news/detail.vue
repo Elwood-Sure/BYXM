@@ -8,7 +8,7 @@
     <div class="detail-content">
       <!-- 加载中 -->
       <div v-if="loading" class="loading-box">
-        <van-loading color="#1989fa" size="24">加载中...</van-loading>
+        <van-loading color="#2f6b4f" size="24">加载中...</van-loading>
       </div>
 
       <!-- 错误 -->
@@ -227,7 +227,7 @@ onMounted(fetchDetail)
 .news-body :deep(blockquote) {
   margin: 14px 0;
   padding: 10px 12px;
-  border-left: 3px solid #1989fa;
+  border-left: 3px solid #2f6b4f;
   background: #f7f8fa;
   color: #646566;
   font-size: 14px;
@@ -255,7 +255,7 @@ onMounted(fetchDetail)
   color: #323233;
 }
 .news-body :deep(a) {
-  color: #1989fa;
+  color: #2f6b4f;
   text-decoration: none;
 }
 .news-body :deep(table) {

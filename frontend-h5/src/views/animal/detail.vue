@@ -21,7 +21,7 @@
     </div>
     <div v-else-if="animal" class="detail-container">
       <!-- 图片轮播 -->
-      <van-swipe v-if="imageList.length > 0" :autoplay="0" indicator-color="#1989fa" class="detail-swipe">
+      <van-swipe v-if="imageList.length > 0" :autoplay="0" indicator-color="#2f6b4f" class="detail-swipe">
         <van-swipe-item v-for="(img, idx) in imageList" :key="idx">
           <van-image :src="img" width="100%" height="300" fit="cover" />
         </van-swipe-item>
@@ -379,4 +379,33 @@ onBeforeUnmount(() => {
   padding: 60px 0;
   text-align: center;
 }
+
+.page { background: var(--bg); padding-bottom: 80px; }
+.detail-container { background: transparent; }
+.detail-swipe { border-radius: 0 0 20px 20px; overflow: hidden; }
+.detail-section, :deep(.van-cell-group) {
+  background: var(--card);
+  border-radius: var(--radius);
+  margin: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.animal-name { color: var(--text); font-size: 20px; }
+.description-text { color: var(--text-2); line-height: 1.7; }
+.action-footer {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  background: rgba(255,255,255,0.96);
+  box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
+  padding: 10px 16px 18px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.adopt-btn {
+  flex: 1;
+  background: var(--gradient-brand) !important;
+  border: none !important;
+  font-weight: 700;
+}
+
 </style>

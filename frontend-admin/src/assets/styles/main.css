@@ -1,3 +1,146 @@
+:root {
+  --brand: #2f6b4f;
+  --brand-2: #3d8f6a;
+  --brand-3: #5bb892;
+  --brand-soft: #e5f5ec;
+  --brand-soft-2: #f0f7f3;
+  --text: #222222;
+  --text-2: #666666;
+  --text-3: #999999;
+  --bg: #f6f8f7;
+  --card: #ffffff;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --shadow: 0 6px 18px rgba(0,0,0,0.05);
+  --shadow-hover: 0 12px 28px rgba(47,107,79,0.12);
+  --gradient-brand: linear-gradient(135deg, #2f6b4f 0%, #3d8f6a 50%, #5bb892 100%);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.page, .home-page {
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.section-title, .page-title {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.card, .section-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.btn-brand {
+  background: var(--gradient-brand) !important;
+  border: none !important;
+  color: #fff !important;
+  font-weight: 600;
+}
+
+/* Element Plus 微调 */
+.el-button--primary {
+  --el-button-bg-color: #2f6b4f;
+  --el-button-border-color: #2f6b4f;
+}
+.el-button--primary:hover {
+  --el-button-hover-bg-color: #3d8f6a;
+  --el-button-hover-border-color: #3d8f6a;
+}
+
+/* Vant 微调 */
+.van-button--primary {
+  background: var(--gradient-brand);
+  border: none;
+}
+
+/* ============================================================
+   流浪动物救助领养平台 · 管理后台 (frontend-admin)
+   森林庇护所设计体系 (Forest Sanctuary)
+   覆盖 Element Plus 主题变量，将默认品牌蓝替换为森林绿 + 琥珀暖橙
+   ============================================================ */
+:root {
+  /* 品牌色 */
+  --fx-primary: #2f6b4f;
+  --fx-primary-dark: #1e4a36;
+  --fx-primary-soft: #e7f0ea;
+  --fx-accent: #e08a3c;
+  --fx-accent-soft: #faeeda;
+  --fx-bg: #f7f4ee;
+  --fx-card: #ffffff;
+  --fx-ink: #2b3a33;
+  --fx-muted: #7b857d;
+  --fx-line: #e5e9e3;
+  /* 后台专用深色侧边栏（深林绿） */
+  --fx-sidebar: #1e4a36;
+  --fx-sidebar-text: #bfd3c6;
+  --fx-sidebar-active: #e08a3c;
+
+  /* Element Plus 主题变量覆盖 */
+  --el-color-primary: #2f6b4f;
+  --el-color-primary-light-3: #5d8a70;
+  --el-color-primary-light-5: #8fae9b;
+  --el-color-primary-light-7: #c1d1c6;
+  --el-color-primary-light-8: #d9e3dc;
+  --el-color-primary-light-9: #e7f0ea;
+  --el-color-primary-dark-2: #24553e;
+  --el-color-success: #5c9e6e;
+  --el-color-success-light-3: #8cba98;
+  --el-color-success-light-5: #b2d0ba;
+  --el-color-success-light-7: #d4e5d7;
+  --el-color-success-light-8: #e6efe9;
+  --el-color-success-light-9: #f0f6f1;
+  --el-color-success-dark-2: #4a7e59;
+  --el-color-warning: #e08a3c;
+  --el-color-warning-light-3: #eaab70;
+  --el-color-warning-light-5: #f0c59b;
+  --el-color-warning-light-7: #f6dfc5;
+  --el-color-warning-light-8: #faeeda;
+  --el-color-warning-light-9: #fdf6ee;
+  --el-color-warning-dark-2: #b36e30;
+  --el-color-danger: #c4553d;
+  --el-color-danger-light-3: #d68472;
+  --el-color-danger-light-5: #e3aaa0;
+  --el-color-danger-light-7: #efd0c8;
+  --el-color-danger-light-8: #f5e2dc;
+  --el-color-danger-light-9: #fbf1ee;
+  --el-color-danger-dark-2: #9d4431;
+  --el-color-info: #7b857d;
+  --el-color-info-light-3: #a0a8a2;
+  --el-color-info-light-5: #bfc5c0;
+  --el-color-info-light-7: #dce0dd;
+  --el-color-info-light-8: #eaedea;
+  --el-color-info-light-9: #f4f6f4;
+  --el-color-info-dark-2: #626a64;
+  --el-text-color-primary: #2b3a33;
+  --el-text-color-regular: #3d4a43;
+  --el-text-color-secondary: #7b857d;
+  --el-text-color-placeholder: #aab3ad;
+  --el-border-color: #e5e9e3;
+  --el-border-color-light: #ebeeea;
+  --el-border-color-lighter: #f1f3f0;
+  --el-border-color-extra-light: #f6f7f5;
+  --el-fill-color: #f1f3f0;
+  --el-fill-color-light: #f6f7f5;
+  --el-fill-color-lighter: #fafbfa;
+  --el-fill-color-extra-light: #fcfcfb;
+  --el-bg-color-page: #f7f4ee;
+  --el-bg-color: #ffffff;
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
+  --el-border-radius-round: 20px;
+}
+
 /* 全局样式 */
 * {
   margin: 0;
@@ -10,18 +153,35 @@ html, body {
   height: 100%;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   font-size: 14px;
-  color: #303133;
-  background-color: #f0f2f5;
+  color: var(--fx-ink);
+  background-color: var(--fx-bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  line-height: 1.6;
 }
 
 a {
-  color: #409eff;
+  color: var(--fx-primary);
   text-decoration: none;
 }
 
 img {
   max-width: 100%;
   height: auto;
+}
+
+/* 焦点可见性 */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 2px;
+}
+
+/* 尊重减弱动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }

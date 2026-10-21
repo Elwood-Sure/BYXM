@@ -164,7 +164,7 @@ onMounted(fetchDetail)
   display: block;
 }
 .message-body :deep(a) {
-  color: #1989fa;
+  color: #2f6b4f;
   text-decoration: none;
 }
 .related-footer {

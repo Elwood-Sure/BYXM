@@ -26,7 +26,7 @@ const goHome = () => router.replace('/')
 .code {
   font-size: 72px;
   font-weight: bold;
-  color: #1989fa;
+  color: #2f6b4f;
   line-height: 1;
 }
 .msg {

@@ -20,7 +20,7 @@
       </div>
 
       <!-- 图片轮播 -->
-      <van-swipe v-if="imageList.length > 0" :autoplay="0" indicator-color="#1989fa" class="detail-swipe">
+      <van-swipe v-if="imageList.length > 0" :autoplay="0" indicator-color="#2f6b4f" class="detail-swipe">
         <van-swipe-item v-for="(img, idx) in imageList" :key="idx">
           <van-image :src="img" width="100%" height="240" fit="cover" />
         </van-swipe-item>

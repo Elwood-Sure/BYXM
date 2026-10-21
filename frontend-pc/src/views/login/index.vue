@@ -133,7 +133,7 @@ onMounted(() => {
 .logo {
   font-size: 20px;
   cursor: pointer;
-  color: #409eff;
+  color: #2f6b4f;
 }
 .form-center {
   display: flex;
@@ -181,7 +181,7 @@ onMounted(() => {
   text-decoration: none;
 }
 .forget-link:hover {
-  color: #409eff;
+  color: #2f6b4f;
 }
 .form-footer {
   text-align: center;
@@ -189,6 +189,17 @@ onMounted(() => {
   font-size: 14px;
 }
 .form-footer a {
-  color: #409eff;
+  color: #2f6b4f;
 }
+
+.login-container {
+  background: var(--gradient-brand);
+}
+.login-card {
+  border: none;
+  border-radius: 18px;
+  box-shadow: 0 16px 48px rgba(47,107,79,0.25);
+}
+.login-title { color: var(--brand); }
+
 </style>

@@ -183,7 +183,7 @@ onMounted(fetchAgreement)
   margin: 0;
   font-size: 20px;
   font-weight: 700;
-  color: #409eff;
+  color: #2f6b4f;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -246,7 +246,7 @@ onMounted(fetchAgreement)
   line-height: 1.8;
 }
 .agreement-content :deep(a) {
-  color: #409eff;
+  color: #2f6b4f;
   text-decoration: none;
 }
 .agreement-content :deep(a:hover) {

@@ -358,7 +358,7 @@ onMounted(() => {
   margin: 0;
   font-size: 20px;
   font-weight: 700;
-  color: #409eff;
+  color: #2f6b4f;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -426,7 +426,7 @@ onMounted(() => {
   transition: color 0.2s;
 }
 .title-link:hover {
-  color: #409eff;
+  color: #2f6b4f;
 }
 .title-link.is-unread {
   font-weight: 600;

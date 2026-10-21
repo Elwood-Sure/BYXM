@@ -127,15 +127,15 @@ onMounted(() => {
   text-align: center;
   font-size: 24px;
   margin-bottom: 30px;
-  color: #323233;
+  color: var(--fx-ink);
 }
 .form-footer {
   text-align: center;
   font-size: 14px;
-  color: #969799;
+  color: var(--fx-muted);
 }
 .form-footer a {
-  color: #1989fa;
+  color: var(--fx-primary);
   margin-left: 4px;
 }
 .forget-password {
@@ -145,7 +145,7 @@ onMounted(() => {
   font-size: 14px;
 }
 .forget-password a {
-  color: #969799;
+  color: var(--fx-muted);
   text-decoration: none;
 }
 .captcha-img {
@@ -160,7 +160,20 @@ onMounted(() => {
   padding: 0 10px;
   height: 32px;
   font-size: 12px;
-  color: #969799;
-  background: #f7f8fa;
+  color: var(--fx-muted);
+  background: var(--fx-primary-soft);
 }
+
+.page { background: var(--gradient-brand); min-height: 100vh; }
+:deep(.van-cell-group), :deep(.van-form) {
+  background: transparent;
+}
+.login-card, .form-container {
+  background: var(--card);
+  border-radius: 20px;
+  margin: 16px;
+  padding: 20px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+}
+
 </style>

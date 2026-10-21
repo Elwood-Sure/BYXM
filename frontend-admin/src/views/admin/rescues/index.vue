@@ -100,7 +100,7 @@
             <span>处理中</span>
           </div>
           <div class="legend-item">
-            <span class="legend-dot" style="background:#409eff"></span>
+            <span class="legend-dot" style="background:#2f6b4f"></span>
             <span>已救助</span>
           </div>
           <div class="legend-item">
@@ -214,7 +214,7 @@ const coordCount = computed(() => mapData.value.filter(r => isValidCoord(r.longi
 const statusColorMap = {
   '待处理': '#f56c6c',
   '处理中': '#e6a23c',
-  '已救助': '#409eff',
+  '已救助': '#2f6b4f',
   '已结案': '#67c23a',
   '无法处理': '#909399'
 }
@@ -302,7 +302,7 @@ const openMarkerInfo = (row, marker) => {
       <div style="margin-bottom:6px;"><b>状态：</b><span style="color:${statusColorMap[row.status] || '#909399'};font-weight:600;">${escapeHtml(row.status) || '—'}</span></div>
       <div style="margin-bottom:10px;color:#606266;"><b>描述：</b>${escapeHtml(descSummary) || '—'}</div>
       <div style="text-align:right;">
-        <button id="map-detail-btn" style="padding:5px 12px;background:#409eff;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:12px;">查看详情</button>
+        <button id="map-detail-btn" style="padding:5px 12px;background:#2f6b4f;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:12px;">查看详情</button>
       </div>
     </div>
   `
@@ -591,7 +591,7 @@ onMounted(() => fetchList())
 .batch-bar { margin-bottom: 12px; }
 .batch-bar-content { display: flex; align-items: center; justify-content: space-between; width: 100%; }
 .batch-bar-actions { display: flex; gap: 10px; align-items: center; }
-.batch-bar-actions b { color: #409eff; margin: 0 2px; }
+.batch-bar-actions b { color: #2f6b4f; margin: 0 2px; }
 .batch-tip { color: #909399; font-size: 13px; margin-top: -4px; }
 .batch-tip b { color: #e6a23c; }
 .image-section {

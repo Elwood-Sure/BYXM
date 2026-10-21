@@ -334,7 +334,7 @@ onBeforeUnmount(() => {
 .logo {
   font-size: 20px;
   cursor: pointer;
-  color: #409eff;
+  color: #2f6b4f;
 }
 .header-menu {
   display: flex;
@@ -469,4 +469,18 @@ onBeforeUnmount(() => {
 .map-error p {
   margin: 0;
 }
+
+.page { background: var(--bg); min-height: 100vh; }
+:deep(.el-card) {
+  border: none;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.detail-image { border-radius: 12px; }
+.adopt-btn {
+  background: var(--gradient-brand) !important;
+  border: none !important;
+  font-weight: 700;
+}
+
 </style>

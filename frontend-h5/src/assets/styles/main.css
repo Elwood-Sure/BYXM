@@ -1,3 +1,133 @@
+:root {
+  --brand: #2f6b4f;
+  --brand-2: #3d8f6a;
+  --brand-3: #5bb892;
+  --brand-soft: #e5f5ec;
+  --brand-soft-2: #f0f7f3;
+  --text: #222222;
+  --text-2: #666666;
+  --text-3: #999999;
+  --bg: #f6f8f7;
+  --card: #ffffff;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --shadow: 0 6px 18px rgba(0,0,0,0.05);
+  --shadow-hover: 0 12px 28px rgba(47,107,79,0.12);
+  --gradient-brand: linear-gradient(135deg, #2f6b4f 0%, #3d8f6a 50%, #5bb892 100%);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.page, .home-page {
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.section-title, .page-title {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.card, .section-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.btn-brand {
+  background: var(--gradient-brand) !important;
+  border: none !important;
+  color: #fff !important;
+  font-weight: 600;
+}
+
+/* Element Plus 微调 */
+.el-button--primary {
+  --el-button-bg-color: #2f6b4f;
+  --el-button-border-color: #2f6b4f;
+}
+.el-button--primary:hover {
+  --el-button-hover-bg-color: #3d8f6a;
+  --el-button-hover-border-color: #3d8f6a;
+}
+
+/* Vant 微调 */
+.van-button--primary {
+  background: var(--gradient-brand);
+  border: none;
+}
+
+/* ============================================================
+   流浪动物救助领养平台 · 移动端 (frontend-h5)
+   森林庇护所设计体系 (Forest Sanctuary)
+   覆盖 Vant 主题变量，将默认品牌蓝替换为森林绿 + 琥珀暖橙
+   ============================================================ */
+:root {
+  /* 品牌色 */
+  --fx-primary: #2f6b4f;
+  --fx-primary-dark: #1e4a36;
+  --fx-primary-soft: #e7f0ea;
+  --fx-accent: #e08a3c;
+  --fx-accent-soft: #faeeda;
+  --fx-bg: #f7f4ee;
+  --fx-card: #ffffff;
+  --fx-ink: #2b3a33;
+  --fx-muted: #7b857d;
+  --fx-line: #e5e9e3;
+
+  /* Vant 主题变量覆盖 */
+  --van-primary-color: #2f6b4f;
+  --van-success-color: #5c9e6e;
+  --van-danger-color: #c4553d;
+  --van-warning-color: #e08a3c;
+  --van-text-color: #2b3a33;
+  --van-text-color-2: #7b857d;
+  --van-text-color-3: #aab3ad;
+  --van-active-color: #e7f0ea;
+  --van-background: #f7f4ee;
+  --van-background-2: #f7f4ee;
+  --van-background-3: #eef2ee;
+  --van-border-color: #e5e9e3;
+  --van-nav-bar-title-text-color: #2b3a33;
+  --van-nav-bar-icon-color: #2f6b4f;
+  --van-tabbar-item-active-color: #2f6b4f;
+  --van-tabbar-item-text-color: #7b857d;
+  --van-tabs-bottom-bar-color: #e08a3c;
+  --van-tabs-nav-line-color: #e5e9e3;
+  --van-tab-active-text-color: #2f6b4f;
+  --van-tab-text-color: #7b857d;
+  --van-tag-primary-color: #2f6b4f;
+  --van-tag-success-color: #5c9e6e;
+  --van-button-primary-background: #2f6b4f;
+  --van-button-primary-border-color: #2f6b4f;
+  --van-button-default-background: #ffffff;
+  --van-button-default-border-color: #e5e9e3;
+  --van-card-background: #ffffff;
+  --van-card-border-radius: 14px;
+  --van-field-label-color: #7b857d;
+  --van-search-background: #f7f4ee;
+  --van-search-content-background: #ffffff;
+  --van-pull-refresh-head-text-color: #7b857d;
+  --van-empty-description-color: #7b857d;
+  --van-switch-on-background: #2f6b4f;
+  --van-radio-checked-icon-color: #2f6b4f;
+  --van-checkbox-checked-icon-color: #2f6b4f;
+  --van-stepper-button-icon-color: #2f6b4f;
+  --van-badge-background: #e08a3c;
+  --van-swipe-indicator-color: rgba(47, 107, 79, 0.35);
+  --van-swipe-indicator-active-color: #e08a3c;
+  --van-dialog-confirm-button-text-color: #2f6b4f;
+  --van-cell-group-inset-radius: 14px;
+  --van-cell-group-background: #ffffff;
+}
+
 /* 全局样式重置 */
 * {
   margin: 0;
@@ -10,8 +140,8 @@ html, body {
   height: 100%;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   font-size: 14px;
-  color: #323233;
-  background-color: #f7f8fa;
+  color: var(--fx-ink);
+  background-color: var(--fx-bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -19,12 +149,12 @@ html, body {
 .page {
   width: 100%;
   min-height: 100vh;
-  background-color: #f7f8fa;
+  background-color: var(--fx-bg);
 }
 
 /* 链接样式 */
 a {
-  color: #1989fa;
+  color: var(--fx-primary);
   text-decoration: none;
 }
 
@@ -37,4 +167,20 @@ img {
 /* 滚动条隐藏（移动端） */
 ::-webkit-scrollbar {
   display: none;
+}
+
+/* 焦点可见性 */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 2px;
+}
+
+/* 尊重减弱动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }

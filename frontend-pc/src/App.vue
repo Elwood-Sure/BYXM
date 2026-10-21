@@ -35,7 +35,7 @@ const showLayout = computed(() => {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #f5f7fa;
+  background: var(--fx-bg);
 }
 
 .app-main {
@@ -48,8 +48,8 @@ const showLayout = computed(() => {
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  color: #303133;
-  background: #f5f7fa;
+  color: var(--fx-ink);
+  background: var(--fx-bg);
 }
 
 a {

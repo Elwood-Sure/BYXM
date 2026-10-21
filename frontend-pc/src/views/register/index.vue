@@ -179,7 +179,7 @@ async function handleRegister() {
 .logo {
   font-size: 20px;
   cursor: pointer;
-  color: #409eff;
+  color: #2f6b4f;
 }
 .form-center {
   display: flex;
@@ -209,6 +209,6 @@ async function handleRegister() {
   font-size: 14px;
 }
 .form-footer a {
-  color: #409eff;
+  color: #2f6b4f;
 }
 </style>

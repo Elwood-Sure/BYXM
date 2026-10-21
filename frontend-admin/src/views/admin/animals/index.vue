@@ -519,7 +519,7 @@ onMounted(() => fetchList())
 .batch-bar { margin-bottom: 12px; }
 .batch-bar-content { display: flex; align-items: center; justify-content: space-between; width: 100%; }
 .batch-bar-actions { display: flex; gap: 10px; align-items: center; }
-.batch-bar-actions b { color: #409eff; margin: 0 2px; }
+.batch-bar-actions b { color: #2f6b4f; margin: 0 2px; }
 @media (max-width: 768px) {
   .page-title { font-size: 17px; margin-bottom: 12px; }
   .search-form :deep(.el-form-item) { margin-bottom: 10px; display: block; }

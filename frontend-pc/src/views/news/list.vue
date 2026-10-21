@@ -226,7 +226,7 @@ onMounted(fetchList)
 .logo {
   font-size: 20px;
   cursor: pointer;
-  color: #409eff;
+  color: #2f6b4f;
 }
 .header-menu {
   display: flex;

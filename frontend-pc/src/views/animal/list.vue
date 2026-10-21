@@ -238,7 +238,7 @@ onMounted(fetchAnimals)
 .logo {
   font-size: 20px;
   cursor: pointer;
-  color: #409eff;
+  color: #2f6b4f;
 }
 .header-menu {
   display: flex;
@@ -330,4 +330,22 @@ onMounted(fetchAnimals)
   justify-content: center;
   margin-top: 30px;
 }
+
+.page { background: var(--bg); min-height: 100vh; }
+.page-title { color: var(--text); font-size: 26px; font-weight: 800; }
+.search-card, :deep(.el-card) {
+  border: none;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.animal-card {
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.animal-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+
 </style>

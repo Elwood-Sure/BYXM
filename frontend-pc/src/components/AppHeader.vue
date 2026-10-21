@@ -222,8 +222,8 @@ onMounted(() => {
 <style scoped>
 .pc-header {
   background: #fff;
-  border-bottom: 1px solid #e4e7ed;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  border-bottom: 1px solid #e5e9e3;
+  box-shadow: 0 2px 10px rgba(46, 75, 61, 0.06);
   padding: 0;
   height: 64px;
   position: sticky;
@@ -243,7 +243,7 @@ onMounted(() => {
   margin: 0;
   font-size: 20px;
   font-weight: 700;
-  color: #409eff;
+  color: var(--fx-primary);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -270,10 +270,10 @@ onMounted(() => {
   transition: background 0.2s;
 }
 .message-bell:hover {
-  background: #f5f7fa;
+  background: #eef2ee;
 }
 .bell-icon {
-  color: #606266;
+  color: #7b857d;
 }
 .user-dropdown {
   display: flex;
@@ -285,11 +285,11 @@ onMounted(() => {
   transition: background 0.2s;
 }
 .user-dropdown:hover {
-  background: #f5f7fa;
+  background: #eef2ee;
 }
 .username {
   font-size: 14px;
-  color: #606266;
+  color: #7b857d;
   max-width: 100px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -310,12 +310,12 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px;
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 1px solid #e5e9e3;
 }
 .panel-title {
   font-size: 15px;
   font-weight: 600;
-  color: #303133;
+  color: #2b3a33;
 }
 .panel-list {
   flex: 1;
@@ -329,22 +329,22 @@ onMounted(() => {
   padding: 10px 16px;
   cursor: pointer;
   transition: background 0.2s;
-  border-bottom: 1px solid #f5f7fa;
+  border-bottom: 1px solid #f1f3f0;
 }
 .panel-item:last-child {
   border-bottom: none;
 }
 .panel-item:hover {
-  background: #f5f7fa;
+  background: #f6f7f5;
 }
 .panel-item.is-unread {
-  background: #ecf5ff;
+  background: #e7f0ea;
 }
 .item-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #f56c6c;
+  background: #c4553d;
   margin-top: 6px;
   flex-shrink: 0;
 }
@@ -354,7 +354,7 @@ onMounted(() => {
 }
 .item-title {
   font-size: 14px;
-  color: #303133;
+  color: #2b3a33;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -362,11 +362,11 @@ onMounted(() => {
 }
 .item-time {
   font-size: 12px;
-  color: #909399;
+  color: #7b857d;
 }
 .panel-footer {
   padding: 10px 16px;
-  border-top: 1px solid #ebeef5;
+  border-top: 1px solid #e5e9e3;
   text-align: center;
 }
 </style>

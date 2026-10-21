@@ -227,7 +227,7 @@ onMounted(() => {
 <style scoped>
 .mark-all {
   font-size: 14px;
-  color: #1989fa;
+  color: #2f6b4f;
   cursor: pointer;
 }
 .status-container {
@@ -257,7 +257,7 @@ onMounted(() => {
   height: 40px;
   border-radius: 50%;
   background: #e8f3ff;
-  color: #1989fa;
+  color: #2f6b4f;
   display: flex;
   align-items: center;
   justify-content: center;

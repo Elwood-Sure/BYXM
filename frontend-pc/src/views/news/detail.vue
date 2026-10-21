@@ -171,7 +171,7 @@ onMounted(fetchDetail)
 .logo {
   font-size: 20px;
   cursor: pointer;
-  color: #409eff;
+  color: #2f6b4f;
 }
 .header-menu {
   display: flex;
@@ -280,7 +280,7 @@ onMounted(fetchDetail)
 .news-body :deep(blockquote) {
   margin: 16px 0;
   padding: 12px 16px;
-  border-left: 4px solid #409eff;
+  border-left: 4px solid #2f6b4f;
   background: #ecf5ff;
   color: #606266;
   border-radius: 0 4px 4px 0;
@@ -306,7 +306,7 @@ onMounted(fetchDetail)
   color: #303133;
 }
 .news-body :deep(a) {
-  color: #409eff;
+  color: #2f6b4f;
   text-decoration: none;
 }
 .news-body :deep(a:hover) {

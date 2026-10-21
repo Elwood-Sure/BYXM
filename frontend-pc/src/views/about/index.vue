@@ -118,7 +118,7 @@ onMounted(fetchConfig)
   margin: 0;
   font-size: 20px;
   font-weight: 700;
-  color: #409eff;
+  color: #2f6b4f;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -186,7 +186,7 @@ onMounted(fetchConfig)
   font-size: 14px;
 }
 .info-item .el-icon {
-  color: #409eff;
+  color: #2f6b4f;
   font-size: 18px;
   flex-shrink: 0;
 }
