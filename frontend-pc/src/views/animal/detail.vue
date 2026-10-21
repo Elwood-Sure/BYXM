@@ -112,36 +112,24 @@
 
         <!-- 位置地图 -->
         <el-card class="detail-card" shadow="never" v-if="hasValidCoord">
-          <template #header><h3>救助站位置</h3></template>
-          <div class="map-wrapper">
-            <div v-if="mapLoading" class="map-loading">
-              <el-icon class="is-loading" :size="28"><Loading /></el-icon>
-              <span>地图加载中...</span>
-            </div>
-            <div v-if="mapError || !hasValidCoord" class="map-error">
-              <p>地图加载失败</p>
-              <el-button type="primary" size="small" @click="initMap">重试</el-button>
-            </div>
-            <div class="map-fallback">
-            <div class="mf-bg">
-              <div class="mf-grid" />
+          <template #header>
+            <h3>救助站位置</h3>
+          </template>
+          <div class="map-stage">
+            <!-- 高德真实地图 -->
+            <div ref="mapContainer" class="map-container" />
+            <!-- 兜底示意（地图 ready 后隐藏） -->
+            <div v-show="!mapReady" class="map-fallback">
               <div class="mf-pin">📍</div>
               <div class="mf-label">{{ animal.shelterLocation || '救助站' }}</div>
             </div>
           </div>
-          <div ref="mapContainer" class="map-container" />
-          <img
-            v-if="staticMapImg"
-            class="static-map"
-            :src="staticMapImg"
-            alt="救助站位置"
-          />
-        <div class="map-addr">
-          <b>救助站地址：</b>{{ animal.shelterLocation || '未知' }}
-          <template v-if="hasValidCoord"><br /><b>坐标：</b>{{ animal.lng }}, {{ animal.lat }}</template>
-        </div>
+          <div class="map-addr">
+            <b>救助站地址：</b>{{ animal.shelterLocation || '未知' }}
+            <br /><b>坐标：</b>{{ animal.lng }}, {{ animal.lat }}
           </div>
         </el-card>
+
 
         <div class="adopt-bar" v-if="animal.status === '待领养'">
           <el-button type="primary" size="large" :disabled="hasPendingApply" @click="goApply">
@@ -284,38 +272,31 @@ async function initMap() {
   if (!hasValidCoord.value || !mapContainer.value) return
   mapLoading.value = true
   mapError.value = false
+  mapReady.value = false
   try {
     const AMap = await loadAMap()
-    const center = [Number(animal.value.lng), Number(animal.value.lat)]
-    mapInstance = await createMap(mapContainer.value, {
-      zoom: 14,
-      center: center
+    const lng = Number(animal.value.lng)
+    const lat = Number(animal.value.lat)
+    if (mapInstance) {
+      mapInstance.destroy()
+      mapInstance = null
+    }
+    mapInstance = new AMap.Map(mapContainer.value, {
+      zoom: 15,
+      center: [lng, lat],
+      viewMode: '2D',
+      resizeEnable: true
     })
     const marker = new AMap.Marker({
-      position: center,
-      title: animal.value.name
+      position: [lng, lat],
+      title: animal.value.name || '救助站'
     })
     mapInstance.add(marker)
-    if (AMap.Text) {
-      const label = new AMap.Text({
-        text: animal.value.shelterLocation || animal.value.name,
-        anchor: 'center',
-        offset: new AMap.Pixel(0, -28),
-        style: {
-          'background-color': '#2f6b4f',
-          color: '#fff',
-          border: 'none',
-          'font-size': '12px',
-          padding: '2px 8px',
-          'border-radius': '4px'
-        }
-      })
-      mapInstance.add(label)
-    }
-    // 保证容器尺寸后刷新，避免空白
-    setTimeout(() => {
+    // 容器就绪后强制刷新尺寸，避免空白
+    requestAnimationFrame(() => {
       if (mapInstance && mapInstance.resize) mapInstance.resize()
-    }, 200)
+    })
+    mapReady.value = true
   } catch (e) {
     console.error('[amap] 救助站地图加载失败:', e)
     mapError.value = true
@@ -456,6 +437,46 @@ onBeforeUnmount(() => {
   text-align: center;
   padding: 100px 0;
   color: #909399;
+}
+.map-stage {
+  position: relative;
+  width: 100%;
+  height: 320px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #e5f5ec;
+}
+.map-stage .map-container {
+  width: 100%;
+  height: 320px;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.map-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(160deg, #d8ebe2, #b8d9c8);
+}
+.mf-pin {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -100%);
+  font-size: 36px;
+}
+.mf-label {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translateX(-50%);
+  background: rgba(47,107,79,0.92);
+  color: #fff;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  white-space: nowrap;
 }
 .map-wrapper {
   position: relative;
