@@ -43,8 +43,18 @@
           <van-cell title="疫苗" :value="animal.vaccinated === '是' ? '已完成' : '未完成'" />
           <van-cell title="绝育" :value="animal.sterilized === '是' ? '已完成' : '未完成'" />
           <van-cell title="所在地" :value="animal.shelterLocation || '未知'" />
-          <!-- 救助站位置地图：有坐标才显示 -->
-          <div v-if="hasCoord" class="detail-map" ref="mapRef"></div>
+          <van-cell v-if="distanceText" title="距我" :value="distanceText" />
+          <!-- 救助站位置地图 -->
+          <div v-if="hasCoord" class="map-block">
+            <div class="map-block-head">
+              <span>救助站位置</span>
+              <van-button size="mini" plain type="primary" :loading="locating" @click="calcMyDistance">
+                查看距我多远
+              </van-button>
+            </div>
+            <div class="detail-map" ref="mapRef"></div>
+            <p v-if="!distanceText" class="map-tip">点击上方按钮可定位并计算与救助点的距离</p>
+          </div>
           <div v-if="hasCoord && mapLoading" class="detail-map-loading">
             <van-loading size="16" vertical>地图加载中...</van-loading>
           </div>
@@ -108,7 +118,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { getAnimalDetailApi } from '@/api/animal'
 import { getToken } from '@/utils/auth'
 import request from '@/api/request'
-import { loadAMap, createMap, isValidCoord } from '@/utils/amap'
+import { loadAMap, createMap, isValidCoord, getBrowserPosition, calcDistanceMeters, formatDistance } from '@/utils/amap'
 import { useFavoriteStore } from '@/stores/favorite'
 import { showToast } from 'vant'
 import { assetUrl } from '@/utils/assetUrl'
@@ -354,6 +364,22 @@ onBeforeUnmount(() => {
 }
 .adopt-btn {
   flex: 1;
+}
+.map-block {
+  margin: 8px 12px 4px;
+}
+.map-block-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: var(--text);
+}
+.map-tip {
+  font-size: 12px;
+  color: var(--text-3);
+  margin: 6px 0 0;
 }
 .detail-map {
   height: 200px;

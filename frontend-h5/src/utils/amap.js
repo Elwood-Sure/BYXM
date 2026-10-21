@@ -148,3 +148,39 @@ export function createMarker(AMap, position, options = {}) {
     ...options // 可传 content(HTML) / title 等覆盖默认
   })
 }
+
+
+/**
+ * 浏览器定位（WGS/GCJ 混用场景下浏览器坐标可能为 WGS84，
+ * 高德地图内距离计算为估算值，足够日常展示）
+ */
+export function getBrowserPosition() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error('当前浏览器不支持定位'))
+      return
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      (err) => reject(new Error(err.message || '定位失败')),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+    )
+  })
+}
+
+/** Haversine 计算两点距离（米） */
+export function calcDistanceMeters(lat1, lng1, lat2, lng2) {
+  const R = 6371000
+  const toRad = (d) => (d * Math.PI) / 180
+  const dLat = toRad(lat2 - lat1)
+  const dLng = toRad(lng2 - lng1)
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)))
+}
+
+export function formatDistance(meters) {
+  if (meters < 1000) return `${meters} 米`
+  return `${(meters / 1000).toFixed(1)} 公里`
+}
