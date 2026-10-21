@@ -32,7 +32,6 @@
               :initial-index="0"
               fit="cover"
               :preview-teleported="true"
-              fit="cover"
               class="detail-main-image"
             >
               <template #error>
