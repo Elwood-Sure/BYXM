@@ -64,7 +64,7 @@
             <el-button size="small" type="primary" @click="openDetail(row)">详情</el-button>
             <el-button v-if="row.status === '待审核'" size="small" type="success" @click="handleReview(row, '审核通过')">通过</el-button>
             <el-button v-if="row.status === '待审核'" size="small" type="danger" @click="handleReview(row, '已拒绝')">拒绝</el-button>
-            <el-button v-if="row.status === '审核通过'" size="small" type="primary" @click="handleVisit(row)">安排家访</el-button>
+            <el-button v-if="row.status === '审核通过'" size="small" type="primary" @click="handleVisit(row)">发布家访任务</el-button>
             <el-button v-if="row.status === '家访中'" size="small" type="success" @click="handleVisitResult(row, true)">家访通过</el-button>
             <el-button v-if="row.status === '家访中'" size="small" type="danger" @click="handleVisitResult(row, false)">家访不通过</el-button>
             <el-button v-if="row.status === '已签署协议'" size="small" type="warning" @click="handlePickup(row)">确认接宠</el-button>
@@ -123,13 +123,8 @@
 
 
     <!-- 安排家访弹窗 -->
-    <el-dialog v-model="visitVisible" title="安排家访" :fullscreen="isMobile" :width="isMobile ? '92%' : '520px'">
+    <el-dialog v-model="visitVisible" title="发布家访任务" :fullscreen="isMobile" :width="isMobile ? '92%' : '520px'">
       <el-form :model="visitForm" ref="visitFormRef" label-width="90px">
-        <el-form-item label="指派人员" prop="assigneeId" required>
-          <el-select v-model="visitForm.assigneeId" placeholder="选择工作人员（志愿者申请已通过）" filterable style="width:100%">
-            <el-option v-for="s in staffOptions" :key="s.userId || s.id" :label="s.name || s.username" :value="s.userId || s.id" />
-          </el-select>
-        </el-form-item>
         <el-form-item label="家访日期" prop="visitTime" required>
           <el-date-picker v-model="visitForm.visitTime" type="datetime" placeholder="选择家访日期时间"
             value-format="YYYY-MM-DD HH:mm:ss" style="width:100%" />
@@ -140,7 +135,7 @@
       </el-form>
       <template #footer>
         <el-button @click="visitVisible = false">取消</el-button>
-        <el-button type="primary" :loading="visitLoading" @click="submitVisit">确认派遣</el-button>
+        <el-button type="primary" :loading="visitLoading" @click="submitVisit">发布任务</el-button>
       </template>
     </el-dialog>
 
@@ -334,14 +329,9 @@ const handleVisit = (row) => {
   visitForm.visitTime = ''
   visitForm.visitNote = ''
   visitVisible.value = true
-  loadStaffOptions()
 }
 
 const submitVisit = async () => {
-  if (!visitForm.assigneeId) {
-    ElMessage.warning('请选择指派工作人员')
-    return
-  }
   if (!visitForm.visitTime) {
     ElMessage.warning('请选择家访日期')
     return
@@ -353,7 +343,7 @@ const submitVisit = async () => {
       visitNote: visitForm.visitNote,
       assigneeId: visitForm.assigneeId
     })
-    ElMessage.success('家访已安排并派遣')
+    ElMessage.success('家访任务已发布，等待志愿者报名')
     visitVisible.value = false
     fetchList()
   } catch (e) {

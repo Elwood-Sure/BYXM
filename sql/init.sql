@@ -262,7 +262,7 @@ INSERT INTO `system_config` (`config_key`, `config_value`, `config_name`, `confi
 ('site_description', '让每一个生命都能被温柔以待', '网站描述', 'text', '网站的简短描述，用于SEO和首页展示'),
 ('contact_phone', '400-888-8888', '联系电话', 'text', '平台联系电话，展示在页脚和联系我们页面'),
 ('contact_email', 'contact@stray-animal.org', '联系邮箱', 'text', '平台联系邮箱'),
-('address', '北京市朝阳区', '平台地址', 'text', '平台办公地址'),
+('address', '西南财经大学天府学院绵阳校区', '平台地址', 'text', '平台办公地址'),
 ('icp', '京ICP备12345678号', 'ICP备案号', 'text', '网站ICP备案信息'),
 ('adoption_notice', '请如实填写申请信息，工作人员将在3个工作日内完成审核。', '领养须知', 'textarea', '显示在领养申请页面的提示信息'),
 ('rescue_notice', '请准确填写救助地点和动物情况，我们将尽快安排人员跟进。', '救助须知', 'textarea', '显示在救助上报页面的提示信息'),
