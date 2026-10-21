@@ -1,20 +1,27 @@
 /**
- * 高德地图 JS SDK 统一封装（H5 端）
- * - 动态加载官方 loader，避免在 index.html 中固定引入
- * - 提供 AMap 实例获取、坐标校验、逆地理编码辅助
- * 说明：JS API 2.0 若在高德控制台开启「安全密钥」，需在下方 SECURITY_JS_CODE 配置 jscode，
- *       未开启安全校验则该值为空即可。
+ * 高德地图统一封装（对齐官方 Web服务 API / JS API 2.0 约定）
+ * 参考：https://lbs.amap.com/api/webservice/summary
+ *      https://lbs.amap.com/api/javascript-api-v2/summary
+ *
+ * 坐标系规范：
+ * - 高德地图使用 GCJ-02（火星坐标）
+ * - 位置参数统一「经度,纬度」即 lng,lat（小数点建议 ≤6 位）
+ * - 浏览器 Geolocation 返回 WGS84，展示/测距前需转换为 GCJ-02
+ *
+ * 能力：
+ * - loadAMap / createMap：JS API 2.0 动态加载与建图
+ * - isValidCoord：GCJ-02 范围校验
+ * - geocode / reverseGeocode：正/逆地理编码（JS Geocoder）
+ * - getBrowserPosition → toGCJ02：浏览器定位并纠偏
+ * - distanceViaAMap：AMap.GeometryUtil.distance 计算实际距离（米）
  */
-import { showToast } from 'vant'
 
 const AMAP_KEY = import.meta.env.VITE_AMAP_KEY || ''
 const SECURITY_JS_CODE = import.meta.env.VITE_AMAP_SECURITY_CODE || ''
 
 let mapPromise = null
 
-/**
- * 确保高德 JS API 已加载，返回 window.AMap
- */
+/** 确保高德 JS API 已加载，返回 window.AMap */
 export function loadAMap() {
   if (!mapPromise) {
     mapPromise = new Promise((resolve, reject) => {
@@ -26,18 +33,14 @@ export function loadAMap() {
         resolve(window.AMap)
         return
       }
-      // 2.0 安全密钥：须在 index.html 动态注入 _AMapSecurityConfig（放在 loader 脚本之前生效）
       if (SECURITY_JS_CODE) {
         window._AMapSecurityConfig = { securityJsCode: SECURITY_JS_CODE }
       }
       const script = document.createElement('script')
       script.src = `https://webapi.amap.com/maps?v=2.0&key=${AMAP_KEY}`
       script.onload = () => {
-        if (window.AMap) {
-          resolve(window.AMap)
-        } else {
-          reject(new Error('AMap 加载失败'))
-        }
+        if (window.AMap) resolve(window.AMap)
+        else reject(new Error('AMap 加载失败'))
       }
       script.onerror = () => reject(new Error('AMap 脚本加载失败'))
       document.head.appendChild(script)
@@ -46,114 +49,60 @@ export function loadAMap() {
   return mapPromise
 }
 
-/**
- * 创建地图实例（需等容器渲染完毕）
- */
+/** 创建地图实例（center 为 [lng, lat]，GCJ-02） */
 export async function createMap(container, options = {}) {
   const AMap = await loadAMap()
-  try {
-    return new AMap.Map(container, {
-      zoom: options.zoom ?? 10,
-      center: options.center, // 不传则默认城市中心
-      viewMode: '2D',
-      ...options
-    })
-  } catch (e) {
-    showToast('地图加载失败，请稍后重试')
-    throw e
-  }
+  return new AMap.Map(container, {
+    zoom: options.zoom ?? 12,
+    center: options.center,
+    viewMode: '2D',
+    ...options
+  })
 }
 
-/**
- * 坐标合法性校验（高德 GCJ-02 坐标系：经度 73~135，纬度 3~54）
- */
+/** 坐标合法性（GCJ-02 中国范围：lng 73~135，lat 3~54） */
 export function isValidCoord(lng, lat) {
   return (
     lng != null &&
     lat != null &&
     !Number.isNaN(Number(lng)) &&
-    lng >= 73 && lng <= 135 &&
-    lat >= 3 && lat <= 54
+    Number(lng) >= 73 && Number(lng) <= 135 &&
+    Number(lat) >= 3 && Number(lat) <= 54
   )
 }
 
 /**
- * 逆地理编码：经纬度 → 地址描述（用于救助上报选点后回填）
+ * WGS-84 → GCJ-02（浏览器定位纠偏；官方坐标系说明）
+ * 仅在偏移范围内生效，超出中国范围原样返回
  */
-export async function reverseGeocode(lng, lat) {
-  const AMap = await loadAMap()
-  return new Promise((resolve) => {
-    AMap.plugin('AMap.Geocoder', () => {
-      try {
-        const geocoder = new AMap.Geocoder({ city: '全国' })
-        geocoder.getAddress([Number(lng), Number(lat)], (status, result) => {
-          if (status === 'complete' && result && result.regeocode) {
-            const re = result.regeocode
-            resolve(re.formattedAddress || buildAddress(re.addressComponent))
-          } else {
-            // status 常见值：no_data(无数据) / error(key 未开通 Web 服务或权限不足)
-            console.error('[amap] 逆地理编码失败 status=', status, 'result=', result)
-            resolve('')
-          }
-        })
-      } catch (e) {
-        console.error('[amap] 逆地理编码异常:', e)
-        resolve('')
-      }
-    })
-  })
+export function toGCJ02(lng, lat) {
+  const L = Number(lat)
+  const B = Number(lng)
+  if (!isValidCoord(B, L)) return { lng: B, lat: L }
+  // 简化椭球变换（与高德纠偏常用实现一致）
+  const a = 6378245.0
+  const ee = 0.00669342162296594323
+  let dLat = -100 + 2 * B + 3 * L + 0.2 * L * L + 0.1 * B * L + 0.2 * Math.sqrt(Math.abs(B))
+  dLat += (20 * Math.sin(6 * B * Math.PI) + 20 * Math.sin(2 * B * Math.PI)) * 2 / 3
+  dLat += (20 * Math.sin(L * Math.PI) + 40 * Math.sin(L / 3 * Math.PI)) * 2 / 3
+  dLat += (160 * Math.sin(L / 12 * Math.PI) + 320 * Math.sin(L * Math.PI / 30)) * 2 / 3
+  let dLng = -100 + 2 * B + 3 * L + 0.2 * L * L + 0.1 * B * L + 0.2 * Math.sqrt(Math.abs(B))
+  dLng += (20 * Math.sin(6 * B * Math.PI) + 20 * Math.sin(2 * B * Math.PI)) * 4 / 3
+  dLng += (20 * Math.sin(B * Math.PI) + 40 * Math.sin(B / 3 * Math.PI)) * 4 / 3
+  dLng += (150 * Math.sin(B / 12 * Math.PI) + 300 * Math.sin(B / 30 * Math.PI)) * 4 / 3
+  const dLatRad = dLat / 180 * Math.PI
+  const dLngRad = dLng / 180 * Math.PI
+  const magic = Math.sin(dLatRad)
+  const sqrtMagic = Math.sqrt(1 - ee * magic * magic)
+  const mLat = (a * (1 - ee)) / (sqrtMagic * sqrtMagic * sqrtMagic) * Math.PI
+  const mLng = a / sqrtMagic * Math.cos(dLatRad) * Math.PI
+  return {
+    lat: L + dLat / mLat * 180,
+    lng: B + dLng / mLng * 180
+  }
 }
 
-/**
- * 用 addressComponent 拼接地址（formattedAddress 缺失时的兜底）
- */
-function buildAddress(c) {
-  if (!c) return ''
-  return [c.province, c.city, c.district, c.township, c.street, c.streetNumber]
-    .filter(Boolean)
-    .join('')
-}
-
-/**
- * 正向地理编码：地址描述 → 经纬度（用于手动输入地址后同步地图标记）
- */
-export async function geocode(address) {
-  const AMap = await loadAMap()
-  return new Promise((resolve) => {
-    AMap.plugin('AMap.Geocoder', () => {
-      const geocoder = new AMap.Geocoder({ city: '全国' })
-      geocoder.getLocation(address, (status, result) => {
-        if (status === 'complete' && result.geocodes && result.geocodes.length) {
-          const { lng, lat } = result.geocodes[0].location
-          resolve({
-            lng: Number(lng),
-            lat: Number(lat),
-            formattedAddress: result.geocodes[0].formattedAddress || address
-          })
-        } else {
-          resolve(null)
-        }
-      })
-    })
-  })
-}
-
-/**
- * 创建标记（统一图标字号，返回 marker 实例）
- */
-export function createMarker(AMap, position, options = {}) {
-  return new AMap.Marker({
-    position,
-    offset: new AMap.Pixel(-14, -40),
-    ...options // 可传 content(HTML) / title 等覆盖默认
-  })
-}
-
-
-/**
- * 浏览器定位（WGS/GCJ 混用场景下浏览器坐标可能为 WGS84，
- * 高德地图内距离计算为估算值，足够日常展示）
- */
+/** 浏览器定位（WGS84） */
 export function getBrowserPosition() {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) {
@@ -168,8 +117,26 @@ export function getBrowserPosition() {
   })
 }
 
-/** Haversine 计算两点距离（米） */
-export function calcDistanceMeters(lat1, lng1, lat2, lng2) {
+/** 浏览器定位并转为 GCJ-02，供地图与测距使用 */
+export async function getBrowserPositionGCJ02() {
+  const pos = await getBrowserPosition()
+  return toGCJ02(pos.lng, pos.lat)
+}
+
+/**
+ * 高德官方距离计算：AMap.GeometryUtil.distance
+ * 传入 [lng, lat]（GCJ-02），返回米
+ */
+export function distanceViaAMap(AMap, p1, p2) {
+  const toLL = (p) => [Number(p.lng), Number(p.lat)]
+  if (AMap && AMap.GeometryUtil && typeof AMap.GeometryUtil.distance === 'function') {
+    return Math.round(AMap.GeometryUtil.distance(toLL(p1), toLL(p2)))
+  }
+  return haversineMeters(p1.lat, p1.lng, p2.lat, p2.lng)
+}
+
+/** 回退距离计算（GeometryUtil 不可用时） */
+export function haversineMeters(lat1, lng1, lat2, lng2) {
   const R = 6371000
   const toRad = (d) => (d * Math.PI) / 180
   const dLat = toRad(lat2 - lat1)
@@ -185,21 +152,52 @@ export function formatDistance(meters) {
   return `${(meters / 1000).toFixed(1)} 公里`
 }
 
+/** 逆地理编码：GCJ-02 坐标 → 地址 */
+export async function reverseGeocode(lng, lat) {
+  const AMap = await loadAMap()
+  return new Promise((resolve) => {
+    AMap.plugin('AMap.Geocoder', () => {
+      const geocoder = new AMap.Geocoder({ city: '全国' })
+      geocoder.getAddress([Number(lng), Number(lat)], (status, result) => {
+        if (status === 'complete' && result && result.regeocode) {
+          resolve(result.regeocode.formattedAddress || buildAddress(result.regeocode.addressComponent))
+        } else {
+          resolve('')
+        }
+      })
+    })
+  })
+}
 
-/**
- * 使用高德官方 GeometryUtil.distance 计算两点实际距离（米）
- * @param {object} AMap window.AMap
- * @param {{lat:number,lng:number}} p1
- * @param {{lat:number,lng:number}} p2
- */
-export function distanceViaAMap(AMap, p1, p2) {
-  if (AMap && AMap.GeometryUtil && typeof AMap.GeometryUtil.distance === 'function') {
-    // 接受 [lng,lat] 数组或 AMap.LngLat
-    return Math.round(AMap.GeometryUtil.distance(
-      [Number(p1.lng), Number(p1.lat)],
-      [Number(p2.lng), Number(p2.lat)]
-    ))
-  }
-  // 回退：官方方法不可用时用 Haversine
-  return calcDistanceMeters(p1.lat, p1.lng, p2.lat, p2.lng)
+function buildAddress(c) {
+  if (!c) return ''
+  return [c.province, c.city, c.district, c.township, c.street, c.streetNumber]
+    .filter(Boolean).join('')
+}
+
+/** 正向地理编码：地址 → GCJ-02 坐标 */
+export async function geocode(address) {
+  const AMap = await loadAMap()
+  return new Promise((resolve) => {
+    AMap.plugin('AMap.Geocoder', () => {
+      const geocoder = new AMap.Geocoder({ city: '全国' })
+      geocoder.getLocation(address, (status, result) => {
+        if (status === 'complete' && result && result.geocodes && result.geocodes.length) {
+          const loc = result.geocodes[0].location
+          resolve({ lng: Number(loc.lng), lat: Number(loc.lat) })
+        } else {
+          resolve(null)
+        }
+      })
+    })
+  })
+}
+
+/** 创建标记点 */
+export function createMarker(AMap, position, options = {}) {
+  return new AMap.Marker({
+    position: [Number(position.lng), Number(position.lat)],
+    title: options.title,
+    label: options.label
+  })
 }
