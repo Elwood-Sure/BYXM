@@ -49,9 +49,12 @@
           <div v-if="hasCoord" class="map-block">
             <div class="map-block-head">
               <span>救助站位置</span>
-              <van-button size="mini" plain type="primary" :loading="locating" @click="calcMyDistance">
-                查看距我多远
-              </van-button>
+              <div class="map-actions">
+                <van-button size="mini" plain type="default" @click="recenterMap">回到救助点</van-button>
+                <van-button size="mini" plain type="primary" :loading="locating" @click="calcMyDistance">
+                  查看距我多远
+                </van-button>
+              </div>
             </div>
             <div class="map-stage">
               <div ref="mapRef" class="map-canvas"></div>
@@ -284,6 +287,14 @@ let userMarker = null
 let routeLine = null
 const locating = ref(false)
 
+function recenterMap() {
+  const a = animal.value
+  if (!a || !mapInstance) return
+  const center = [Number(a.lng), Number(a.lat)]
+  if (mapInstance.setCenter) mapInstance.setCenter(center)
+  if (mapInstance.setZoom) mapInstance.setZoom(15)
+}
+
 async function calcMyDistance() {
   const a = animal.value
   if (!a || !hasCoord.value) {
@@ -418,7 +429,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .detail-container {
-  padding-bottom: 80px;
+  padding-bottom: 120px;
 }
 .detail-swipe {
   height: 300px;
@@ -458,6 +469,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 12px;
+  z-index: 200;
 }
 .action-btn {
   display: flex;
@@ -475,6 +487,11 @@ onBeforeUnmount(() => {
 }
 .map-block {
   margin: 8px 12px 4px;
+}
+.map-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
 }
 .map-block-head {
   display: flex;
@@ -547,7 +564,7 @@ onBeforeUnmount(() => {
   text-align: center;
 }
 
-.page { background: var(--bg); padding-bottom: 80px; }
+.page { background: var(--bg); padding-bottom: 120px; }
 .detail-container { background: transparent; }
 .detail-swipe { border-radius: 0 0 20px 20px; overflow: hidden; }
 .detail-section, :deep(.van-cell-group) {
@@ -560,7 +577,7 @@ onBeforeUnmount(() => {
 .animal-name { color: var(--text); font-size: 20px; }
 .description-text { color: var(--text-2); line-height: 1.7; }
 .action-footer {
-  position: fixed; left: 0; right: 0; bottom: 0;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 200;
   background: rgba(255,255,255,0.96);
   box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
   padding: 10px 16px 18px;
@@ -578,6 +595,11 @@ onBeforeUnmount(() => {
 
 .map-block {
   margin: 8px 12px 4px;
+}
+.map-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
 }
 .map-block-head {
   display: flex;
@@ -597,7 +619,7 @@ onBeforeUnmount(() => {
 .map-canvas {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 1;
   width: 100%;
   height: 220px;
 }
