@@ -32,8 +32,7 @@
           </el-descriptions-item>
         </el-descriptions>
         <div class="profile-actions">
-          <el-button type="primary" @click="$router.push('/favorites')">我的收藏</el-button>
-          <el-button type="primary" @click="editVisible = true">编辑资料</el-button>
+                    <el-button type="primary" @click="editVisible = true">编辑资料</el-button>
           <el-button type="primary" @click="$router.push('/profile/password')">修改密码</el-button>
           <el-button type="primary" @click="$router.push('/settings')">
             <el-icon><Setting /></el-icon>

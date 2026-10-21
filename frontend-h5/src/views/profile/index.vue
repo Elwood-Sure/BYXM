@@ -12,7 +12,6 @@
     <!-- 功能菜单 -->
     <van-cell-group inset class="menu-group">
       <van-cell title="消息通知" icon="bell-o" is-link to="/messages" />
-      <van-cell title="我的收藏" is-link to="/favorites" />
       <van-cell title="我的申请" is-link to="/profile/adoptions" />
       <van-cell title="我的救助" is-link to="/profile/rescues" />
       <van-cell title="个人信息" is-link to="/profile/edit" />

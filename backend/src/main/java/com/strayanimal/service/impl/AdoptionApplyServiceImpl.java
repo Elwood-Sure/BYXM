@@ -317,6 +317,12 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
         if (!ok) {
             throw new BusinessException(ErrorCode.BIZ_CONFLICT, "当前状态无法签署协议（需家访通过）");
         }
+        try {
+            messageService.sendMessage(apply.getUserId(), "领养协议已签署",
+                    "请按约定时间与救助站联系接宠。", "ADOPTION", id, "ADOPTION_APPLY");
+        } catch (Exception e) {
+            log.warn("发送签署消息失败: id={}", id, e);
+        }
     }
 
     @Override
@@ -329,6 +335,12 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
                 .set(AdoptionApply::getPickTime, LocalDateTime.now()));
         if (!ok) {
             throw new BusinessException(ErrorCode.BIZ_CONFLICT, "当前状态无法确认接宠");
+        }
+        try {
+            messageService.sendMessage(getById(id).getUserId(), "已确认接宠",
+                    "领养流程进入回访阶段，欢迎分享宠物近照。", "ADOPTION", id, "ADOPTION_APPLY");
+        } catch (Exception e) {
+            log.warn("发送接宠消息失败: id={}", id, e);
         }
     }
 

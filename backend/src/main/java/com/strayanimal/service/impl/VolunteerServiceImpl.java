@@ -8,7 +8,9 @@ import com.strayanimal.entity.VolunteerApply;
 import com.strayanimal.exception.BusinessException;
 import com.strayanimal.mapper.VolunteerApplyMapper;
 import com.strayanimal.security.SecurityUtil;
+import com.strayanimal.service.MessageService;
 import com.strayanimal.service.VolunteerService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,8 +19,11 @@ import java.time.LocalDateTime;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class VolunteerServiceImpl extends ServiceImpl<VolunteerApplyMapper, VolunteerApply>
         implements VolunteerService {
+
+    private final MessageService messageService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -71,6 +76,14 @@ public class VolunteerServiceImpl extends ServiceImpl<VolunteerApplyMapper, Volu
                 .set(VolunteerApply::getReviewTime, LocalDateTime.now()));
         if (!ok) {
             throw new BusinessException(ErrorCode.BIZ_CONFLICT, "该报名已处理");
+        }
+        try {
+            String title = "志愿者报名审核结果";
+            String content = "您的志愿者报名审核结果：" + status
+                    + (comment != null && !comment.isBlank() ? "。备注：" + comment : "");
+            messageService.sendMessage(apply.getUserId(), title, content, "SYSTEM", id, "VOLUNTEER");
+        } catch (Exception e) {
+            log.warn("发送志愿者审核消息失败: id={}", id, e);
         }
     }
 }

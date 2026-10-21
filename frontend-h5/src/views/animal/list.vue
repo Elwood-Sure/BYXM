@@ -113,6 +113,7 @@
         </div>
       </div>
     </van-popup>
+    <van-back-top bottom="80" right="16" />
   </div>
 </template>
 

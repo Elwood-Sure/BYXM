@@ -36,6 +36,7 @@
         </van-cell>
       </van-cell-group>
     </van-list>
+    <van-back-top bottom="80" right="16" />
   </div>
 </template>
 
@@ -73,9 +74,9 @@ async function fetchList() {
   try {
     const res = await request.get('/api/adoption/my', { params: { page: 1, size } })
     if (res.code === 200) {
-      records.value = res.data.records || []
+      records.value = (res.data && res.data.records) || []
       page.value = 1
-      total.value = res.data.total || 0
+      total.value = (res.data && res.data.total) || 0
       finished.value = records.value.length >= total.value
     }
   } catch {
@@ -91,9 +92,9 @@ async function loadMore() {
     const next = page.value + 1
     const res = await request.get('/api/adoption/my', { params: { page: next, size } })
     if (res.code === 200) {
-      records.value = [...records.value, ...(res.data.records || [])]
+      records.value = [...records.value, ...((res.data && res.data.records) || [])]
       page.value = next
-      finished.value = records.value.length >= (res.data.total || 0)
+      finished.value = records.value.length >= ((res.data && res.data.total) || 0)
     }
   } catch {
     showToast('加载失败')
