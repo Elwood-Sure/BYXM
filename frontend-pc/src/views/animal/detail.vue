@@ -82,6 +82,7 @@
               <div class="info-item"><span>性别</span>{{ animal.gender || '未知' }}</div>
               <div class="info-item"><span>体型</span>{{ animal.size || '未知' }}</div>
               <div class="info-item"><span>所在地</span>{{ animal.shelterLocation || '未知' }}</div>
+          <div class="info-item"><span>坐标</span>{{ animal.lng }}, {{ animal.lat }}</div>
             </div>
           </div>
         </div>
@@ -102,6 +103,9 @@
               </el-tag>
             </el-descriptions-item>
             <el-descriptions-item label="所在地">{{ animal.shelterLocation || '未知' }}</el-descriptions-item>
+        <el-descriptions-item label="坐标" :span="2">
+          {{ animal.lng }}, {{ animal.lat }}
+        </el-descriptions-item>
           </el-descriptions>
         </el-card>
 

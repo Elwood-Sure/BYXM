@@ -43,6 +43,7 @@
           <van-cell title="疫苗" :value="animal.vaccinated === '是' ? '已完成' : '未完成'" />
           <van-cell title="绝育" :value="animal.sterilized === '是' ? '已完成' : '未完成'" />
           <van-cell title="所在地" :value="animal.shelterLocation || '未知'" />
+          <van-cell title="坐标" :value="`${animal.lng}, ${animal.lat}`" />
           <van-cell v-if="distanceText" title="距我" :value="distanceText" />
           <!-- 救助站位置地图 -->
           <div v-if="hasCoord" class="map-block">
