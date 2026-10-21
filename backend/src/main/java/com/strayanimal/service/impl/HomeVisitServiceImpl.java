@@ -58,6 +58,7 @@ public class HomeVisitServiceImpl extends ServiceImpl<HomeVisitSignupMapper, Hom
         m.put("visitTime", a.getVisitTime());
         m.put("visitNote", a.getVisitNote());
         m.put("visitStatus", a.getVisitStatus());
+        m.put("status", a.getStatus());
         m.put("assigneeId", a.getVisitAssigneeId());
         Animal animal = a.getAnimalId() != null ? animalMapper.selectById(a.getAnimalId()) : null;
         m.put("animalName", animal != null ? animal.getName() : null);
@@ -180,5 +181,44 @@ public class HomeVisitServiceImpl extends ServiceImpl<HomeVisitSignupMapper, Hom
         return list(new LambdaQueryWrapper<HomeVisitSignup>()
                 .eq(HomeVisitSignup::getApplyId, applyId)
                 .eq(HomeVisitSignup::getStatus, "已报名"));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void submitVisitResult(Long applyId, boolean passed, String note) {
+        Long userId = SecurityUtil.getCurrentUserId();
+        AdoptionApply apply = adoptionApplyMapper.selectById(applyId);
+        if (apply == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "领养申请不存在");
+        }
+        if (!"家访中".equals(apply.getStatus())) {
+            throw new BusinessException(ErrorCode.BIZ_CONFLICT, "当前状态无法录入家访结果");
+        }
+        boolean isAssignee = userId.equals(apply.getVisitAssigneeId());
+        Long cnt = count(new LambdaQueryWrapper<HomeVisitSignup>()
+                .eq(HomeVisitSignup::getApplyId, applyId)
+                .eq(HomeVisitSignup::getUserId, userId)
+                .eq(HomeVisitSignup::getStatus, "已报名"));
+        if (!isAssignee && (cnt == null || cnt == 0)) {
+            throw new BusinessException(ErrorCode.FORBIDDEN, "仅参与本次家访的工作人员可录入结果");
+        }
+        String next = passed ? "家访通过" : "已拒绝";
+        String visitStatus = passed ? "通过" : "不通过";
+        boolean ok = adoptionApplyMapper.update(null, new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<AdoptionApply>()
+                .eq(AdoptionApply::getId, applyId)
+                .eq(AdoptionApply::getStatus, "家访中")
+                .set(AdoptionApply::getStatus, next)
+                .set(AdoptionApply::getVisitStatus, visitStatus)
+                .set(AdoptionApply::getVisitNote, note)) > 0;
+        if (!ok) {
+            throw new BusinessException(ErrorCode.BIZ_CONFLICT, "状态已变更，请刷新后重试");
+        }
+        try {
+            messageService.sendMessage(apply.getUserId(), passed ? "家访通过" : "家访未通过",
+                    passed ? "恭喜！家访通过，请继续完成协议签署。" : ("很遗憾，家访未通过。" + (note != null && !note.isBlank() ? "原因：" + note : "")),
+                    "ADOPTION", applyId, "ADOPTION_APPLY");
+        } catch (Exception e) {
+            log.warn("发送家访结果消息失败: applyId={}", applyId, e);
+        }
     }
 }

@@ -16,9 +16,13 @@
             <template #default="{ row }">{{ fmtTime(row.visitTime) }}</template>
           </el-table-column>
           <el-table-column prop="address" label="地址" />
-          <el-table-column label="角色" width="100">
+          <el-table-column label="操作" width="180">
             <template #default="{ row }">
-              <el-tag v-if="row._role === '主责'" type="primary">主责</el-tag>
+              <template v-if="canReport(row)">
+                <el-button size="small" type="success" @click="onResult(row, true)">家访通过</el-button>
+                <el-button size="small" type="danger" @click="onResult(row, false)">不通过</el-button>
+              </template>
+              <el-tag v-else-if="row._role === '主责'" type="primary">主责</el-tag>
               <el-tag v-else type="success">已报名</el-tag>
             </template>
           </el-table-column>
@@ -63,6 +67,24 @@ const myRows = computed(() => [
   ...myAssigned.value.map((x) => ({ ...x, _role: '主责' })),
   ...myJoined.value.map((x) => ({ ...x, _role: '报名' }))
 ])
+
+function canReport(item) {
+  return item.status === '家访中'
+}
+
+async function onResult(row, passed) {
+  let note = ''
+  if (!passed) {
+    note = window.prompt('请填写不通过原因（可选）') || ''
+  }
+  try {
+    const res = await request.post(`/api/home-visits/${row.applyId}/result`, { passed, note })
+    if (res.code === 200) {
+      ElMessage.success(passed ? '已提交：家访通过' : '已提交：家访不通过')
+      load()
+    }
+  } catch (e) {}
+}
 
 function fmtTime(t) {
   if (!t) return '时间待定'

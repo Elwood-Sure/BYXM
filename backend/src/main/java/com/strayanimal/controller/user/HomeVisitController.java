@@ -46,4 +46,14 @@ public class HomeVisitController {
         homeVisitService.cancelSignup(applyId);
         return Result.ok();
     }
+
+    @Operation(summary = "录入家访结果（参与人）")
+    @PostMapping("/{applyId}/result")
+    public Result<Void> result(@PathVariable Long applyId,
+                               @RequestBody java.util.Map<String, Object> body) {
+        boolean passed = Boolean.TRUE.equals(body.get("passed"));
+        String note = body.get("note") != null ? String.valueOf(body.get("note")) : null;
+        homeVisitService.submitVisitResult(applyId, passed, note);
+        return Result.ok();
+    }
 }

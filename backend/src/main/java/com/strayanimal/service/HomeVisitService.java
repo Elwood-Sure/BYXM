@@ -23,4 +23,7 @@ public interface HomeVisitService extends IService<HomeVisitSignup> {
 
     /** 某次家访的报名名单 */
     List<HomeVisitSignup> listSignups(Long applyId);
+
+    /** 去家访的人录入结果 */
+    void submitVisitResult(Long applyId, boolean passed, String note);
 }
