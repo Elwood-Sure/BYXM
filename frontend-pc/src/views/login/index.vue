@@ -101,6 +101,20 @@ async function handleLogin() {
       captchaCode: form.captchaCode
     })
     ElMessage.success('登录成功')
+    const role = userStore.userInfo?.role || ''
+    if (role === 'ADMIN' || role === 'SUPER_ADMIN') {
+      // 同域：写入 admin 端 token key 后进入管理后台
+      try {
+        localStorage.setItem('stray_animal_token_admin', userStore.token)
+      } catch (e) {
+        // ignore
+      }
+      const adminUrl = import.meta.env.DEV ? 'http://localhost:5175/' : '/admin/'
+      window.location.href = import.meta.env.DEV
+        ? `${adminUrl}?token=${encodeURIComponent(userStore.token)}`
+        : adminUrl
+      return
+    }
     const redirect = route.query.redirect || '/'
     router.push(redirect)
   } catch (error) {

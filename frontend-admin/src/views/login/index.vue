@@ -29,12 +29,13 @@
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/stores/user'
 import { getCaptchaApi } from '@/api/admin'
 
 const router = useRouter()
+const route = useRoute()
 const userStore = useUserStore()
 const formRef = ref(null)
 const loading = ref(false)
@@ -81,7 +82,9 @@ const handleLogin = async () => {
       })
       if (res && res.code === 200) {
         ElMessage.success('登录成功')
-        router.push('/admin/dashboard')
+        // 优先回到登录前的受保护页，否则进仪表盘
+        const redirect = route.query.redirect
+        router.push(typeof redirect === 'string' && redirect.startsWith('/admin') ? redirect : { name: 'Dashboard' })
       } else {
         ElMessage.error(res?.message || '登录失败')
         loadCaptcha()

@@ -108,8 +108,16 @@ function goBrowse() {
   window.open(url, '_blank')
 }
 
-// 登录后角色分流跳转（开发跨端口带 token；生产同域自动共享）
+// 登录后角色分流跳转（开发跨端口带 token；生产同域共享 localStorage）
 function redirectWithToken(target, role) {
+  // 同域部署：管理员会话写入 admin 端专用 key，跳转 /admin/ 后可直接进入
+  if (role === 'ADMIN' || role === 'SUPER_ADMIN') {
+    try {
+      localStorage.setItem('stray_animal_token_admin', token)
+    } catch (e) {
+      // localStorage 不可用时仍走 URL token
+    }
+  }
   const base = import.meta.env.PROD
     ? target
     : `${target}?token=${encodeURIComponent(token)}${role ? `&role=${role}` : ''}`
