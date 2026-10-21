@@ -28,6 +28,10 @@
             <el-image
               v-if="imageList.length > 0"
               :src="imageList[0]"
+              :preview-src-list="imageList"
+              :initial-index="0"
+              fit="cover"
+              :preview-teleported="true"
               fit="cover"
               class="detail-main-image"
             >
@@ -43,6 +47,9 @@
             <div class="thumb-list" v-if="imageList.length > 1">
               <el-image
                 v-for="(img, idx) in imageList"
+                :preview-src-list="imageList"
+                :initial-index="idx"
+                :preview-teleported="true"
                 :key="idx"
                 :src="img"
                 fit="cover"

@@ -22,7 +22,7 @@
     <div v-else-if="animal" class="detail-container">
       <!-- 图片轮播 -->
       <van-swipe v-if="imageList.length > 0" :autoplay="0" indicator-color="#2f6b4f" class="detail-swipe">
-        <van-swipe-item v-for="(img, idx) in imageList" :key="idx">
+        <van-swipe-item v-for="(img, idx) in imageList" :key="idx" @click="onPreview(idx)">
           <van-image :src="img" width="100%" height="300" fit="cover" />
         </van-swipe-item>
       </van-swipe>
@@ -132,7 +132,7 @@ import { getToken } from '@/utils/auth'
 import request from '@/api/request'
 import { loadAMap, isValidCoord, getBrowserPositionGCJ02, formatDistance, distanceViaAMap, drivingDistanceViaAMap, staticMapUrl, reverseGeocode } from '@/utils/amap'
 import { useFavoriteStore } from '@/stores/favorite'
-import { showToast } from 'vant'
+import { showToast, showImagePreview } from 'vant'
 import { assetUrl } from '@/utils/assetUrl'
 
 const route = useRoute()
@@ -158,6 +158,15 @@ const hasCoord = computed(() => {
   const a = animal.value
   return !!(a && isValidCoord(a.lng, a.lat))
 })
+
+function onPreview(idx) {
+  if (!imageList.value.length) return
+  showImagePreview({
+    images: imageList.value,
+    startPosition: idx || 0,
+    closeable: true
+  })
+}
 
 const imageList = computed(() => {
   if (!animal.value?.imageUrls) return []
