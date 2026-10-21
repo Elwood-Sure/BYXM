@@ -17,6 +17,7 @@
  */
 
 const AMAP_KEY = import.meta.env.VITE_AMAP_KEY || ''
+const AMAP_WEB_KEY = import.meta.env.VITE_AMAP_WEBSERVICE_KEY || AMAP_KEY
 const SECURITY_JS_CODE = import.meta.env.VITE_AMAP_SECURITY_CODE || ''
 
 let mapPromise = null
@@ -242,7 +243,7 @@ export function drivingDistanceViaAMap(AMap, origin, dest) {
 
 
 export function staticMapUrl(lng, lat, opts = {}) {
-  const key = AMAP_KEY
+  const key = AMAP_WEB_KEY
   const size = opts.size || '640*360'
   const zoom = opts.zoom || 14
   const markers = `mid,0xFF2D6B,${lng},${lat}`
