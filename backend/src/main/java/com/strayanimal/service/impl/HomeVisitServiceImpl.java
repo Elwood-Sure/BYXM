@@ -9,10 +9,12 @@ import com.strayanimal.common.constant.ErrorCode;
 import com.strayanimal.entity.AdoptionApply;
 import com.strayanimal.entity.Animal;
 import com.strayanimal.entity.HomeVisitSignup;
+import com.strayanimal.entity.HomeVisitVote;
 import com.strayanimal.entity.VolunteerApply;
 import com.strayanimal.mapper.AdoptionApplyMapper;
 import com.strayanimal.mapper.AnimalMapper;
 import com.strayanimal.mapper.HomeVisitSignupMapper;
+import com.strayanimal.mapper.HomeVisitVoteMapper;
 import com.strayanimal.mapper.VolunteerApplyMapper;
 import com.strayanimal.security.SecurityUtil;
 import com.strayanimal.service.HomeVisitService;
@@ -36,6 +38,7 @@ public class HomeVisitServiceImpl extends ServiceImpl<HomeVisitSignupMapper, Hom
     private final AnimalMapper animalMapper;
     private final VolunteerApplyMapper volunteerApplyMapper;
     private final MessageService messageService;
+    private final HomeVisitVoteMapper homeVisitVoteMapper;
 
     private void requireStaff() {
         Long userId = SecurityUtil.getCurrentUserId();
@@ -195,30 +198,98 @@ public class HomeVisitServiceImpl extends ServiceImpl<HomeVisitSignupMapper, Hom
             throw new BusinessException(ErrorCode.BIZ_CONFLICT, "当前状态无法录入家访结果");
         }
         boolean isAssignee = userId.equals(apply.getVisitAssigneeId());
-        Long cnt = count(new LambdaQueryWrapper<HomeVisitSignup>()
+        List<HomeVisitSignup> signups = list(new LambdaQueryWrapper<HomeVisitSignup>()
                 .eq(HomeVisitSignup::getApplyId, applyId)
-                .eq(HomeVisitSignup::getUserId, userId)
                 .eq(HomeVisitSignup::getStatus, "已报名"));
-        if (!isAssignee && (cnt == null || cnt == 0)) {
-            throw new BusinessException(ErrorCode.FORBIDDEN, "仅参与本次家访的工作人员可录入结果");
+        boolean joined = signups.stream().anyMatch(s -> userId.equals(s.getUserId()));
+        if (!isAssignee && !joined) {
+            throw new BusinessException(ErrorCode.FORBIDDEN, "仅参与本次家访的工作人员可投票");
         }
-        String next = passed ? "家访通过" : "已拒绝";
-        String visitStatus = passed ? "通过" : "不通过";
-        boolean ok = adoptionApplyMapper.update(null, new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<AdoptionApply>()
-                .eq(AdoptionApply::getId, applyId)
-                .eq(AdoptionApply::getStatus, "家访中")
-                .set(AdoptionApply::getStatus, next)
-                .set(AdoptionApply::getVisitStatus, visitStatus)
-                .set(AdoptionApply::getVisitNote, note)) > 0;
-        if (!ok) {
-            throw new BusinessException(ErrorCode.BIZ_CONFLICT, "状态已变更，请刷新后重试");
+
+        // 一人一票，可改票
+        HomeVisitVote exist = homeVisitVoteMapper.selectOne(new LambdaQueryWrapper<HomeVisitVote>()
+                .eq(HomeVisitVote::getApplyId, applyId)
+                .eq(HomeVisitVote::getUserId, userId)
+                .last("LIMIT 1"));
+        if (exist != null) {
+            exist.setPassed(passed ? 1 : 0);
+            exist.setNote(note);
+            homeVisitVoteMapper.updateById(exist);
+        } else {
+            HomeVisitVote vote = new HomeVisitVote();
+            vote.setApplyId(applyId);
+            vote.setUserId(userId);
+            vote.setPassed(passed ? 1 : 0);
+            vote.setNote(note);
+            homeVisitVoteMapper.insert(vote);
         }
-        try {
-            messageService.sendMessage(apply.getUserId(), passed ? "家访通过" : "家访未通过",
-                    passed ? "恭喜！家访通过，请继续完成协议签署。" : ("很遗憾，家访未通过。" + (note != null && !note.isBlank() ? "原因：" + note : "")),
-                    "ADOPTION", applyId, "ADOPTION_APPLY");
-        } catch (Exception e) {
-            log.warn("发送家访结果消息失败: applyId={}", applyId, e);
+
+        // 预期投票人：主责 + 已报名（去重）
+        java.util.Set<Long> expected = new java.util.LinkedHashSet<>();
+        if (apply.getVisitAssigneeId() != null) {
+            expected.add(apply.getVisitAssigneeId());
+        }
+        for (HomeVisitSignup s : signups) {
+            expected.add(s.getUserId());
+        }
+        if (expected.isEmpty()) {
+            expected.add(userId);
+        }
+
+        List<HomeVisitVote> votes = homeVisitVoteMapper.selectList(new LambdaQueryWrapper<HomeVisitVote>()
+                .eq(HomeVisitVote::getApplyId, applyId));
+        long yes = votes.stream().filter(v -> Integer.valueOf(1).equals(v.getPassed())).count();
+        long no = votes.stream().filter(v -> Integer.valueOf(0).equals(v.getPassed())).count();
+        int total = expected.size();
+        int voted = (int) votes.stream().filter(v -> expected.contains(v.getUserId())).count();
+
+        // 多数决：通过票 > 总人数/2 → 通过；不通过票 >= 总人数/2 → 不通过
+        boolean decided = false;
+        String next = null;
+        String visitStatus = null;
+        String userTitle = null;
+        String userContent = null;
+
+        if (yes * 2 > total) {
+            decided = true;
+            next = "家访通过";
+            visitStatus = "通过";
+            userTitle = "家访通过";
+            userContent = "恭喜！家访多数通过，请继续完成协议签署。";
+        } else if (no * 2 > total) {
+            decided = true;
+            next = "已拒绝";
+            visitStatus = "不通过";
+            userTitle = "家访未通过";
+            userContent = "很遗憾，家访未通过。" + (note != null && !note.isBlank() ? "意见：" + note : "");
+        } else if (voted >= total && yes == no) {
+            // 平票 → 交管理员裁决，状态保持家访中
+            try {
+                messageService.sendMessage(1L, "家访投票平票，待裁决",
+                        "领养申请#" + applyId + " 家访投票 " + yes + ":" + no + " 平票，请管理端裁决。",
+                        "ADOPTION", applyId, "ADOPTION_APPLY");
+            } catch (Exception e) {
+                log.warn("发送平票通知失败: applyId={}", applyId, e);
+            }
+        }
+
+        if (decided) {
+            boolean ok = adoptionApplyMapper.update(null,
+                    new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<AdoptionApply>()
+                            .eq(AdoptionApply::getId, applyId)
+                            .eq(AdoptionApply::getStatus, "家访中")
+                            .set(AdoptionApply::getStatus, next)
+                            .set(AdoptionApply::getVisitStatus, visitStatus)) > 0;
+            if (ok) {
+                try {
+                    messageService.sendMessage(apply.getUserId(), userTitle, userContent,
+                            "ADOPTION", applyId, "ADOPTION_APPLY");
+                } catch (Exception e) {
+                    log.warn("发送家访结果消息失败: applyId={}", applyId, e);
+                }
+            }
+        } else {
+            log.info("家访投票未决: applyId={} yes={} no={} voted={}/{}", applyId, yes, no, voted, total);
         }
     }
 }

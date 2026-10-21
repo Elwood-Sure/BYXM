@@ -15,7 +15,7 @@
               <template #value>
                 <template v-if="canReport(item)">
                   <van-button size="mini" type="success" @click.stop="onResult(item, true)">通过</van-button>
-                  <van-button size="mini" type="danger" style="margin-left:4px" @click.stop="onResult(item, false)">不通过</van-button>
+                  <van-button size="mini" type="danger" style="margin-left:4px" @click.stop="onResult(item, false)">投不通过</van-button>
                 </template>
                 <van-tag v-else type="primary">主责</van-tag>
               </template>
@@ -29,7 +29,7 @@
               <template #value>
                 <template v-if="canReport(item)">
                   <van-button size="mini" type="success" @click.stop="onResult(item, true)">通过</van-button>
-                  <van-button size="mini" type="danger" style="margin-left:4px" @click.stop="onResult(item, false)">不通过</van-button>
+                  <van-button size="mini" type="danger" style="margin-left:4px" @click.stop="onResult(item, false)">投不通过</van-button>
                 </template>
                 <van-tag v-else type="success">已报名</van-tag>
               </template>
@@ -97,7 +97,7 @@ async function onResult(item, passed) {
   try {
     const res = await request.post(`/api/home-visits/${item.applyId}/result`, { passed, note })
     if (res.code === 200) {
-      showToast(passed ? '已提交：家访通过' : '已提交：家访不通过')
+      showToast(passed ? '已投票：通过' : '已投票：不通过')
       load()
     }
   } catch (e) {}

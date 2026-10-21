@@ -65,7 +65,8 @@
             <el-button v-if="row.status === '待审核'" size="small" type="success" @click="handleReview(row, '审核通过')">通过</el-button>
             <el-button v-if="row.status === '待审核'" size="small" type="danger" @click="handleReview(row, '已拒绝')">拒绝</el-button>
             <el-button v-if="row.status === '审核通过'" size="small" type="primary" @click="handleVisit(row)">发布家访任务</el-button>
-            <el-button v-if="row.status === '家访中'" size="small" type="info" disabled>家访中</el-button>
+            <el-button v-if="row.status === '家访中'" size="small" type="success" @click="handleVisitResult(row, true)">家访通过</el-button>
+            <el-button v-if="row.status === '家访中'" size="small" type="danger" @click="handleVisitResult(row, false)">家访不通过</el-button>
             <el-button v-if="row.status === '已签署协议'" size="small" type="warning" @click="handlePickup(row)">确认接宠</el-button>
             <el-button v-if="row.status === '已接宠' || row.status === '回访中'" size="small" type="success" @click="handleComplete(row)">完成领养</el-button>
           </template>

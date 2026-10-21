@@ -19,8 +19,8 @@
           <el-table-column label="操作" width="180">
             <template #default="{ row }">
               <template v-if="canReport(row)">
-                <el-button size="small" type="success" @click="onResult(row, true)">家访通过</el-button>
-                <el-button size="small" type="danger" @click="onResult(row, false)">不通过</el-button>
+                <el-button size="small" type="success" @click="onResult(row, true)">投通过</el-button>
+                <el-button size="small" type="danger" @click="onResult(row, false)">投不通过</el-button>
               </template>
               <el-tag v-else-if="row._role === '主责'" type="primary">主责</el-tag>
               <el-tag v-else type="success">已报名</el-tag>
@@ -80,7 +80,7 @@ async function onResult(row, passed) {
   try {
     const res = await request.post(`/api/home-visits/${row.applyId}/result`, { passed, note })
     if (res.code === 200) {
-      ElMessage.success(passed ? '已提交：家访通过' : '已提交：家访不通过')
+      ElMessage.success(passed ? '已投票：通过' : '已投票：不通过')
       load()
     }
   } catch (e) {}
