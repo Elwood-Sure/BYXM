@@ -127,7 +127,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { getAnimalDetailApi } from '@/api/animal'
 import { getToken } from '@/utils/auth'
 import request from '@/api/request'
-import { loadAMap, createMap, isValidCoord, getBrowserPositionGCJ02, formatDistance, distanceViaAMap, drivingDistanceViaAMap, staticMapUrl } from '@/utils/amap'
+import { loadAMap, isValidCoord, getBrowserPositionGCJ02, formatDistance, distanceViaAMap, drivingDistanceViaAMap, staticMapUrl, reverseGeocode } from '@/utils/amap'
 import { useFavoriteStore } from '@/stores/favorite'
 import { showToast } from 'vant'
 import { assetUrl } from '@/utils/assetUrl'
@@ -278,6 +278,10 @@ async function handleFavorite() {
 }
 
 const distanceText = ref('')
+const myPos = ref(null)
+const myAddress = ref('')
+let userMarker = null
+let routeLine = null
 const locating = ref(false)
 
 async function calcMyDistance() {
@@ -288,13 +292,61 @@ async function calcMyDistance() {
   }
   locating.value = true
   try {
+    // 1. 浏览器定位并纠偏为 GCJ-02
     const me = await getBrowserPositionGCJ02()
+    myPos.value = me
     const AMap = window.AMap || await loadAMap()
+
+    // 2. 确保地图已初始化
+    if (!mapInstance) {
+      await initPositionMap()
+    }
+    if (mapInstance) {
+      // 用户位置标记
+      if (userMarker) {
+        mapInstance.remove(userMarker)
+        userMarker = null
+      }
+      userMarker = new AMap.Marker({
+        position: [Number(me.lng), Number(me.lat)],
+        title: '我的位置'
+      })
+      mapInstance.add(userMarker)
+
+      // 连线：我 -> 救助点
+      if (routeLine) {
+        mapInstance.remove(routeLine)
+        routeLine = null
+      }
+      routeLine = new AMap.Polyline({
+        path: [
+          [Number(me.lng), Number(me.lat)],
+          [Number(a.lng), Number(a.lat)]
+        ],
+        strokeColor: '#2f6b4f',
+        strokeWeight: 4,
+        strokeOpacity: 0.85
+      })
+      mapInstance.add(routeLine)
+
+      // 视野包含两点
+      if (mapInstance.setFitView) {
+        mapInstance.setFitView([userMarker], false, [40, 40, 40, 40])
+      }
+    }
+
+    // 3. 逆地理编码（我的位置地址，可选）
+    try {
+      const addr = await reverseGeocode(me.lng, me.lat)
+      if (addr) myAddress.value = addr
+    } catch (_) { /* 忽略 */ }
+
+    // 4. 官方驾车距离优先
     const driving = await drivingDistanceViaAMap(AMap, me, { lng: a.lng, lat: a.lat })
     const meters = driving != null
       ? driving
       : distanceViaAMap(AMap, me, { lng: a.lng, lat: a.lat })
-    const suffix = driving != null ? '（驾车）' : '（直线）'
+    const suffix = driving != null ? '（驾车路程）' : '（直线距离）'
     distanceText.value = formatDistance(meters) + suffix
   } catch (e) {
     console.error('[amap] 测距失败:', e)
@@ -355,6 +407,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  if (userMarker && mapInstance) mapInstance.remove(userMarker)
+  if (routeLine && mapInstance) mapInstance.remove(routeLine)
   if (mapInstance) {
     mapInstance.destroy()
     mapInstance = null
