@@ -287,12 +287,17 @@ let userMarker = null
 let routeLine = null
 const locating = ref(false)
 
+/**
+ * 回到救助点：使用高德官方 API
+ * - setZoomAndCenter(zoom, center) 一步回到中心+级别
+ * - 备选 setFitView 仅适配救助点标记（若存在用户点则会缩放到两点）
+ * 参考：https://lbs.amap.com/api/javascript-api-v2/guide/map/map
+ */
 function recenterMap() {
   const a = animal.value
   if (!a || !mapInstance) return
   const center = [Number(a.lng), Number(a.lat)]
-  if (mapInstance.setCenter) mapInstance.setCenter(center)
-  if (mapInstance.setZoom) mapInstance.setZoom(15)
+  mapInstance.setZoomAndCenter(15, center)
 }
 
 async function calcMyDistance() {
