@@ -177,6 +177,7 @@ const favoriteLoading = ref(false)
 const mapContainer = ref(null)
 const mapLoading = ref(false)
 const mapError = ref(false)
+const mapReady = ref(false)
 let mapInstance = null
 
 const hasValidCoord = computed(() => {
@@ -321,6 +322,8 @@ watch(hasValidCoord, (val) => {
 
 onMounted(() => {
   fetchDetail()
+  // 数据返回后由 watch 触发；兜底再试一次
+  setTimeout(() => initMap(), 500)
   checkPendingApply()
   checkFavorite()
 })
