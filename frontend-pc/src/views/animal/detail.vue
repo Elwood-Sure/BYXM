@@ -118,11 +118,15 @@
               <el-icon class="is-loading" :size="28"><Loading /></el-icon>
               <span>地图加载中...</span>
             </div>
-            <div v-else-if="mapError" class="map-error">
+            <div v-if="mapError || !hasValidCoord" class="map-error">
               <p>地图加载失败</p>
               <el-button type="primary" size="small" @click="initMap">重试</el-button>
             </div>
-            <div ref="mapContainer" class="map-container"></div>
+            <div ref="mapContainer" class="map-container" />
+        <div class="map-addr">
+          <b>救助站地址：</b>{{ animal.shelterLocation || '未知' }}
+          <template v-if="hasValidCoord"><br /><b>坐标：</b>{{ animal.lng }}, {{ animal.lat }}</template>
+        </div>
           </div>
         </el-card>
 
@@ -268,24 +272,39 @@ async function initMap() {
   mapLoading.value = true
   mapError.value = false
   try {
-    // 确保 DOM 已渲染
-    await nextTick()
     const AMap = await loadAMap()
     const center = [Number(animal.value.lng), Number(animal.value.lat)]
     mapInstance = await createMap(mapContainer.value, {
-      center,
-      zoom: 15
+      zoom: 14,
+      center: center
     })
-    // 添加标记点
-    const marker = createMarker(AMap, center, {
-      label: {
-        content: '救助站位置',
-        direction: 'top'
-      }
+    const marker = new AMap.Marker({
+      position: center,
+      title: animal.value.name
     })
-    marker.setMap(mapInstance)
+    mapInstance.add(marker)
+    if (AMap.Text) {
+      const label = new AMap.Text({
+        text: animal.value.shelterLocation || animal.value.name,
+        anchor: 'center',
+        offset: new AMap.Pixel(0, -28),
+        style: {
+          'background-color': '#2f6b4f',
+          color: '#fff',
+          border: 'none',
+          'font-size': '12px',
+          padding: '2px 8px',
+          'border-radius': '4px'
+        }
+      })
+      mapInstance.add(label)
+    }
+    // 保证容器尺寸后刷新，避免空白
+    setTimeout(() => {
+      if (mapInstance && mapInstance.resize) mapInstance.resize()
+    }, 200)
   } catch (e) {
-    console.error('地图初始化失败:', e)
+    console.error('[amap] 救助站地图加载失败:', e)
     mapError.value = true
   } finally {
     mapLoading.value = false
@@ -449,6 +468,15 @@ onBeforeUnmount(() => {
   gap: 8px;
   z-index: 10;
   border-radius: 4px;
+}
+.map-addr {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: #f6f8f7;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #444;
+  line-height: 1.6;
 }
 .map-error {
   position: absolute;

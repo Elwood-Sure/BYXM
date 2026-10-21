@@ -53,6 +53,7 @@
               </van-button>
             </div>
             <div class="detail-map" ref="mapRef"></div>
+            <p class="map-addr"><b>地址：</b>{{ animal.shelterLocation || '未知' }}</p>
             <p v-if="!distanceText" class="map-tip">点击上方按钮可定位并计算与救助点的距离</p>
           </div>
           <div v-if="hasCoord && mapLoading" class="detail-map-loading">
@@ -380,6 +381,12 @@ onBeforeUnmount(() => {
   font-size: 12px;
   color: var(--text-3);
   margin: 6px 0 0;
+}
+.map-addr {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #666;
+  line-height: 1.6;
 }
 .detail-map {
   height: 200px;
