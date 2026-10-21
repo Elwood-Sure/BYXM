@@ -276,6 +276,33 @@ async function handleFavorite() {
   await favoriteStore.toggleFavorite(animalId)
 }
 
+const distanceText = ref('')
+const locating = ref(false)
+
+async function calcMyDistance() {
+  const a = animal.value
+  if (!a || !hasCoord.value) {
+    showToast('暂无坐标，无法测距')
+    return
+  }
+  locating.value = true
+  try {
+    const me = await getBrowserPositionGCJ02()
+    const AMap = window.AMap || await loadAMap()
+    const driving = await drivingDistanceViaAMap(AMap, me, { lng: a.lng, lat: a.lat })
+    const meters = driving != null
+      ? driving
+      : distanceViaAMap(AMap, me, { lng: a.lng, lat: a.lat })
+    const suffix = driving != null ? '（驾车）' : '（直线）'
+    distanceText.value = formatDistance(meters) + suffix
+  } catch (e) {
+    console.error('[amap] 测距失败:', e)
+    showToast(e.message || '定位失败，请检查定位权限')
+  } finally {
+    locating.value = false
+  }
+}
+
 // 初始化救助站位置地图
 async function initPositionMap() {
   const a = animal.value
