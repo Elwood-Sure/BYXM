@@ -201,3 +201,41 @@ export function createMarker(AMap, position, options = {}) {
     label: options.label
   })
 }
+
+
+/**
+ * 高德官方驾车距离（米）：AMap.Driving 路线规划取 route.distance
+ * 参考：https://lbs.amap.com/api/javascript-api-v2/guide/services/navigation
+ * @param {object} AMap
+ * @param {{lng:number,lat:number}} origin GCJ-02
+ * @param {{lng:number,lat:number}} dest GCJ-02
+ * @returns {Promise<number|null>} 驾车距离（米），失败返回 null
+ */
+export function drivingDistanceViaAMap(AMap, origin, dest) {
+  return new Promise((resolve) => {
+    try {
+      AMap.plugin('AMap.Driving', () => {
+        const driving = new AMap.Driving({
+          policy: AMap.DrivingPolicy.LEAST_TIME,
+          hideMarkers: true
+        })
+        driving.search(
+          [Number(origin.lng), Number(origin.lat)],
+          [Number(dest.lng), Number(dest.lat)],
+          (status, result) => {
+            if (status === 'complete' && result && result.routes && result.routes.length) {
+              // 优先取官方路线 distance（米）
+              resolve(Math.round(result.routes[0].distance))
+            } else {
+              console.error('[amap] 驾车路线失败 status=', status, result)
+              resolve(null)
+            }
+          }
+        )
+      })
+    } catch (e) {
+      console.error('[amap] Driving 异常:', e)
+      resolve(null)
+    }
+  })
+}
