@@ -53,7 +53,7 @@
               </van-button>
             </div>
             <div class="detail-map" ref="mapRef"></div>
-            <img v-if="hasCoord" class="static-map" :src="staticMapImg" alt="救助站位置" />
+            <img v-if="staticMapImg" class="static-map" :src="staticMapImg" alt="救助站位置" />
             <p class="map-addr"><b>地址：</b>{{ animal.shelterLocation || '未知' }}</p>
             <p v-if="!distanceText" class="map-tip">点击上方按钮可定位并计算与救助点的距离</p>
           </div>

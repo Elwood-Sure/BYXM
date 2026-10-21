@@ -124,7 +124,7 @@
             </div>
             <div ref="mapContainer" class="map-container" />
           <img
-            v-if="hasValidCoord"
+            v-if="staticMapImg"
             class="static-map"
             :src="staticMapImg"
             alt="救助站位置"

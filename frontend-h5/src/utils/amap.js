@@ -244,6 +244,9 @@ export function drivingDistanceViaAMap(AMap, origin, dest) {
 
 export function staticMapUrl(lng, lat, opts = {}) {
   const key = AMAP_WEB_KEY
+  if (!key || !import.meta.env.VITE_AMAP_WEBSERVICE_KEY) {
+    return ''
+  }
   const size = opts.size || '640*360'
   const zoom = opts.zoom || 14
   const markers = `mid,0xFF2D6B,${lng},${lat}`
