@@ -53,13 +53,13 @@
                 查看距我多远
               </van-button>
             </div>
-            <div class="detail-map">
-              <div class="mf-bg">
+            <div class="map-stage">
+              <div ref="mapRef" class="map-canvas"></div>
+              <div v-show="!mapReady" class="mf-bg">
                 <div class="mf-pin">📍</div>
                 <div class="mf-label">{{ animal.shelterLocation || '救助站位置' }}</div>
               </div>
-              <div ref="mapRef" class="detail-map-inner" />
-            </div>
+              </div>
             <img v-if="staticMapImg" class="static-map" :src="staticMapImg" alt="救助站位置" />
             <p class="map-addr"><b>地址：</b>{{ animal.shelterLocation || '未知' }}</p>
             <p v-if="!distanceText" class="map-tip">点击上方按钮可定位并计算与救助点的距离</p>
@@ -148,6 +148,7 @@ const isFavorited = computed(() => favoriteStore.favoriteIds.has(Number(animalId
 
 // 地图相关
 const mapRef = ref(null)
+const mapReady = ref(false)
 const mapLoading = ref(false)
 let mapInstance = null
 const hasCoord = computed(() => {
@@ -277,25 +278,37 @@ async function handleFavorite() {
 
 // 初始化救助站位置地图
 async function initPositionMap() {
-  if (!mapRef.value || mapInstance) return
   const a = animal.value
-  if (!a) return
+  if (!a || !hasCoord.value) return
+  // 等待 DOM（v-if 渲染 mapRef）
+  await nextTick()
+  if (!mapRef.value) return
+  if (mapInstance) {
+    mapInstance.destroy()
+    mapInstance = null
+  }
   mapLoading.value = true
+  mapReady.value = false
   try {
     const AMap = await loadAMap()
-    mapInstance = await createMap(mapRef.value, {
-      zoom: 12,
-      center: [Number(a.lng), Number(a.lat)]
+    const lng = Number(a.lng)
+    const lat = Number(a.lat)
+    mapInstance = new AMap.Map(mapRef.value, {
+      zoom: 15,
+      center: [lng, lat],
+      viewMode: '2D',
+      resizeEnable: true
     })
-    const marker = new AMap.Marker({
-      position: [Number(a.lng), Number(a.lat)],
-      title: a.name,
-      label: { content: a.shelterLocation || a.name, direction: 'top', offset: new AMap.Pixel(-14, -4) }
+    mapInstance.add(new AMap.Marker({
+      position: [lng, lat],
+      title: a.name
+    }))
+    requestAnimationFrame(() => {
+      if (mapInstance && mapInstance.resize) mapInstance.resize()
     })
-    mapInstance.add(marker)
-    if (AMap.BezierCurve) { /* noop */ }
+    mapReady.value = true
   } catch (e) {
-    console.error('详情地图加载失败:', e)
+    console.error('[amap] 详情地图加载失败:', e)
   } finally {
     mapLoading.value = false
   }
@@ -404,7 +417,7 @@ onBeforeUnmount(() => {
   color: #666;
   line-height: 1.6;
 }
-.detail-map { position: relative; }
+
 .mf-bg {
   position: absolute; inset: 0;
   background: linear-gradient(160deg, #d8ebe2, #b8d9c8);
@@ -422,7 +435,7 @@ onBeforeUnmount(() => {
   padding: 4px 10px; border-radius: 999px; font-size: 12px;
   white-space: nowrap; max-width: 90%; overflow: hidden;
 }
-.detail-map-inner { position: absolute; inset: 0; border-radius: 8px; }
+
 .detail-map {
   height: 200px;
   margin: 12px 16px;
@@ -476,4 +489,58 @@ onBeforeUnmount(() => {
   font-weight: 700;
 }
 
+
+.map-block {
+  margin: 8px 12px 4px;
+}
+.map-block-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.map-stage {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #e5f5ec;
+}
+.map-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 220px;
+}
+.mf-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(160deg, #d8ebe2, #b8d9c8);
+}
+.mf-pin {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -100%);
+  font-size: 32px;
+}
+.mf-label {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translateX(-50%);
+  background: rgba(47,107,79,0.92);
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  white-space: nowrap;
+  max-width: 90%;
+  overflow: hidden;
+}
 </style>
+
