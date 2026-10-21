@@ -239,3 +239,12 @@ export function drivingDistanceViaAMap(AMap, origin, dest) {
     }
   })
 }
+
+
+export function staticMapUrl(lng, lat, opts = {}) {
+  const key = AMAP_KEY
+  const size = opts.size || '640*360'
+  const zoom = opts.zoom || 14
+  const markers = `mid,0xFF2D6B,${lng},${lat}`
+  return `https://restapi.amap.com/v3/staticmap?location=${lng},${lat}&zoom=${zoom}&size=${size}&markers=${markers}&key=${key}`
+}

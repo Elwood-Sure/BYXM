@@ -201,3 +201,20 @@ export function createMarker(AMap, position, options = {}) {
     label: options.label
   })
 }
+
+
+/**
+ * 高德官方静态地图（Web服务 API staticmaps）
+ * 参考：https://lbs.amap.com/api/webservice/guide/api/staticmaps
+ * location=经度,纬度  zoom 3~18  size 宽*高（最大 1024*1024）
+ */
+export function staticMapUrl(lng, lat, opts = {}) {
+  const key = AMAP_KEY
+  const size = opts.size || '640*360'
+  const zoom = opts.zoom || 14
+  const markers = `mid,0xFF2D6B,${lng},${lat}`
+  return (
+    `https://restapi.amap.com/v3/staticmap?location=${lng},${lat}` +
+    `&zoom=${zoom}&size=${size}&markers=${markers}&key=${key}`
+  )
+}

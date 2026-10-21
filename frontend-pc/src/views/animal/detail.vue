@@ -123,6 +123,12 @@
               <el-button type="primary" size="small" @click="initMap">重试</el-button>
             </div>
             <div ref="mapContainer" class="map-container" />
+          <img
+            v-if="hasValidCoord"
+            class="static-map"
+            :src="staticMapImg"
+            alt="救助站位置"
+          />
         <div class="map-addr">
           <b>救助站地址：</b>{{ animal.shelterLocation || '未知' }}
           <template v-if="hasValidCoord"><br /><b>坐标：</b>{{ animal.lng }}, {{ animal.lat }}</template>
@@ -468,6 +474,14 @@ onBeforeUnmount(() => {
   gap: 8px;
   z-index: 10;
   border-radius: 4px;
+}
+.static-map {
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #e5f5ec;
+  margin-top: 8px;
 }
 .map-addr {
   margin-top: 10px;

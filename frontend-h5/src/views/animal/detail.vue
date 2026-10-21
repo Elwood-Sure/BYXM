@@ -53,6 +53,7 @@
               </van-button>
             </div>
             <div class="detail-map" ref="mapRef"></div>
+            <img v-if="hasCoord" class="static-map" :src="staticMapImg" alt="救助站位置" />
             <p class="map-addr"><b>地址：</b>{{ animal.shelterLocation || '未知' }}</p>
             <p v-if="!distanceText" class="map-tip">点击上方按钮可定位并计算与救助点的距离</p>
           </div>
@@ -119,7 +120,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { getAnimalDetailApi } from '@/api/animal'
 import { getToken } from '@/utils/auth'
 import request from '@/api/request'
-import { loadAMap, createMap, isValidCoord, getBrowserPositionGCJ02, formatDistance, distanceViaAMap, drivingDistanceViaAMap } from '@/utils/amap'
+import { loadAMap, createMap, isValidCoord, getBrowserPositionGCJ02, formatDistance, distanceViaAMap, drivingDistanceViaAMap, staticMapUrl } from '@/utils/amap'
 import { useFavoriteStore } from '@/stores/favorite'
 import { showToast } from 'vant'
 import { assetUrl } from '@/utils/assetUrl'
@@ -381,6 +382,14 @@ onBeforeUnmount(() => {
   font-size: 12px;
   color: var(--text-3);
   margin: 6px 0 0;
+}
+.static-map {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-top: 8px;
+  background: #e5f5ec;
 }
 .map-addr {
   margin: 6px 0 0;
