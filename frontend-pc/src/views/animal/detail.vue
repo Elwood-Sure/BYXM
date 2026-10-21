@@ -112,12 +112,7 @@
 
         <!-- 位置地图 -->
         <el-card class="detail-card" shadow="never" v-if="hasValidCoord">
-          <template #header>
-          <div class="map-head">
-            <h3>救助站位置</h3>
-            <el-button size="small" type="primary" plain :loading="locating" @click="calcMyDistance">查看距我多远</el-button>
-          </div>
-        </template>
+          <template #header><h3>救助站位置</h3></template>
           <div class="map-wrapper">
             <div v-if="mapLoading" class="map-loading">
               <el-icon class="is-loading" :size="28"><Loading /></el-icon>
@@ -127,8 +122,7 @@
               <p>地图加载失败</p>
               <el-button type="primary" size="small" @click="initMap">重试</el-button>
             </div>
-            <div v-if="distanceText" class="distance-tip">距您约 <b>{{ distanceText }}</b></div>
-        <div ref="mapContainer" class="map-container"></div>
+            <div ref="mapContainer" class="map-container"></div>
           </div>
         </el-card>
 
@@ -161,7 +155,7 @@ import request from '@/api/request'
 import { Loading, Picture, Star, StarFilled, Share } from '@element-plus/icons-vue'
 import ShareDialog from '@/components/ShareDialog.vue'
 import { assetUrl } from '@/utils/assetUrl'
-import { loadAMap, createMap, isValidCoord, createMarker, getBrowserPosition, calcDistanceMeters, formatDistance } from '@/utils/amap'
+import { loadAMap, createMap, isValidCoord, createMarker } from '@/utils/amap'
 
 const route = useRoute()
 const router = useRouter()
@@ -430,19 +424,6 @@ onBeforeUnmount(() => {
   text-align: center;
   padding: 100px 0;
   color: #909399;
-}
-.map-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.distance-tip {
-  margin: 8px 0 0;
-  padding: 8px 12px;
-  background: #e5f5ec;
-  border-radius: 8px;
-  color: #2f6b4f;
-  font-size: 14px;
 }
 .map-wrapper {
   position: relative;
