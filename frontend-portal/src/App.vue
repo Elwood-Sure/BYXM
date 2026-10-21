@@ -181,12 +181,12 @@ onBeforeUnmount(() => {
 .logo {
   font-size: 20px;
   font-weight: 700;
-  color: #409eff;
+  color: var(--fx-primary);
 }
 .device-tag {
   font-size: 12px;
-  color: #909399;
-  background: #fff;
+  color: var(--fx-muted);
+  background: var(--fx-card);
   border-radius: 12px;
   padding: 4px 10px;
 }
@@ -197,17 +197,17 @@ onBeforeUnmount(() => {
 }
 .entry-card {
   flex: 1;
-  border: 2px solid #dcdfe6;
-  border-radius: 12px;
-  background: #fff;
+  border: 2px solid var(--fx-line);
+  border-radius: 14px;
+  background: var(--fx-card);
   padding: 20px 12px;
   text-align: center;
   cursor: pointer;
   transition: all 0.2s;
 }
 .entry-card.active {
-  border-color: #409eff;
-  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.15);
+  border-color: var(--fx-primary);
+  box-shadow: 0 6px 18px rgba(47, 107, 79, 0.18);
 }
 .entry-icon {
   font-size: 34px;
@@ -216,10 +216,11 @@ onBeforeUnmount(() => {
   font-size: 16px;
   font-weight: 600;
   margin: 8px 0 4px;
+  color: var(--fx-ink);
 }
 .entry-desc {
   font-size: 12px;
-  color: #909399;
+  color: var(--fx-muted);
 }
 .guest-actions {
   text-align: center;
@@ -228,21 +229,22 @@ onBeforeUnmount(() => {
 .ghost-btn {
   background: none;
   border: none;
-  color: #409eff;
+  color: var(--fx-primary);
   cursor: pointer;
   font-size: 14px;
   text-decoration: underline;
 }
 .login-panel {
-  background: #fff;
-  border-radius: 12px;
+  background: var(--fx-card);
+  border-radius: 16px;
   padding: 24px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 8px 28px rgba(46, 75, 61, 0.12);
 }
 .login-panel h2 {
   font-size: 16px;
   margin-bottom: 16px;
   text-align: center;
+  color: var(--fx-ink);
 }
 .login-form {
   display: flex;
@@ -252,13 +254,16 @@ onBeforeUnmount(() => {
 .field {
   width: 100%;
   padding: 12px;
-  border: 1px solid #dcdfe6;
-  border-radius: 8px;
+  border: 1px solid var(--fx-line);
+  border-radius: 10px;
   font-size: 15px;
+  color: var(--fx-ink);
+  background: #fff;
 }
 .field:focus {
   outline: none;
-  border-color: #409eff;
+  border-color: var(--fx-primary);
+  box-shadow: 0 0 0 3px rgba(47, 107, 79, 0.12);
 }
 .captcha-row {
   display: flex;
@@ -271,9 +276,9 @@ onBeforeUnmount(() => {
 .captcha-img {
   width: 110px;
   height: 44px;
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
-  border: 1px solid #dcdfe6;
+  border: 1px solid var(--fx-line);
   object-fit: cover;
   flex-shrink: 0;
 }
@@ -282,38 +287,42 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  color: #909399;
-  background: #f5f7fa;
+  color: var(--fx-muted);
+  background: var(--fx-primary-soft);
 }
 .primary-btn {
   width: 100%;
   padding: 12px;
-  background: #409eff;
+  background: linear-gradient(135deg, #2f6b4f 0%, #3a7d5e 100%);
   color: #fff;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 16px;
   cursor: pointer;
+  transition: filter 0.2s;
+}
+.primary-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
 }
 .primary-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 .error {
-  color: #f56c6c;
+  color: #c4553d;
   font-size: 13px;
   margin-top: 10px;
   text-align: center;
 }
 .tip {
-  color: #909399;
+  color: var(--fx-muted);
   font-size: 12px;
   margin-top: 12px;
   text-align: center;
 }
 .portal-footer {
   text-align: center;
-  color: #909399;
+  color: var(--fx-muted);
   font-size: 12px;
   margin-top: 28px;
 }
