@@ -73,15 +73,14 @@
             <el-tag :type="animal.status === '待领养' ? 'primary' : 'success'" size="large">
               {{ animal.status }}
             </el-tag>
-            <div class="quick-info">
-              <div class="info-item"><span>种类</span>{{ animal.species || '未知' }}</div>
-              <div class="info-item"><span>品种</span>{{ animal.breed || '未知' }}</div>
-              <div class="info-item"><span>年龄</span>{{ animal.age || '未知' }}</div>
-              <div class="info-item"><span>性别</span>{{ animal.gender || '未知' }}</div>
-              <div class="info-item"><span>体型</span>{{ animal.size || '未知' }}</div>
-              <div class="info-item"><span>所在地</span>{{ animal.shelterLocation || '未知' }}</div>
-          <div class="info-item"><span>坐标</span>{{ animal.lng }}, {{ animal.lat }}</div>
-            </div>
+            <el-descriptions class="quick-info" :column="2" border>
+              <el-descriptions-item label="种类">{{ animal.species || '未知' }}</el-descriptions-item>
+              <el-descriptions-item label="品种">{{ animal.breed || '未知' }}</el-descriptions-item>
+              <el-descriptions-item label="年龄">{{ animal.age || '未知' }}</el-descriptions-item>
+              <el-descriptions-item label="性别">{{ animal.gender || '未知' }}</el-descriptions-item>
+              <el-descriptions-item label="体型">{{ animal.size || '未知' }}</el-descriptions-item>
+              <el-descriptions-item label="所在地">{{ animal.shelterLocation || '未知' }}</el-descriptions-item>
+            </el-descriptions>
           </div>
         </div>
 
@@ -101,9 +100,6 @@
               </el-tag>
             </el-descriptions-item>
             <el-descriptions-item label="所在地">{{ animal.shelterLocation || '未知' }}</el-descriptions-item>
-        <el-descriptions-item label="坐标" :span="2">
-          {{ animal.lng }}, {{ animal.lat }}
-        </el-descriptions-item>
           </el-descriptions>
         </el-card>
 
@@ -128,7 +124,6 @@
           </div>
           <div class="map-addr">
             <b>救助站地址：</b>{{ animal.shelterLocation || '未知' }}
-            <br /><b>坐标：</b>{{ animal.lng }}, {{ animal.lat }}
           </div>
         </el-card>
 
@@ -171,6 +166,25 @@ const animal = ref(null)
 const loading = ref(false)
 const error = ref(false)
 const hasPendingApply = ref(false)
+
+// 分享
+const shareVisible = ref(false)
+const shareUrl = ref('')
+const shareTitle = ref('')
+const shareDesc = ref('')
+
+function handleShare() {
+  if (!animal.value) return
+  shareUrl.value = window.location.href
+  shareTitle.value = `【${animal.value.name}】正在等待领养`
+  shareDesc.value = [
+    animal.value.species,
+    animal.value.breed,
+    animal.value.age,
+    animal.value.gender
+  ].filter(Boolean).join(' · ') + ' — 流浪动物救助领养平台'
+  shareVisible.value = true
+}
 
 // 地图相关
 const mapContainer = ref(null)
@@ -367,18 +381,7 @@ onBeforeUnmount(() => {
   margin-bottom: 12px;
 }
 .quick-info {
-  margin-top: 20px;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-}
-.info-item {
-  font-size: 14px;
-  color: #606266;
-}
-.info-item span {
-  color: #909399;
-  margin-right: 8px;
+  margin-top: 16px;
 }
 .detail-card {
   margin-bottom: 20px;

@@ -35,7 +35,7 @@
           <van-cell title="疫苗" :value="animal.vaccinated === '是' ? '已完成' : '未完成'" />
           <van-cell title="绝育" :value="animal.sterilized === '是' ? '已完成' : '未完成'" />
           <van-cell title="所在地" :value="animal.shelterLocation || '未知'" />
-          <van-cell title="坐标" :value="`${animal.lng}, ${animal.lat}`" />
+    
           <van-cell v-if="distanceText" title="距我" :value="distanceText" />
           <!-- 救助站位置地图 -->
           <div v-if="hasCoord" class="map-block">
@@ -161,16 +161,22 @@ const imageList = computed(() => {
   return animal.value.imageUrls.split(',').filter(Boolean).map(assetUrl)
 })
 
-// 分享选项
 const shareActions = [
+  { name: '复制链接', icon: 'link-o' },
   { name: '微信好友', icon: 'wechat' },
   { name: '朋友圈', icon: 'friends-o' },
-  { name: '复制链接', icon: 'link-o' },
-  { name: '保存图片', icon: 'photo-o' }
+  { name: '微博', icon: 'share-o' },
+  { name: 'QQ', icon: 'service-o' }
 ]
 
 function getShareUrl() {
   return window.location.href
+}
+
+function getShareTitle() {
+  const a = animal.value
+  if (!a) return '流浪动物救助领养平台'
+  return `【${a.name}】正在等待领养 - 流浪动物救助领养平台`
 }
 
 async function copyToClipboard(text) {
@@ -196,30 +202,43 @@ async function copyToClipboard(text) {
 
 async function onShareSelect(action) {
   const url = getShareUrl()
+  const title = getShareTitle()
+  showShare.value = false
+
+  // 支持系统原生分享（手机浏览器/微信内）
+  if (action.name === '微信好友' && navigator.share) {
+    try {
+      await navigator.share({ title, url })
+      return
+    } catch {
+      // 用户取消或不支持，继续走复制
+    }
+  }
+
   switch (action.name) {
     case '复制链接':
-      {
-        const success = await copyToClipboard(url)
-        if (success) {
-          showToast('链接已复制到剪贴板')
-        } else {
-          showToast('复制失败，请手动复制')
-        }
-      }
-      break
     case '微信好友':
-    case '朋友圈':
-    case '保存图片':
-      // 当前环境不支持原生分享，统一复制链接
-      {
-        const success = await copyToClipboard(url)
-        if (success) {
-          showToast('链接已复制到剪贴板')
-        } else {
-          showToast('分享功能暂不支持')
-        }
+    case '朋友圈': {
+      const success = await copyToClipboard(url)
+      if (success) {
+        showToast(action.name === '复制链接' ? '链接已复制到剪贴板' : '链接已复制，请粘贴到' + action.name + '发送')
+      } else {
+        showToast('复制失败，请手动复制')
       }
       break
+    }
+    case '微博': {
+      const u = encodeURIComponent(url)
+      const t = encodeURIComponent(title)
+      window.open(`https://service.weibo.com/share/share.php?url=${u}&title=${t}`, '_blank')
+      break
+    }
+    case 'QQ': {
+      const u = encodeURIComponent(url)
+      const t = encodeURIComponent(title)
+      window.open(`https://connect.qq.com/widget/shareqq/index.html?url=${u}&title=${t}`, '_blank')
+      break
+    }
     default:
       break
   }
