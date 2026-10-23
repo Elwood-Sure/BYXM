@@ -31,12 +31,15 @@
           @click="goDetail(record.id)"
         >
           <template #value>
-            <van-tag :type="statusTagType(record.status)">{{ record.status }}</van-tag>
+            <van-tag :type="statusTagType(record.status)">{{ displayStatus(record.status) }}</van-tag>
           </template>
           <template #label>
             <span>{{ formatDate(record.createTime) }}</span>
             <div v-if="record.status === '已拒绝' && (record.visitNote || record.reviewComment)" class="reject-reason">
               原因：{{ record.visitNote || record.reviewComment }}
+            </div>
+            <div v-if="record.status === '家访通过'" class="row-actions">
+              <van-button size="mini" type="primary" @click.stop="goDetail(record.id)">去签约</van-button>
             </div>
           </template>
         </van-cell>
@@ -63,6 +66,10 @@ const size = ref(10)
 const total = ref(0)
 const finishLoading = ref(false)
 const finished = ref(false)
+
+function displayStatus(s) {
+  return s === '家访通过' ? '待签约' : s
+}
 
 function statusTagType(status) {
   if (status === '审核通过' || status === '已签署协议') return 'success'

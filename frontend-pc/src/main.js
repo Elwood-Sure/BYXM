@@ -2,6 +2,7 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import router from './router'
 import App from './App.vue'
+import { redirectIfAdmin } from '@/utils/adminRedirect'
 import { mountPortalToken } from '@/utils/portal-entry'
 
 import ElementPlus from 'element-plus'
@@ -10,6 +11,8 @@ import './assets/styles/main.css'
 
 // 门户跳入：若 URL 携带登录 token，先落地本地存储再进入应用
 mountPortalToken()
+
+redirectIfAdmin()
 
 const app = createApp(App)
 app.use(ElementPlus)

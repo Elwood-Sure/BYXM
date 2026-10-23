@@ -16,7 +16,18 @@
     <div v-else-if="detail" class="detail-container">
       <!-- 状态卡片 -->
       <div class="status-card">
-        <van-tag :type="statusTagType(detail.status)" size="medium">{{ detail.status }}</van-tag>
+        <van-tag :type="statusTagType(detail.status)" size="medium">{{ displayStatus(detail.status) }}</van-tag>
+      </div>
+
+      <!-- 流程进度 -->
+      <div class="detail-section">
+        <h4>流程进度</h4>
+        <div class="flow-steps">
+          <div v-for="(s, i) in flowSteps" :key="s" class="flow-step" :class="stepClass(i)">
+            <span class="dot"></span>
+            <span class="label">{{ s }}</span>
+          </div>
+        </div>
       </div>
 
       <!-- 申请人信息 -->
@@ -68,6 +79,22 @@
         </van-button>
       </div>
 
+      <!-- 待签约提示 -->
+      <div class="detail-section" v-if="detail.status === '家访通过'">
+        <h4>待签约</h4>
+        <p class="reason-text">家访已通过，请在线签署领养协议；签约后由管理端确认接宠时间。</p>
+      </div>
+
+      <div class="detail-section" v-if="detail.status === '已签署协议'">
+        <h4>待接宠</h4>
+        <p class="reason-text">协议已签署，等待管理端确认接宠。请保持电话畅通。</p>
+      </div>
+
+      <div class="detail-section" v-if="detail.status === '已接宠'">
+        <h4>待回访</h4>
+        <p class="reason-text">接宠成功。可提交回访反馈，工作人员将跟进宠物适应情况。</p>
+      </div>
+
       <!-- 家访意见 / 未通过原因 -->
       <div class="detail-section" v-if="detail.visitNote || detail.status === '已拒绝'">
         <h4>{{ detail.status === '已拒绝' ? '未通过原因' : '家访意见' }}</h4>
@@ -110,6 +137,27 @@ const canceling = ref(false)
 const signing = ref(false)
 const following = ref(false)
 const followNote = ref('')
+
+const FLOW = ['待审核', '审核通过', '家访中', '待签约', '已签署协议', '已接宠', '回访中', '已完成']
+const flowSteps = FLOW
+
+function displayStatus(s) {
+  return s === '家访通过' ? '待签约' : s
+}
+
+function stepClass(i) {
+  const cur = detail.value?.status
+  const curLabel = displayStatus(cur)
+  // 已拒绝/已撤回不点亮后续
+  if (cur === '已拒绝' || cur === '已撤回') {
+    return i === 0 ? 'done' : ''
+  }
+  const curIdx = FLOW.indexOf(curLabel)
+  if (curIdx < 0) return ''
+  if (i < curIdx) return 'done'
+  if (i === curIdx) return 'active'
+  return ''
+}
 
 function statusTagType(status) {
   if (status === '审核通过' || status === '家访通过' || status === '已签署协议' || status === '已完成') return 'success'
@@ -180,6 +228,28 @@ fetchDetail()
 .detail-container {
   padding-bottom: 80px;
 }
+.flow-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.flow-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #969799;
+}
+.flow-step .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #dcdee0;
+}
+.flow-step.done { color: #2f6b4f; }
+.flow-step.done .dot { background: #2f6b4f; }
+.flow-step.active { color: #2f6b4f; font-weight: 600; }
+.flow-step.active .dot { background: #2f6b4f; box-shadow: 0 0 0 3px rgba(47,107,79,.2); }
 .status-card {
   display: flex;
   justify-content: center;

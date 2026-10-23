@@ -13,7 +13,7 @@
             <el-option label="审核通过" value="审核通过" />
             <el-option label="已拒绝" value="已拒绝" />
             <el-option label="家访中" value="家访中" />
-            <el-option label="家访通过" value="家访通过" />
+            <el-option label="家访通过（待签约）" value="家访通过" />
             <el-option label="已签署协议" value="已签署协议" />
             <el-option label="已接宠" value="已接宠" />
             <el-option label="回访中" value="回访中" />
@@ -55,7 +55,7 @@
         <el-table-column prop="hasExperience" label="养宠经验" width="100" />
         <el-table-column prop="status" label="状态" width="110">
           <template #default="{ row }">
-            <el-tag :type="statusType(row.status)">{{ row.status }}</el-tag>
+            <el-tag :type="statusType(row.status)">{{ displayStatus(row.status) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="申请时间" width="170" />
@@ -178,6 +178,8 @@ const total = ref(0)
 // 多选相关
 const tableRef = ref(null)
 const selectedRows = ref([])
+
+function displayStatus(s) { return s === '家访通过' ? '待签约' : s }
 
 const handleSelectionChange = (selection) => {
   selectedRows.value = selection

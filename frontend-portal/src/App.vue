@@ -61,6 +61,7 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import request from '@/api/request'
 import { setToken } from '@/utils/auth'
+import { redirectIfAdmin } from '@/utils/adminRedirect'
 
 const H5_URL = import.meta.env.VITE_H5_URL
 const PC_URL = import.meta.env.VITE_PC_URL
@@ -163,6 +164,7 @@ async function handleLogin() {
 }
 
 onMounted(() => {
+  if (redirectIfAdmin()) return
   detectDevice()
   window.addEventListener('resize', detectDevice)
   loadCaptcha()

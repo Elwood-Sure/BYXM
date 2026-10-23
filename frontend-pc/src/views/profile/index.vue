@@ -52,7 +52,7 @@
           <el-table-column label="姓名" prop="applicantName" width="100" />
           <el-table-column label="状态" width="110">
             <template #default="{ row }">
-              <el-tag :type="adoptionStatusType(row.status)">{{ row.status }}</el-tag>
+              <el-tag :type="adoptionStatusType(row.status)">{{ displayStatus(row.status) }}</el-tag>
             </template>
           </el-table-column>
           <el-table-column label="申请时间" prop="createTime" min-width="170" :formatter="formatTime" />
@@ -154,6 +154,10 @@ const editVisible = ref(false)
 const adoptionList = ref([])
 // 我的救助上报
 const rescueList = ref([])
+
+function displayStatus(s) {
+  return s === '家访通过' ? '待签约' : s
+}
 
 function adoptionStatusType(status) {
   if (status === '审核通过' || status === '已签署协议') return 'success'
