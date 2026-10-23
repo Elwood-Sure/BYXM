@@ -47,6 +47,10 @@
 </template>
 
 <script setup>
+// 统一入口：登录/注册收敛到门户
+import { onMounted as __portalOnMounted } from 'vue'
+__portalOnMounted(() => { window.location.replace('/portal/') })
+
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/user'

@@ -40,4 +40,22 @@ public class DashboardStatsDTO {
 
     /** 用户增长趋势（近6个月新注册用户数，按自然月递增顺序） */
     private List<Long> userTrend;
+
+    /** 领养状态分布（status -> 数量） */
+    private java.util.Map<String, Long> adoptionStatusCounts;
+
+    /** 待签约数量（家访通过） */
+    private long pendingSign;
+
+    /** 待接宠数量（已签署协议） */
+    private long pendingPickup;
+
+    /** 回访中数量 */
+    private long followUpCount;
+
+    /** 已归档/完成数量 */
+    private long completedAdoptions;
+
+    /** 逾期未回访数量 */
+    private long overdueFollowUps;
 }

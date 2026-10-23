@@ -83,6 +83,13 @@
 </template>
 
 <script setup>
+// 统一入口：登录/注册收敛到门户
+import { onMounted as __portalOnMounted } from 'vue'
+__portalOnMounted(() => {
+  const portal = location.pathname.startsWith('/h5') ? '/portal/' : '/portal/'
+  window.location.replace(portal)
+})
+
 import { ref, reactive, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { registerApi, sendCodeApi } from '@/api/auth'

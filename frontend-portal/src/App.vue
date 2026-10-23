@@ -30,9 +30,22 @@
       <!-- 登录面板 -->
       <div class="login-panel">
         <h2>登录后按角色进入对应平台</h2>
-        <form class="login-form" @submit.prevent="handleLogin">
+        <div class="mode-tabs">
+        <button type="button" class="mode-tab" :class="{ active: !isRegister }" @click="isRegister = false">登录</button>
+        <button type="button" class="mode-tab" :class="{ active: isRegister }" @click="isRegister = true">注册</button>
+      </div>
+      <form class="login-form" @submit.prevent="isRegister ? handleRegister() : handleLogin()">
           <input v-model="username" class="field" placeholder="用户名" autocomplete="username" />
-          <input v-model="password" type="password" class="field" placeholder="密码" autocomplete="current-password" />
+          <input v-model="password" type="password" class="field" :placeholder="isRegister ? '设置密码（至少6位）' : '密码'" :autocomplete="isRegister ? 'new-password' : 'current-password'" />
+          <template v-if="isRegister">
+            <input v-model="email" class="field" placeholder="邮箱（必填，用于验证码）" autocomplete="email" />
+            <div class="captcha-row">
+              <input v-model="emailCode" class="field captcha-input" placeholder="邮箱验证码" autocomplete="off" />
+              <button type="button" class="ghost-btn send-code" :disabled="codeCooldown > 0" @click="sendEmailCode">
+                {{ codeCooldown > 0 ? codeCooldown + 's' : '发送验证码' }}
+              </button>
+            </div>
+          </template>
           <div class="captcha-row">
             <input v-model="captchaCode" class="field captcha-input" placeholder="图形验证码" autocomplete="off" />
             <img
@@ -45,11 +58,12 @@
             <span v-else class="captcha-img captcha-placeholder" @click="loadCaptcha">加载验证码</span>
           </div>
           <button type="submit" class="primary-btn" :disabled="loading">
-            {{ loading ? '登录中…' : '登录并进入' }}
+            {{ loading ? (isRegister ? '注册中…' : '登录中…') : (isRegister ? '注册并进入' : '登录并进入') }}
           </button>
         </form>
         <p v-if="errorMsg" class="error">{{ errorMsg }}</p>
-        <p class="tip">管理员登录 → 管理后台；普通用户 → {{ isMobile ? '手机端' : '电脑端' }}用户端。</p>
+        <p class="tip" v-if="!isRegister">管理员登录 → 管理后台；普通用户 → {{ isMobile ? '手机端' : '电脑端' }}用户端。</p>
+        <p class="tip" v-else>注册成功后自动登录并按角色进入对应端。</p>
       </div>
     </main>
 
@@ -67,7 +81,11 @@ const H5_URL = import.meta.env.VITE_H5_URL
 const PC_URL = import.meta.env.VITE_PC_URL
 const ADMIN_URL = import.meta.env.VITE_ADMIN_URL
 
+const isRegister = ref(false)
 const username = ref('')
+const email = ref('')
+const emailCode = ref('')
+const codeCooldown = ref(0)
 const password = ref('')
 const captchaCode = ref('')
 const captchaImg = ref('')
@@ -255,6 +273,29 @@ onBeforeUnmount(() => {
   margin-bottom: 16px;
   text-align: center;
   color: var(--fx-ink);
+}
+.mode-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.mode-tab {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+.mode-tab.active {
+  background: #2f6b4f;
+  color: #fff;
+  border-color: #2f6b4f;
+}
+.send-code {
+  white-space: nowrap;
+  padding: 0 10px;
+  margin-left: 6px;
 }
 .login-form {
   display: flex;

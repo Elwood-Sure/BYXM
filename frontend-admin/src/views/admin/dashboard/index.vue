@@ -72,6 +72,25 @@
       </el-col>
     </el-row>
 
+    <!-- 领养闭环 -->
+    <el-row :gutter="20" class="stat-row">
+      <el-col :xs="12" :md="4">
+        <el-card shadow="hover" class="stat-card"><div class="stat-label">待签约</div><div class="stat-value">{{ stats.pendingSign || 0 }}</div></el-card>
+      </el-col>
+      <el-col :xs="12" :md="4">
+        <el-card shadow="hover" class="stat-card"><div class="stat-label">待接宠</div><div class="stat-value">{{ stats.pendingPickup || 0 }}</div></el-card>
+      </el-col>
+      <el-col :xs="12" :md="4">
+        <el-card shadow="hover" class="stat-card"><div class="stat-label">回访中</div><div class="stat-value">{{ stats.followUpCount || 0 }}</div></el-card>
+      </el-col>
+      <el-col :xs="12" :md="4">
+        <el-card shadow="hover" class="stat-card"><div class="stat-label">已归档</div><div class="stat-value">{{ stats.completedAdoptions || 0 }}</div></el-card>
+      </el-col>
+      <el-col :xs="12" :md="4">
+        <el-card shadow="hover" class="stat-card"><div class="stat-label" style="color:#c4553d">逾期未回访</div><div class="stat-value" style="color:#c4553d">{{ stats.overdueFollowUps || 0 }}</div></el-card>
+      </el-col>
+    </el-row>
+
     <!-- 图表区域 -->
     <el-row :gutter="20" class="chart-row">
       <el-col :xs="24" :md="16">

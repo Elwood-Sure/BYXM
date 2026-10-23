@@ -130,7 +130,8 @@ const router = createRouter({
 router.beforeEach((to, from, next) => {
   const token = getToken()
   if (to.meta.requiresAuth && !token) {
-    next({ name: 'Login', query: { redirect: to.fullPath } })
+    window.location.href = '/portal/'
+    return
   } else if ((to.path === '/login' || to.path === '/register' || to.path === '/forget-password') && token) {
     next({ name: 'Home' })
   } else {
