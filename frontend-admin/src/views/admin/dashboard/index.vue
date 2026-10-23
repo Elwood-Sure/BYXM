@@ -89,7 +89,35 @@
       <el-col :xs="12" :md="4">
         <el-card shadow="hover" class="stat-card"><div class="stat-label" style="color:#c4553d">逾期未回访</div><div class="stat-value" style="color:#c4553d">{{ stats.overdueFollowUps || 0 }}</div></el-card>
       </el-col>
+      <el-col :xs="12" :md="4">
+        <el-card shadow="hover" class="stat-card"><div class="stat-label">回访完成率</div><div class="stat-value">{{ stats.followUpCompletionRate || 0 }}%</div></el-card>
+      </el-col>
     </el-row>
+
+    <el-card shadow="never" class="overdue-card" v-if="(stats.overdueFollowUpList || []).length">
+      <template #header>
+        <div class="overdue-head">
+          <span>超期未回访提醒</span>
+          <el-button type="primary" size="small" :loading="reminding" @click="remindAllOverdue">一键提醒</el-button>
+        </div>
+      </template>
+      <el-table :data="stats.overdueFollowUpList" size="small" stripe>
+        <el-table-column prop="applyId" label="申请ID" width="80" />
+        <el-table-column prop="applicantName" label="申请人" width="110" />
+        <el-table-column prop="userId" label="用户ID" width="80" />
+        <el-table-column prop="pickTime" label="接宠时间" width="160" />
+        <el-table-column prop="days" label="逾期天数" width="100">
+          <template #default="{ row }">
+            <el-tag type="danger" size="small">{{ row.days }} 天</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="120">
+          <template #default="{ row }">
+            <el-button size="small" type="warning" @click="remindOne(row)">发送提醒</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-card>
 
     <!-- 图表区域 -->
     <el-row :gutter="20" class="chart-row">
@@ -291,4 +319,5 @@ onBeforeUnmount(() => {
   border-radius: var(--radius);
 }
 
+.overdue-card{margin-top:16px}.overdue-head{display:flex;justify-content:space-between;align-items:center}
 </style>

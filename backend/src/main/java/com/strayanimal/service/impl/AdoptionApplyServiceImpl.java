@@ -373,7 +373,7 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void submitFollowUp(Long id, String note, String images, String followType) {
+    public void submitFollowUp(Long id, String note, String images, String followType, String result) {
         AdoptionApply apply = getById(id);
         if (apply == null) {
             throw new BusinessException(ErrorCode.NOT_FOUND, "领养申请不存在");
@@ -401,6 +401,7 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
         rec.setNote(note);
         rec.setImages(images);
         rec.setFollowType(followType != null && !followType.isBlank() ? followType : "线上回访");
+        rec.setResult(result != null && !result.isBlank() ? result : "良好");
         adoptionFollowUpMapper.insert(rec);
         try {
             messageService.sendMessage(1L, "收到领养回访反馈",
@@ -430,12 +431,13 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void archiveAdoption(Long id, String note) {
+    public void archiveAdoption(Long id, String note, String archiveResult) {
         boolean ok = update(new LambdaUpdateWrapper<AdoptionApply>()
                 .eq(AdoptionApply::getId, id)
                 .in(AdoptionApply::getStatus, AdoptionApplyStatus.PICKED_UP, AdoptionApplyStatus.FOLLOW_UP)
                 .set(AdoptionApply::getStatus, AdoptionApplyStatus.COMPLETED)
-                .set(AdoptionApply::getReviewComment, note != null && !note.isBlank() ? note : "已归档"))
+                .set(AdoptionApply::getReviewComment, note != null && !note.isBlank() ? note : "已归档")
+                .set(AdoptionApply::getArchiveResult, archiveResult != null && !archiveResult.isBlank() ? archiveResult : "良好"))
                 ;
         if (!ok) {
             throw new BusinessException(ErrorCode.BIZ_CONFLICT, "当前状态无法归档结案");
@@ -453,12 +455,13 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void completeAdoption(Long id, String note) {
+    public void completeAdoption(Long id, String note, String archiveResult) {
         boolean ok = update(new LambdaUpdateWrapper<AdoptionApply>()
                 .eq(AdoptionApply::getId, id)
                 .in(AdoptionApply::getStatus, AdoptionApplyStatus.PICKED_UP, AdoptionApplyStatus.FOLLOW_UP)
                 .set(AdoptionApply::getStatus, AdoptionApplyStatus.COMPLETED)
-                .set(AdoptionApply::getReviewComment, note));
+                .set(AdoptionApply::getReviewComment, note)
+                .set(AdoptionApply::getArchiveResult, archiveResult != null && !archiveResult.isBlank() ? archiveResult : "良好"));
         if (!ok) {
             throw new BusinessException(ErrorCode.BIZ_CONFLICT, "当前状态无法完成领养");
         }

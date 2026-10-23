@@ -136,10 +136,15 @@
         </div>
       </div>
       <el-divider content-position="left">填写新回访</el-divider>
-      <el-select v-model="followType" style="width:100%;margin-bottom:8px">
+      <el-select v-model="followType" style="width:48%;margin-right:4%">
         <el-option label="线上回访" value="线上回访" />
         <el-option label="电话回访" value="电话回访" />
         <el-option label="上门回访" value="上门回访" />
+      </el-select>
+      <el-select v-model="followResult" style="width:48%;margin-bottom:8px">
+        <el-option label="良好" value="良好" />
+        <el-option label="一般" value="一般" />
+        <el-option label="异常" value="异常" />
       </el-select>
       <el-input v-model="followNote" type="textarea" :rows="4" placeholder="请填写宠物近况（饮食、健康、适应情况）" />
       <template #footer>
@@ -207,6 +212,7 @@ const followVisible = ref(false)
 const followRow = ref(null)
 const followNote = ref('')
 const followType = ref('线上回访')
+const followResult = ref('良好')
 const followUps = ref([])
 
 function signAgreement(row) {
@@ -261,7 +267,7 @@ async function submitFollowUp() {
     return
   }
   try {
-    const res = await request.post(`/api/adoption/${followRow.value.id}/follow-up`, { note: followNote.value, followType: followType.value })
+    const res = await request.post(`/api/adoption/${followRow.value.id}/follow-up`, { note: followNote.value, followType: followType.value, result: followResult.value })
     if (res.code === 200) {
       ElMessage.success('回访已记录')
       const res2 = await request.get(`/api/adoption/${followRow.value.id}/follow-ups`)

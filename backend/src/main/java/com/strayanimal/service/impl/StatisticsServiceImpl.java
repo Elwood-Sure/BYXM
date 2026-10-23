@@ -97,6 +97,40 @@ public class StatisticsServiceImpl implements StatisticsService {
                         && java.time.Duration.between(a.getPickTime(), java.time.LocalDateTime.now()).toDays() >= 15)
                 .count();
         dto.setOverdueFollowUps(overdue);
+
+        // 回访完成率：应跟进 = 已接宠+回访中+已完成；已完成 = 有回访记录 或 状态已完成
+        List<AdoptionApply> needFu = adoptionApplyMapper.selectList(new LambdaQueryWrapper<AdoptionApply>()
+                .in(AdoptionApply::getStatus, "已接宠", "回访中", "已完成"));
+        long required = needFu.size();
+        long done = needFu.stream().filter(a ->
+                "已完成".equals(a.getStatus())
+                        || (a.getFollowUpTime() != null)
+                        || (a.getFollowUpNote() != null && !a.getFollowUpNote().isBlank())).count();
+        dto.setFollowUpRequired(required);
+        dto.setFollowUpDone(done);
+        dto.setFollowUpCompletionRate(required == 0 ? 100.0
+                : Math.round(done * 1000.0 / required) / 10.0);
+
+        // 超期明细
+        List<java.util.Map<String, Object>> overdueList = new ArrayList<>();
+        for (AdoptionApply a : needFu) {
+            if (a.getPickTime() == null) {
+                continue;
+            }
+            long days = java.time.Duration.between(a.getPickTime(), java.time.LocalDateTime.now()).toDays();
+            boolean hasFu = a.getFollowUpTime() != null || (a.getFollowUpNote() != null && !a.getFollowUpNote().isBlank());
+            if (days >= 15 && !"已完成".equals(a.getStatus()) && !hasFu) {
+                java.util.Map<String, Object> m = new java.util.HashMap<>();
+                m.put("applyId", a.getId());
+                m.put("userId", a.getUserId());
+                m.put("animalId", a.getAnimalId());
+                m.put("applicantName", a.getApplicantName());
+                m.put("pickTime", a.getPickTime().toString());
+                m.put("days", days);
+                overdueList.add(m);
+            }
+        }
+        dto.setOverdueFollowUpList(overdueList);
         return dto;
     }
 

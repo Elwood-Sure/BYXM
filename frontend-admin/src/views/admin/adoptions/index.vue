@@ -170,6 +170,27 @@
       </template>
     </el-dialog>
 
+
+    <!-- 归档结案 -->
+    <el-dialog v-model="archiveVisible" title="归档结案" :width="isMobile ? '92%' : '420px'">
+      <el-form label-width="90px">
+        <el-form-item label="回访结论">
+          <el-radio-group v-model="archiveForm.archiveResult">
+            <el-radio value="良好">良好</el-radio>
+            <el-radio value="一般">一般</el-radio>
+            <el-radio value="异常">异常</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="归档备注">
+          <el-input v-model="archiveForm.note" type="textarea" :rows="3" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="archiveVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitArchive">确认归档</el-button>
+      </template>
+    </el-dialog>
+
 </template>
 
 <script setup>
@@ -426,16 +447,26 @@ async function openFollowUps(row) {
   } catch (e) {}
 }
 
+const archiveVisible = ref(false)
+const archiveRow = ref(null)
+const archiveForm = ref({ note: '已归档', archiveResult: '良好' })
+
 const handleArchive = (row) => {
-  ElMessageBox.confirm('确认归档结案该领养流程？', '归档确认')
-    .then(async () => {
-      try {
-        await completeAdoptionApi(row.id, { note: '已归档' })
-        ElMessage.success('已归档结案')
-        fetchList()
-      } catch (e) {}
+  archiveRow.value = row
+  archiveForm.value = { note: '已归档', archiveResult: '良好' }
+  archiveVisible.value = true
+}
+
+async function submitArchive() {
+  try {
+    await completeAdoptionApi(archiveRow.value.id, {
+      note: archiveForm.value.note,
+      archiveResult: archiveForm.value.archiveResult
     })
-    .catch(() => {})
+    ElMessage.success('已归档结案')
+    archiveVisible.value = false
+    fetchList()
+  } catch (e) {}
 }
 
 // ---------- 批量审核 ----------

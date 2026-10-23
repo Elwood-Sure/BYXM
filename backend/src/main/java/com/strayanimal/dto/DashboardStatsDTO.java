@@ -58,4 +58,16 @@ public class DashboardStatsDTO {
 
     /** 逾期未回访数量 */
     private long overdueFollowUps;
+
+    /** 回访完成率（已回访/应跟进 × 100，1 位小数） */
+    private double followUpCompletionRate;
+
+    /** 应跟进（已接宠+回访中+已完成） */
+    private long followUpRequired;
+
+    /** 已产生回访记录的申请数 */
+    private long followUpDone;
+
+    /** 超期未回访明细 */
+    private List<java.util.Map<String, Object>> overdueFollowUpList;
 }

@@ -85,6 +85,7 @@
         <div v-for="(f, i) in followUps" :key="f.id || i" class="fu-item">
           <div class="fu-head">
             <van-tag size="small" type="primary">{{ f.followType || '线上回访' }}</van-tag>
+            <van-tag size="small" :type="f.result === '异常' ? 'danger' : (f.result === '一般' ? 'warning' : 'success')">{{ f.result || '良好' }}</van-tag>
             <span class="fu-time">{{ formatDateTime(f.createTime) }}</span>
           </div>
           <p class="fu-note">{{ f.note }}</p>
@@ -97,6 +98,7 @@
       <div class="detail-section" v-if="detail.status === '已接宠' || detail.status === '回访中'">
         <h4>填写回访反馈</h4>
         <van-field v-model="followType" is-link readonly label="回访方式" placeholder="选择方式" @click="showType = true" />
+        <van-field v-model="followResult" is-link readonly label="回访结论" placeholder="选择结论" @click="showResult = true" />
         <van-field v-model="followNote" type="textarea" rows="3" placeholder="请填写宠物近况（饮食、健康、适应情况）" />
         <van-button round block type="success" style="margin-top:12px" :loading="following" @click="handleFollowUp">
           提交本次回访

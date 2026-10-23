@@ -23,6 +23,9 @@ public class AdoptionFollowUp {
     /** 电话回访/上门回访/线上回访 */
     private String followType;
 
+    /** 良好/一般/异常 */
+    private String result;
+
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 

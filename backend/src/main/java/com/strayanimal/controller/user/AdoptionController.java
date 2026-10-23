@@ -61,7 +61,7 @@ public class AdoptionController {
     @Operation(summary = "提交领养回访（可多次）")
     @PostMapping("/{id}/follow-up")
     public Result<Void> followUp(@PathVariable Long id, @RequestBody java.util.Map<String, String> body) {
-        adoptionApplyService.submitFollowUp(id, body.get("note"), body.get("images"), body.get("followType"));
+        adoptionApplyService.submitFollowUp(id, body.get("note"), body.get("images"), body.get("followType"), body.get("result"));
         return Result.ok();
     }
 
@@ -76,7 +76,8 @@ public class AdoptionController {
     public Result<Void> archive(@PathVariable Long id,
                                 @RequestBody(required = false) java.util.Map<String, String> body) {
         String note = body != null ? body.get("note") : null;
-        adoptionApplyService.archiveAdoption(id, note);
+        String archiveResult = body != null ? body.get("archiveResult") : null;
+        adoptionApplyService.archiveAdoption(id, note, archiveResult);
         return Result.ok();
     }
 

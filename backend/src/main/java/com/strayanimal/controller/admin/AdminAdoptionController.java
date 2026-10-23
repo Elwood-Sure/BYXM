@@ -117,7 +117,8 @@ public class AdminAdoptionController {
     @LogOperation(action = "完成领养", targetType = "adoption")
     public Result<Void> complete(@PathVariable Long id, @RequestBody(required = false) java.util.Map<String, String> body) {
         String note = body != null ? body.get("note") : null;
-        adoptionApplyService.completeAdoption(id, note);
+        String archiveResult = body != null ? body.get("archiveResult") : null;
+        adoptionApplyService.completeAdoption(id, note, archiveResult);
         return Result.ok();
     }
 

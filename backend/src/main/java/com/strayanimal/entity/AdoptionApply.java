@@ -63,6 +63,8 @@ public class AdoptionApply {
     private LocalDateTime pickTime;
 
     private String followUpNote;
+    /** 归档结论：良好/一般/异常 */
+    private String archiveResult;
 
     private String followUpImages;
 
