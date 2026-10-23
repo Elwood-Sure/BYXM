@@ -14,6 +14,7 @@
           <el-button text @click="$router.push('/news')">救助资讯</el-button>
           <el-button text @click="$router.push('/rescue/report')">救助上报</el-button>
           <el-button text @click="$router.push('/volunteer')">工作台</el-button>
+          <el-button text @click="$router.push('/schedule')">日程</el-button>
           <el-badge :value="unreadCount" :hidden="!unreadCount" :max="99" class="msg-badge">
             <el-button text @click="$router.push('/messages')">消息</el-button>
           </el-badge>
@@ -161,7 +162,8 @@
 
 <script setup>
 import request from '@/api/request'
-import { ref, onMounted } from 'vue'
+import { ElNotification } from 'element-plus'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { getAnimalListApi } from '@/api/animal'
@@ -266,11 +268,16 @@ function handleLogout() {
 
 const unreadCount = ref(0)
 
+let unreadTimer = null
 async function fetchUnread() {
   try {
     const res = await request.get('/api/messages/unread-count')
     if (res.code === 200) {
-      unreadCount.value = typeof res.data === 'number' ? res.data : (res.data?.count || res.data || 0)
+      const n = typeof res.data === 'number' ? res.data : (res.data?.count || res.data || 0)
+      if (n > unreadCount.value && unreadCount.value !== 0) {
+        ElNotification({ title: '新消息', message: `您有 ${n} 条未读消息`, type: 'info' })
+      }
+      unreadCount.value = n
     }
   } catch (e) {}
 }

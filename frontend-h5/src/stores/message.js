@@ -27,6 +27,34 @@ export const useMessageStore = defineStore('message', () => {
   /**
    * 全部已读后清零
    */
+  let timer = null
+  let last = 0
+
+  /**
+   * 轮询未读，新增时 showToast 提醒（站内推送）
+   */
+  function startPolling(interval = 30000) {
+    stopPolling()
+    fetchUnreadCount()
+    timer = setInterval(async () => {
+      const prev = unreadCount.value
+      await fetchUnreadCount()
+      if (unreadCount.value > prev && prev !== 0) {
+        try {
+          const { showToast } = await import('vant')
+          showToast(`您有 ${unreadCount.value} 条未读消息`)
+        } catch (e) {}
+      }
+    }, interval)
+  }
+
+  function stopPolling() {
+    if (timer) {
+      clearInterval(timer)
+      timer = null
+    }
+  }
+
   async function markAllRead() {
     try {
       const res = await markAllReadApi()
@@ -58,6 +86,8 @@ export const useMessageStore = defineStore('message', () => {
     unreadCount,
     fetchUnreadCount,
     markAllRead,
+    startPolling,
+    stopPolling,
     decrementUnread,
     reset
   }

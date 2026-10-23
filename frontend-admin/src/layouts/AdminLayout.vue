@@ -81,6 +81,9 @@
           <span class="header-title">{{ currentTitle }}</span>
         </div>
         <div class="header-right">
+          <el-badge :value="unreadCount" :hidden="!unreadCount" :max="99" class="admin-msg-badge">
+            <el-icon style="cursor:pointer;font-size:18px" @click="goMessages"><Bell /></el-icon>
+          </el-badge>
           <el-dropdown trigger="click" @command="handleCommand">
             <span class="user-info">
               <el-icon><UserFilled /></el-icon>
@@ -110,13 +113,34 @@ import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { ElMessageBox, ElMessage } from 'element-plus'
-import { DataAnalysis, Goods, Document, Van, User, Timer, Key, Reading, Picture, Setting, Fold, Expand, UserFilled, ArrowDown } from '@element-plus/icons-vue'
+import { DataAnalysis, Goods, Document, Van, User, Timer, Key, Reading, Picture, Setting, Fold, Expand, UserFilled, ArrowDown, Bell, Message } from '@element-plus/icons-vue'
+import request from '@/api/request'
+import { ElNotification } from 'element-plus'
 
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
 const isCollapse = ref(false)
 const drawerVisible = ref(false)
+const unreadCount = ref(0)
+let pollTimer = null
+let lastUnread = 0
+
+function goMessages() {
+  router.push('/admin/messages')
+}
+
+async function pollUnread() {
+  try {
+    const res = await request.get('/api/messages/unread-count')
+    const n = typeof res.data === 'number' ? res.data : (res.data?.count || 0)
+    unreadCount.value = n
+    if (n > lastUnread && lastUnread !== 0) {
+      ElNotification({ title: '新消息', message: `您有 ${n - lastUnread} 条未读消息`, type: 'info' })
+    }
+    lastUnread = n
+  } catch (e) {}
+}
 
 // 移动端断点判断
 const isMobile = ref(false)
@@ -125,9 +149,14 @@ function checkMobile() {
 }
 onMounted(() => {
   checkMobile()
+  pollUnread()
+  pollTimer = setInterval(pollUnread, 30000)
   window.addEventListener('resize', checkMobile)
 })
-onBeforeUnmount(() => window.removeEventListener('resize', checkMobile))
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', checkMobile)
+  if (pollTimer) clearInterval(pollTimer)
+})
 
 // 完整菜单配置
 const allMenus = [
@@ -147,6 +176,7 @@ const allMenus = [
     roles: ['SUPER_ADMIN', 'ADMIN'],
     children: [
       { index: '/admin/banner', title: '轮播图管理', icon: Picture, roles: ['SUPER_ADMIN', 'ADMIN'] },
+      { index: '/admin/messages', title: '消息管理', icon: Message, roles: ['SUPER_ADMIN', 'ADMIN'] },
       { index: '/admin/settings', title: '网站设置', icon: Setting, roles: ['SUPER_ADMIN', 'ADMIN'] }
     ]
   }
@@ -210,6 +240,7 @@ const handleCommand = (cmd) => {
   background: #fff; border-bottom: 1px solid #e5e9e3; padding: 0 20px; height: 60px;
 }
 .header-left { display: flex; align-items: center; gap: 10px; }
+.admin-msg-badge { margin-right: 16px; }
 .header-right { display: flex; align-items: center; }
 .header-title { font-size: 16px; font-weight: 600; color: #2b3a33; }
 .user-info { display: flex; align-items: center; gap: 6px; cursor: pointer; color: #7b857d; }

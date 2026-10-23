@@ -68,6 +68,11 @@ const routes = [
         component: () => import('@/views/admin/banner/index.vue')
       },
       {
+        path: 'messages',
+        name: 'MessagesManage',
+        component: () => import('@/views/admin/messages/index.vue')
+      },
+      {
         path: 'settings',
         name: 'SettingsManage',
         component: () => import('@/views/admin/settings/index.vue')

@@ -40,6 +40,13 @@
           <div class="qi-icon qi-orange">🚨</div>
           <span>救助上报</span>
         </div>
+        <div class="quick-item" @click="$router.push('/schedule')">
+          <van-icon name="calendar-o" size="22" color="#2f6b4f" />
+          <div>
+            <h3>预约日程</h3>
+            <p>家访 · 接宠 · 回访提醒</p>
+          </div>
+        </div>
         <div class="quick-item" @click="$router.push('/messages')">
           <van-icon name="bell" size="22" color="#2f6b4f" />
           <div>
@@ -219,6 +226,7 @@ const unreadCount = computed(() => messageStore.unreadCount)
 
 onMounted(() => {
   messageStore.fetchUnreadCount?.()
+  messageStore.startPolling?.()
   loadBanners()
 })
 </script>

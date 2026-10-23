@@ -11,6 +11,7 @@
 
     <!-- 功能菜单 -->
     <van-cell-group inset class="menu-group">
+      <van-cell title="我的预约日程" icon="calendar-o" is-link to="/schedule" />
       <van-cell title="消息通知" icon="bell-o" is-link to="/messages">
         <template #value>
           <van-badge v-if="unreadCount > 0" :content="unreadCount > 99 ? '99+' : unreadCount" />

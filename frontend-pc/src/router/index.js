@@ -91,6 +91,12 @@ const routes = [
     meta: { requiresAuth: true }
   },
   {
+    path: '/schedule',
+    name: 'Schedule',
+    component: () => import('@/views/schedule/index.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
     path: '/messages',
     name: 'Messages',
     component: () => import('@/views/message/index.vue'),
