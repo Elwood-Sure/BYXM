@@ -78,13 +78,34 @@
       />
 
       <!-- 已签署/已接宠：回访反馈 -->
+      <!-- 回访记录（多次） -->
+      <div class="detail-section" v-if="detail.status === '已接宠' || detail.status === '回访中' || detail.status === '已完成'">
+        <h4>回访记录（{{ followUps.length }}）</h4>
+        <div v-if="followUps.length === 0" class="reason-text">暂无回访记录</div>
+        <div v-for="(f, i) in followUps" :key="f.id || i" class="fu-item">
+          <div class="fu-head">
+            <van-tag size="small" type="primary">{{ f.followType || '线上回访' }}</van-tag>
+            <span class="fu-time">{{ formatDateTime(f.createTime) }}</span>
+          </div>
+          <p class="fu-note">{{ f.note }}</p>
+          <div v-if="f.images" class="fu-imgs">
+            <img v-for="(img, idx) in String(f.images).split(',')" :key="idx" :src="img" class="fu-img" />
+          </div>
+        </div>
+      </div>
+
       <div class="detail-section" v-if="detail.status === '已接宠' || detail.status === '回访中'">
-        <h4>回访反馈</h4>
+        <h4>填写回访反馈</h4>
+        <van-field v-model="followType" is-link readonly label="回访方式" placeholder="选择方式" @click="showType = true" />
         <van-field v-model="followNote" type="textarea" rows="3" placeholder="请填写宠物近况（饮食、健康、适应情况）" />
         <van-button round block type="success" style="margin-top:12px" :loading="following" @click="handleFollowUp">
-          提交回访反馈
+          提交本次回访
         </van-button>
       </div>
+
+      <van-popup v-model:show="showType" position="bottom">
+        <van-picker :columns="followTypes" @confirm="onTypeConfirm" @cancel="showType = false" />
+      </van-popup>
 
       <!-- 待签约提示 -->
       <div class="detail-section" v-if="detail.status === '家访通过'">
@@ -183,6 +204,7 @@ async function fetchDetail() {
     const res = await getAdoptionDetail(id)
     if (res.code === 200) {
       detail.value = res.data
+      loadFollowUps()
     }
   } catch {
     error.value = true
@@ -264,6 +286,41 @@ fetchDetail()
 }
 .detail-container {
   padding-bottom: 80px;
+}
+.fu-item {
+  border: 1px solid #ebedf0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  background: #fff;
+}
+.fu-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.fu-time {
+  font-size: 12px;
+  color: #969799;
+}
+.fu-note {
+  margin: 0;
+  font-size: 13px;
+  color: #333;
+  line-height: 1.6;
+}
+.fu-imgs {
+  margin-top: 8px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.fu-img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 4px;
 }
 .flow-steps {
   display: flex;

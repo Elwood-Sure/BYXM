@@ -68,7 +68,8 @@
             <el-button v-if="row.status === '家访中'" size="small" type="success" @click="handleVisitResult(row, true)">家访通过</el-button>
             <el-button v-if="row.status === '家访中'" size="small" type="danger" @click="handleVisitResult(row, false)">家访不通过</el-button>
             <el-button v-if="row.status === '已签署协议'" size="small" type="warning" @click="handlePickup(row)">确认接宠</el-button>
-            <el-button v-if="row.status === '已接宠' || row.status === '回访中'" size="small" type="success" @click="handleComplete(row)">完成领养</el-button>
+            <el-button v-if="row.status === '已接宠' || row.status === '回访中'" size="small" type="success" @click="openFollowUps(row)">回访记录</el-button>
+            <el-button v-if="row.status === '已接宠' || row.status === '回访中'" size="small" type="warning" @click="handleArchive(row)">归档结案</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -153,6 +154,22 @@
       </template>
     </el-dialog>
   </div>
+
+    <!-- 回访记录 -->
+    <el-dialog v-model="fuVisible" title="回访记录" :fullscreen="isMobile" :width="isMobile ? '92%' : '560px'">
+      <el-empty v-if="!fuList.length" description="暂无回访记录" />
+      <div v-for="f in fuList" :key="f.id" class="fu-item">
+        <div class="fu-head">
+          <el-tag size="small">{{ f.followType || '线上回访' }}</el-tag>
+          <span class="fu-time">{{ f.createTime }}</span>
+        </div>
+        <p class="fu-note">{{ f.note }}</p>
+      </div>
+      <template #footer>
+        <el-button @click="fuVisible = false">关闭</el-button>
+      </template>
+    </el-dialog>
+
 </template>
 
 <script setup>
@@ -394,6 +411,33 @@ const handleComplete = (row) => {
     .catch(() => {})
 }
 
+// ---------- 回访 / 归档 ----------
+const fuVisible = ref(false)
+const fuList = ref([])
+const fuRow = ref(null)
+
+async function openFollowUps(row) {
+  fuRow.value = row
+  fuVisible.value = true
+  fuList.value = []
+  try {
+    const res = await request.get(`/api/adoption/${row.id}/follow-ups`)
+    if (res.code === 200) fuList.value = res.data || []
+  } catch (e) {}
+}
+
+const handleArchive = (row) => {
+  ElMessageBox.confirm('确认归档结案该领养流程？', '归档确认')
+    .then(async () => {
+      try {
+        await completeAdoptionApi(row.id, { note: '已归档' })
+        ElMessage.success('已归档结案')
+        fetchList()
+      } catch (e) {}
+    })
+    .catch(() => {})
+}
+
 // ---------- 批量审核 ----------
 const batchRejectVisible = ref(false)
 const batchRejectLoading = ref(false)
@@ -494,4 +538,5 @@ onMounted(() => fetchList())
   :deep(.el-descriptions__body) { font-size: 13px; }
   :deep(.el-descriptions__table) { table-layout: auto; }
 }
+.fu-item{border:1px solid #ebeef5;border-radius:6px;padding:8px 10px;margin-bottom:8px}.fu-head{display:flex;justify-content:space-between;margin-bottom:4px}.fu-time{font-size:12px;color:#909399}.fu-note{margin:0}
 </style>

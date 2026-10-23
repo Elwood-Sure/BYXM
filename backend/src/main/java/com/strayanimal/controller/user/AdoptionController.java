@@ -58,10 +58,25 @@ public class AdoptionController {
         return Result.ok();
     }
 
-    @Operation(summary = "提交领养回访")
+    @Operation(summary = "提交领养回访（可多次）")
     @PostMapping("/{id}/follow-up")
     public Result<Void> followUp(@PathVariable Long id, @RequestBody java.util.Map<String, String> body) {
-        adoptionApplyService.submitFollowUp(id, body.get("note"), body.get("images"));
+        adoptionApplyService.submitFollowUp(id, body.get("note"), body.get("images"), body.get("followType"));
+        return Result.ok();
+    }
+
+    @Operation(summary = "回访记录列表")
+    @GetMapping("/{id}/follow-ups")
+    public Result<java.util.List<com.strayanimal.entity.AdoptionFollowUp>> followUps(@PathVariable Long id) {
+        return Result.ok(adoptionApplyService.listFollowUps(id));
+    }
+
+    @Operation(summary = "归档结案")
+    @PostMapping("/{id}/archive")
+    public Result<Void> archive(@PathVariable Long id,
+                                @RequestBody(required = false) java.util.Map<String, String> body) {
+        String note = body != null ? body.get("note") : null;
+        adoptionApplyService.archiveAdoption(id, note);
         return Result.ok();
     }
 

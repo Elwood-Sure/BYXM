@@ -125,11 +125,26 @@
     </el-dialog>
   </div>
 
-    <el-dialog v-model="followVisible" title="回访反馈" width="480px">
+    <el-dialog v-model="followVisible" title="领养回访" width="520px">
+      <div class="fu-history" v-if="followUps.length">
+        <div v-for="f in followUps" :key="f.id" class="fu-item">
+          <div class="fu-head">
+            <el-tag size="small">{{ f.followType || '线上回访' }}</el-tag>
+            <span class="fu-time">{{ formatDateTime(f.createTime) }}</span>
+          </div>
+          <p class="fu-note">{{ f.note }}</p>
+        </div>
+      </div>
+      <el-divider content-position="left">填写新回访</el-divider>
+      <el-select v-model="followType" style="width:100%;margin-bottom:8px">
+        <el-option label="线上回访" value="线上回访" />
+        <el-option label="电话回访" value="电话回访" />
+        <el-option label="上门回访" value="上门回访" />
+      </el-select>
       <el-input v-model="followNote" type="textarea" :rows="4" placeholder="请填写宠物近况（饮食、健康、适应情况）" />
       <template #footer>
-        <el-button @click="followVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitFollowUp">提交</el-button>
+        <el-button @click="followVisible = false">关闭</el-button>
+        <el-button type="primary" @click="submitFollowUp">提交本次回访</el-button>
       </template>
     </el-dialog>
 
@@ -191,6 +206,8 @@ const signing = ref(false)
 const followVisible = ref(false)
 const followRow = ref(null)
 const followNote = ref('')
+const followType = ref('线上回访')
+const followUps = ref([])
 
 function signAgreement(row) {
   signRow.value = row
@@ -225,10 +242,17 @@ async function onSigned(payload) {
   }
 }
 
-function openFollowUp(row) {
+async function openFollowUp(row) {
   followRow.value = row
   followNote.value = ''
+  followType.value = '线上回访'
   followVisible.value = true
+  try {
+    const res = await request.get(`/api/adoption/${row.id}/follow-ups`)
+    if (res.code === 200) followUps.value = res.data || []
+  } catch (e) {
+    followUps.value = []
+  }
 }
 
 async function submitFollowUp() {
@@ -237,10 +261,12 @@ async function submitFollowUp() {
     return
   }
   try {
-    const res = await request.post(`/api/adoption/${followRow.value.id}/follow-up`, { note: followNote.value })
+    const res = await request.post(`/api/adoption/${followRow.value.id}/follow-up`, { note: followNote.value, followType: followType.value })
     if (res.code === 200) {
-      ElMessage.success('回访反馈已提交')
-      followVisible.value = false
+      ElMessage.success('回访已记录')
+      const res2 = await request.get(`/api/adoption/${followRow.value.id}/follow-ups`)
+      if (res2.code === 200) followUps.value = res2.data || []
+      followNote.value = ''
       fetchAdoptions()
     }
   } catch (e) {}
@@ -418,4 +444,9 @@ function handleLogout() {
   box-shadow: var(--shadow);
 }
 
+.fu-history { max-height: 220px; overflow: auto; }
+.fu-item { border: 1px solid #ebeef5; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
+.fu-head { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.fu-time { font-size: 12px; color: #909399; }
+.fu-note { margin: 0; font-size: 13px; color: #333; }
 </style>

@@ -52,7 +52,11 @@ public interface AdoptionApplyService extends IService<AdoptionApply> {
     void markPickedUp(Long id);
 
     /** 用户提交回访 */
-    void submitFollowUp(Long id, String note, String images);
+    void submitFollowUp(Long id, String note, String images, String followType);
+
+    java.util.List<com.strayanimal.entity.AdoptionFollowUp> listFollowUps(Long id);
+
+    void archiveAdoption(Long id, String note);
 
     /** 管理员完成回访/结案 */
     void completeAdoption(Long id, String note);

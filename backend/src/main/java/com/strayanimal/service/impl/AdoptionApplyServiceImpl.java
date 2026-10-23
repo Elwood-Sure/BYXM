@@ -14,7 +14,9 @@ import com.strayanimal.dto.AdoptionApplyDTO;
 import com.strayanimal.entity.AdoptionApply;
 import com.strayanimal.entity.Animal;
 import com.strayanimal.exception.BusinessException;
+import com.strayanimal.entity.AdoptionFollowUp;
 import com.strayanimal.mapper.AdoptionApplyMapper;
+import com.strayanimal.mapper.AdoptionFollowUpMapper;
 import com.strayanimal.security.SecurityUtil;
 import com.strayanimal.service.AdoptionApplyService;
 import com.strayanimal.service.AnimalService;
@@ -35,6 +37,7 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
 
     private final AnimalService animalService;
     private final MessageService messageService;
+    private final AdoptionFollowUpMapper adoptionFollowUpMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -370,13 +373,16 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void submitFollowUp(Long id, String note, String images) {
+    public void submitFollowUp(Long id, String note, String images, String followType) {
         AdoptionApply apply = getById(id);
         if (apply == null) {
             throw new BusinessException(ErrorCode.NOT_FOUND, "领养申请不存在");
         }
         if (!apply.getUserId().equals(SecurityUtil.getCurrentUserId())) {
             throw new BusinessException(ErrorCode.FORBIDDEN, "无权操作他人申请");
+        }
+        if (note == null || note.isBlank()) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "请填写回访内容");
         }
         boolean ok = update(new LambdaUpdateWrapper<AdoptionApply>()
                 .eq(AdoptionApply::getId, id)
@@ -387,6 +393,61 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
                 .set(AdoptionApply::getFollowUpTime, LocalDateTime.now()));
         if (!ok) {
             throw new BusinessException(ErrorCode.BIZ_CONFLICT, "当前状态无法提交回访");
+        }
+        // 追加一条回访记录（支持多次）
+        AdoptionFollowUp rec = new AdoptionFollowUp();
+        rec.setApplyId(id);
+        rec.setUserId(apply.getUserId());
+        rec.setNote(note);
+        rec.setImages(images);
+        rec.setFollowType(followType != null && !followType.isBlank() ? followType : "线上回访");
+        adoptionFollowUpMapper.insert(rec);
+        try {
+            messageService.sendMessage(1L, "收到领养回访反馈",
+                    "领养申请#" + id + " 提交了回访记录。", "ADOPTION", id, "ADOPTION_APPLY");
+        } catch (Exception e) {
+            log.warn("回访通知失败: id={}", id, e);
+        }
+    }
+
+    @Override
+    public java.util.List<AdoptionFollowUp> listFollowUps(Long id) {
+        AdoptionApply apply = getById(id);
+        if (apply == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "领养申请不存在");
+        }
+        Long userId = SecurityUtil.getCurrentUserId();
+        String role = SecurityUtil.getCurrentRole();
+        boolean isAdmin = "ADMIN".equals(role) || "SUPER_ADMIN".equals(role);
+        if (!isAdmin && !apply.getUserId().equals(userId)) {
+            throw new BusinessException(ErrorCode.FORBIDDEN, "无权查看他人的回访记录");
+        }
+        return adoptionFollowUpMapper.selectList(
+                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<AdoptionFollowUp>()
+                        .eq(AdoptionFollowUp::getApplyId, id)
+                        .orderByAsc(AdoptionFollowUp::getCreateTime));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void archiveAdoption(Long id, String note) {
+        boolean ok = update(new LambdaUpdateWrapper<AdoptionApply>()
+                .eq(AdoptionApply::getId, id)
+                .in(AdoptionApply::getStatus, AdoptionApplyStatus.PICKED_UP, AdoptionApplyStatus.FOLLOW_UP)
+                .set(AdoptionApply::getStatus, AdoptionApplyStatus.COMPLETED)
+                .set(AdoptionApply::getReviewComment, note != null && !note.isBlank() ? note : "已归档"))
+                ;
+        if (!ok) {
+            throw new BusinessException(ErrorCode.BIZ_CONFLICT, "当前状态无法归档结案");
+        }
+        try {
+            AdoptionApply apply = getById(id);
+            if (apply != null) {
+                messageService.sendMessage(apply.getUserId(), "领养已完成并归档",
+                        "您的领养流程已归档结案，感谢配合回访。", "ADOPTION", id, "ADOPTION_APPLY");
+            }
+        } catch (Exception e) {
+            log.warn("归档消息失败: id={}", id, e);
         }
     }
 
