@@ -33,10 +33,17 @@ public class AdminAdoptionController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) String status,
-            @RequestParam(required = false) String keyword) {
-        // keyword 预留扩展，当前通过 status 筛选
-        Page<AdoptionApply> result = adoptionApplyService.queryReviewPage(page, size, status);
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String archiveResult) {
+        Page<AdoptionApply> result = adoptionApplyService.queryReviewPage(page, size, status, archiveResult);
         return Result.ok(PageResult.of(result));
+    }
+
+    @Operation(summary = "编辑归档档案")
+    @PutMapping("/{id}/archive")
+    public Result<Void> updateArchive(@PathVariable Long id, @RequestBody java.util.Map<String, String> body) {
+        adoptionApplyService.updateArchive(id, body.get("note"), body.get("archiveResult"));
+        return Result.ok();
     }
 
     @Operation(summary = "导出领养Excel")

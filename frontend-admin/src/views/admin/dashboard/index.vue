@@ -94,6 +94,18 @@
       </el-col>
     </el-row>
 
+    <el-card shadow="never" class="overdue-card" v-if="stats.archiveResultCounts">
+      <template #header>回访结论分布（已归档）</template>
+      <el-row :gutter="16">
+        <el-col :span="6" v-for="(v, k) in stats.archiveResultCounts" :key="k">
+          <div class="arch-box" :class="k === '异常' ? 'bad' : (k === '一般' ? 'warn' : 'ok')">
+            <div class="n">{{ v }}</div>
+            <div class="l">{{ k }}</div>
+          </div>
+        </el-col>
+      </el-row>
+    </el-card>
+
     <el-card shadow="never" class="overdue-card" v-if="(stats.overdueFollowUpList || []).length">
       <template #header>
         <div class="overdue-head">
@@ -320,4 +332,5 @@ onBeforeUnmount(() => {
 }
 
 .overdue-card{margin-top:16px}.overdue-head{display:flex;justify-content:space-between;align-items:center}
+.arch-box{text-align:center;padding:12px;border-radius:8px;background:#f5f7fa}.arch-box .n{font-size:22px;font-weight:700}.arch-box .l{color:#666;font-size:12px}.arch-box.ok .n{color:#2f6b4f}.arch-box.warn .n{color:#e6a23c}.arch-box.bad .n{color:#c4553d}
 </style>

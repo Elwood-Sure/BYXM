@@ -56,6 +56,14 @@
             </template>
           </el-table-column>
           <el-table-column label="申请时间" prop="createTime" min-width="170" :formatter="formatTime" />
+        <el-table-column label="回访结论" width="100">
+          <template #default="{ row }">
+            <el-tag v-if="row.archiveResult" :type="row.archiveResult === '异常' ? 'danger' : (row.archiveResult === '一般' ? 'warning' : 'success')" size="small">
+              {{ row.archiveResult }}
+            </el-tag>
+            <span v-else>—</span>
+          </template>
+        </el-table-column>
         <el-table-column label="意见/原因" min-width="180">
           <template #default="{ row }">
             <span v-if="row.status === '已拒绝'" style="color:#f56c6c">{{ row.visitNote || row.reviewComment || '—' }}</span>

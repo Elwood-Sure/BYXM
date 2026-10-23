@@ -70,4 +70,7 @@ public class DashboardStatsDTO {
 
     /** 超期未回访明细 */
     private List<java.util.Map<String, Object>> overdueFollowUpList;
+
+    /** 归档结论分布 */
+    private java.util.Map<String, Long> archiveResultCounts;
 }

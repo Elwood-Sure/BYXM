@@ -107,6 +107,15 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
     }
 
     @Override
+    public Page<AdoptionApply> queryReviewPage(int page, int size, String status, String archiveResult) {
+        LambdaQueryWrapper<AdoptionApply> wrapper = new LambdaQueryWrapper<AdoptionApply>()
+                .eq(status != null && !status.isBlank(), AdoptionApply::getStatus, status)
+                .eq(archiveResult != null && !archiveResult.isBlank(), AdoptionApply::getArchiveResult, archiveResult)
+                .orderByDesc(AdoptionApply::getCreateTime);
+        return page(new Page<>(page, size), wrapper);
+    }
+
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public void review(Long id, String status, String comment) {
         AdoptionApply apply = getById(id);
@@ -464,6 +473,19 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
                 .set(AdoptionApply::getArchiveResult, archiveResult != null && !archiveResult.isBlank() ? archiveResult : "良好"));
         if (!ok) {
             throw new BusinessException(ErrorCode.BIZ_CONFLICT, "当前状态无法完成领养");
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateArchive(Long id, String note, String archiveResult) {
+        boolean ok = update(new LambdaUpdateWrapper<AdoptionApply>()
+                .eq(AdoptionApply::getId, id)
+                .eq(AdoptionApply::getStatus, AdoptionApplyStatus.COMPLETED)
+                .set(note != null, AdoptionApply::getReviewComment, note)
+                .set(archiveResult != null && !archiveResult.isBlank(), AdoptionApply::getArchiveResult, archiveResult));
+        if (!ok) {
+            throw new BusinessException(ErrorCode.BIZ_CONFLICT, "仅已归档记录可编辑");
         }
     }
 }

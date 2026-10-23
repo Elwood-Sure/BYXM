@@ -125,6 +125,22 @@
         <p class="reason-text">接宠成功。可提交回访反馈，工作人员将跟进宠物适应情况。</p>
       </div>
 
+      <!-- 归档信息 -->
+      <div class="detail-section" v-if="detail.status === '已完成'">
+        <h4>归档信息</h4>
+        <van-cell-group inset>
+          <van-cell title="回访结论">
+            <template #value>
+              <van-tag :type="detail.archiveResult === '异常' ? 'danger' : (detail.archiveResult === '一般' ? 'warning' : 'success')">
+                {{ detail.archiveResult || '良好' }}
+              </van-tag>
+            </template>
+          </van-cell>
+          <van-cell title="归档备注" :value="detail.reviewComment || '已归档'" />
+          <van-cell v-if="detail.followUpTime" title="最近回访" :value="formatDateTime(detail.followUpTime)" />
+        </van-cell-group>
+      </div>
+
       <!-- 家访意见 / 未通过原因 -->
       <div class="detail-section" v-if="detail.visitNote || detail.status === '已拒绝'">
         <h4>{{ detail.status === '已拒绝' ? '未通过原因' : '家访意见' }}</h4>

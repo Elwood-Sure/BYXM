@@ -29,6 +29,8 @@ public interface AdoptionApplyService extends IService<AdoptionApply> {
      */
     Page<AdoptionApply> queryReviewPage(int page, int size, String status);
 
+    Page<AdoptionApply> queryReviewPage(int page, int size, String status, String archiveResult);
+
     /**
      * 审核领养申请
      */
@@ -57,6 +59,8 @@ public interface AdoptionApplyService extends IService<AdoptionApply> {
     java.util.List<com.strayanimal.entity.AdoptionFollowUp> listFollowUps(Long id);
 
     void archiveAdoption(Long id, String note, String archiveResult);
+
+    void updateArchive(Long id, String note, String archiveResult);
 
     /** 管理员完成回访/结案 */
     void completeAdoption(Long id, String note, String archiveResult);

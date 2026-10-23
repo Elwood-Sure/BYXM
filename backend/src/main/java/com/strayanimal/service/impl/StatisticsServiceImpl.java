@@ -131,6 +131,20 @@ public class StatisticsServiceImpl implements StatisticsService {
             }
         }
         dto.setOverdueFollowUpList(overdueList);
+
+        java.util.Map<String, Long> archiveCounts = new java.util.LinkedHashMap<>();
+        for (String r : new String[]{"良好", "一般", "异常"}) {
+            archiveCounts.put(r, adoptionApplyMapper.selectCount(
+                    new LambdaQueryWrapper<AdoptionApply>()
+                            .eq(AdoptionApply::getStatus, "已完成")
+                            .eq(AdoptionApply::getArchiveResult, r)));
+        }
+        // 未标注的归档
+        archiveCounts.put("未标注", adoptionApplyMapper.selectCount(
+                new LambdaQueryWrapper<AdoptionApply>()
+                        .eq(AdoptionApply::getStatus, "已完成")
+                        .isNull(AdoptionApply::getArchiveResult)));
+        dto.setArchiveResultCounts(archiveCounts);
         return dto;
     }
 

@@ -7,6 +7,13 @@
         <el-form-item label="关键词">
           <el-input v-model="searchForm.keyword" placeholder="申请人/手机号/动物名称" clearable style="width:200px" />
         </el-form-item>
+        <el-form-item label="回访结论">
+          <el-select v-model="searchForm.archiveResult" placeholder="全部" clearable style="width:120px" @change="handleSearch">
+            <el-option label="良好" value="良好" />
+            <el-option label="一般" value="一般" />
+            <el-option label="异常" value="异常" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="状态">
           <el-select v-model="searchForm.status" placeholder="全部" clearable style="width:140px">
             <el-option label="待审核" value="待审核" />
@@ -58,6 +65,14 @@
             <el-tag :type="statusType(row.status)">{{ displayStatus(row.status) }}</el-tag>
           </template>
         </el-table-column>
+        <el-table-column label="回访结论" width="100">
+          <template #default="{ row }">
+            <el-tag v-if="row.archiveResult" :type="row.archiveResult === '异常' ? 'danger' : (row.archiveResult === '一般' ? 'warning' : 'success')" size="small">
+              {{ row.archiveResult }}
+            </el-tag>
+            <span v-else>—</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="createTime" label="申请时间" width="170" />
         <el-table-column label="操作" width="260">
           <template #default="{ row }">
@@ -70,6 +85,7 @@
             <el-button v-if="row.status === '已签署协议'" size="small" type="warning" @click="handlePickup(row)">确认接宠</el-button>
             <el-button v-if="row.status === '已接宠' || row.status === '回访中'" size="small" type="success" @click="openFollowUps(row)">回访记录</el-button>
             <el-button v-if="row.status === '已接宠' || row.status === '回访中'" size="small" type="warning" @click="handleArchive(row)">归档结案</el-button>
+            <el-button v-if="row.status === '已完成'" size="small" type="info" @click="handleEditArchive(row)">编辑档案</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -187,7 +203,7 @@
       </el-form>
       <template #footer>
         <el-button @click="archiveVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitArchive">确认归档</el-button>
+        <el-button type="primary" @click="archiveRow?.status === '已完成' ? submitEditArchive() : submitArchive()">确认保存</el-button>
       </template>
     </el-dialog>
 
@@ -228,6 +244,7 @@ const clearSelection = () => {
 }
 
 const searchForm = reactive({
+  archiveResult: '',
   keyword: '',
   status: ''
 })
@@ -238,6 +255,7 @@ const fetchList = async () => {
     const params = { page: page.value, size: size.value }
     if (searchForm.keyword) params.keyword = searchForm.keyword
     if (searchForm.status) params.status = searchForm.status
+  if (searchForm.archiveResult) params.archiveResult = searchForm.archiveResult
     const res = await getAdoptionListApi(params)
     if (res.code === 200) {
       list.value = res.data.records
@@ -469,6 +487,27 @@ async function submitArchive() {
   } catch (e) {}
 }
 
+function handleEditArchive(row) {
+  archiveRow.value = row
+  archiveForm.value = {
+    note: row.reviewComment || row.visitNote || '',
+    archiveResult: row.archiveResult || '良好'
+  }
+  archiveVisible.value = true
+}
+
+async function submitEditArchive() {
+  try {
+    await request.put(`/api/admin/adoptions/${archiveRow.value.id}/archive`, {
+      note: archiveForm.value.note,
+      archiveResult: archiveForm.value.archiveResult
+    })
+    ElMessage.success('档案已更新')
+    archiveVisible.value = false
+    fetchList()
+  } catch (e) {}
+}
+
 // ---------- 批量审核 ----------
 const batchRejectVisible = ref(false)
 const batchRejectLoading = ref(false)
@@ -525,6 +564,7 @@ const buildExportParams = () => {
   const params = {}
   if (searchForm.keyword) params.keyword = searchForm.keyword
   if (searchForm.status) params.status = searchForm.status
+  if (searchForm.archiveResult) params.archiveResult = searchForm.archiveResult
   return params
 }
 
