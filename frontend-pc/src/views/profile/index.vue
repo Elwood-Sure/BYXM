@@ -133,6 +133,14 @@
       </template>
     </el-dialog>
 
+
+    <AgreementSignDialog
+      v-model:show="signVisible"
+      :applicant-name="signRow?.applicantName"
+      :submitting="signing"
+      @confirm="onSigned"
+    />
+
 </template>
 
 <script setup>
@@ -144,6 +152,7 @@ import { Setting } from '@element-plus/icons-vue'
 import request from '@/api/request'
 import { uploadImage } from '@/api/file'
 import { formatDateTime } from '@/utils/format'
+import AgreementSignDialog from '@/components/AgreementSignDialog.vue'
 import { assetUrl } from '@/utils/assetUrl'
 
 const router = useRouter()
@@ -176,23 +185,44 @@ function formatTime(row, column, cellValue) {
   return formatDateTime(cellValue)
 }
 
+const signVisible = ref(false)
+const signRow = ref(null)
+const signing = ref(false)
 const followVisible = ref(false)
 const followRow = ref(null)
 const followNote = ref('')
 
-async function signAgreement(row) {
+function signAgreement(row) {
+  signRow.value = row
+  signVisible.value = true
+}
+
+async function onSigned(payload) {
+  signing.value = true
   try {
-    await ElMessageBox.confirm('确认在线签署领养协议吗？', '签署确认')
-  } catch {
-    return
-  }
-  try {
-    const res = await request.post(`/api/adoption/${row.id}/sign`)
+    let signatureUrl = ''
+    try {
+      const blob = await (await fetch(payload.signature)).blob()
+      const fd = new FormData()
+      fd.append('file', blob, 'signature.png')
+      const up = await request.post('/api/user/upload', fd)
+      if (up.code === 200 && up.data) {
+        signatureUrl = typeof up.data === 'string' ? up.data : (up.data.url || '')
+      }
+    } catch (e) {}
+    const res = await request.post(`/api/adoption/${signRow.value.id}/sign`, {
+      signature: signatureUrl,
+      signedAt: payload.signedAt
+    })
     if (res.code === 200) {
       ElMessage.success('协议签署成功')
+      signVisible.value = false
       fetchAdoptions()
     }
-  } catch (e) {}
+  } catch (e) {
+  } finally {
+    signing.value = false
+  }
 }
 
 function openFollowUp(row) {

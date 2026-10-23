@@ -65,10 +65,17 @@
 
       <!-- 家访通过：签署领养协议 -->
       <div class="action-footer" v-if="detail.status === '家访通过'">
-        <van-button round block type="primary" :loading="signing" @click="handleSign">
+        <van-button round block type="primary" @click="signVisible = true">
           在线签署领养协议
         </van-button>
       </div>
+
+      <AgreementSignDialog
+        v-model:show="signVisible"
+        :applicant-name="detail?.applicantName"
+        :submitting="signing"
+        @confirm="onSigned"
+      />
 
       <!-- 已签署/已接宠：回访反馈 -->
       <div class="detail-section" v-if="detail.status === '已接宠' || detail.status === '回访中'">
@@ -123,7 +130,9 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { showDialog, showSuccessToast, showConfirmDialog } from 'vant'
+import request from '@/api/request'
 import { getAdoptionDetail, cancelAdoption, userSignAgreementApi, submitFollowUpApi } from '@/api/adoption'
+import AgreementSignDialog from '@/components/AgreementSignDialog.vue'
 import { formatDateTime } from '@/utils/format'
 
 const route = useRoute()
@@ -135,6 +144,7 @@ const loading = ref(false)
 const error = ref(false)
 const canceling = ref(false)
 const signing = ref(false)
+const signVisible = ref(false)
 const following = ref(false)
 const followNote = ref('')
 
@@ -201,6 +211,33 @@ async function handleCancel() {
     console.error('撤回失败:', error)
   } finally {
     canceling.value = false
+  }
+}
+
+async function onSigned(payload) {
+  signing.value = true
+  try {
+    let signatureUrl = ''
+    try {
+      const blob = await (await fetch(payload.signature)).blob()
+      const fd = new FormData()
+      fd.append('file', blob, 'signature.png')
+      const up = await request.post('/api/user/upload', fd)
+      if (up.code === 200 && up.data) {
+        signatureUrl = typeof up.data === 'string' ? up.data : (up.data.url || '')
+      }
+    } catch (e) {
+      // 签名图上传失败不阻断签约
+    }
+    const res = await userSignAgreementApi(id, { signature: signatureUrl, signedAt: payload.signedAt })
+    if (res.code === 200) {
+      showSuccessToast('协议签署成功')
+      signVisible.value = false
+      fetchDetail()
+    }
+  } catch (e) {
+  } finally {
+    signing.value = false
   }
 }
 

@@ -22,8 +22,8 @@ export function getAdoptionDetail(id) {
 }
 
 
-export function userSignAgreementApi(id) {
-  return request.post(`/api/adoption/${id}/sign`)
+export function userSignAgreementApi(id, data) {
+  return request.post(`/api/adoption/${id}/sign`, data || {})
 }
 
 export function submitFollowUpApi(id, data) {
