@@ -87,8 +87,10 @@ const messageStore = useMessageStore()
 
 const tabs = [
   { label: '全部', value: 'all' },
+  { label: '全部', value: '' },
   { label: '系统通知', value: 'SYSTEM' },
-  { label: '领养通知', value: 'ADOPTION' },
+  { label: '领养/回访', value: 'ADOPTION' },
+  { label: '志愿工作', value: 'VOLUNTEER' },
   { label: '救助通知', value: 'RESCUE' }
 ]
 

@@ -25,6 +25,7 @@
       <!-- 未登录：游客可先浏览 -->
       <div class="guest-actions">
         <button class="ghost-btn" @click="goBrowse">游客浏览{{ isMobile ? '手机版' : '电脑版' }}</button>
+        <button class="ghost-btn admin-entry" @click="goAdminLogin">管理端登录</button>
       </div>
 
       <!-- 登录面板 -->
@@ -122,6 +123,10 @@ function userUrl() {
 }
 
 // 游客浏览：带 target 参数以便目标端识别为浏览（无需 token）
+function goAdminLogin() {
+  window.open('/admin/', '_blank')
+}
+
 function goBrowse() {
   const url = userUrl()
   window.open(url, '_blank')
@@ -250,6 +255,7 @@ onBeforeUnmount(() => {
   font-size: 12px;
   color: var(--fx-muted);
 }
+.admin-entry { margin-left: 8px; }
 .guest-actions {
   text-align: center;
   margin-bottom: 24px;

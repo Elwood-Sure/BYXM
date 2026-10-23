@@ -14,6 +14,9 @@
           <el-button text @click="$router.push('/news')">救助资讯</el-button>
           <el-button text @click="$router.push('/rescue/report')">救助上报</el-button>
           <el-button text @click="$router.push('/volunteer')">工作台</el-button>
+          <el-badge :value="unreadCount" :hidden="!unreadCount" :max="99" class="msg-badge">
+            <el-button text @click="$router.push('/messages')">消息</el-button>
+          </el-badge>
           <el-button v-if="!userStore.isLoggedIn" text @click="$router.push('/login')">登录</el-button>
           <el-button v-if="!userStore.isLoggedIn" type="primary" round class="header-cta" @click="$router.push('/register')">立即注册</el-button>
           <el-dropdown v-else trigger="click">
@@ -157,6 +160,7 @@
 
 
 <script setup>
+import request from '@/api/request'
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
@@ -260,7 +264,19 @@ function handleLogout() {
   }).catch(() => {})
 }
 
+const unreadCount = ref(0)
+
+async function fetchUnread() {
+  try {
+    const res = await request.get('/api/messages/unread-count')
+    if (res.code === 200) {
+      unreadCount.value = typeof res.data === 'number' ? res.data : (res.data?.count || res.data || 0)
+    }
+  } catch (e) {}
+}
+
 onMounted(() => {
+  fetchUnread()
   fetchBanners()
   fetchAnimals()
   fetchNews()
@@ -275,6 +291,7 @@ onMounted(() => {
 .brand-logo { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #2f6b4f, #5bb892); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; }
 .brand-title { font-size: 17px; font-weight: 700; color: #222; line-height: 1.2; }
 .brand-sub { font-size: 11px; color: #2f6b4f; }
+.msg-badge { margin-right: 8px; }
 .header-menu { display: flex; align-items: center; gap: 4px; }
 .header-cta { margin-left: 8px; }
 .user-dropdown { display: flex; align-items: center; gap: 4px; cursor: pointer; color: #2f6b4f; font-weight: 600; }

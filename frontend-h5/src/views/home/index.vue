@@ -40,6 +40,14 @@
           <div class="qi-icon qi-orange">🚨</div>
           <span>救助上报</span>
         </div>
+        <div class="quick-item" @click="$router.push('/messages')">
+          <van-icon name="bell" size="22" color="#2f6b4f" />
+          <div>
+            <h3>消息通知</h3>
+            <p>{{ unreadCount > 0 ? (unreadCount + ' 条未读') : '回访提醒与通知' }}</p>
+          </div>
+          <van-badge v-if="unreadCount > 0" :content="unreadCount > 99 ? '99+' : unreadCount" />
+        </div>
         <div class="quick-item" @click="$router.push('/volunteer')">
           <div class="qi-icon qi-blue">🤝</div>
           <span>工作台</span>
@@ -116,13 +124,19 @@
       <van-tabbar-item icon="search" to="/animals">动物列表</van-tabbar-item>
       <van-tabbar-item icon="add-o" to="/rescue/report">救助上报</van-tabbar-item>
       <van-tabbar-item icon="friends-o" to="/volunteer">工作台</van-tabbar-item>
-      <van-tabbar-item icon="contact" to="/profile">我的</van-tabbar-item>
+      <van-tabbar-item icon="contact" to="/profile">
+        <van-badge v-if="unreadCount > 0" :content="unreadCount > 99 ? '99+' : unreadCount">
+          <span>我的</span>
+        </van-badge>
+        <span v-else>我的</span>
+      </van-tabbar-item>
     </van-tabbar>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { useMessageStore } from '@/stores/message'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { getAnimalListApi } from '@/api/animal'
 import { getBannerListApi } from '@/api/banner'
@@ -200,7 +214,11 @@ function retryLoad() {
   onLoad()
 }
 
+const messageStore = useMessageStore()
+const unreadCount = computed(() => messageStore.unreadCount)
+
 onMounted(() => {
+  messageStore.fetchUnreadCount?.()
   loadBanners()
 })
 </script>

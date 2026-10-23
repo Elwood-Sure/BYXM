@@ -11,7 +11,12 @@
 
     <!-- 功能菜单 -->
     <van-cell-group inset class="menu-group">
-      <van-cell title="消息通知" icon="bell-o" is-link to="/messages" />
+      <van-cell title="消息通知" icon="bell-o" is-link to="/messages">
+        <template #value>
+          <van-badge v-if="unreadCount > 0" :content="unreadCount > 99 ? '99+' : unreadCount" />
+          <span v-else style="color:#969799;font-size:12px">查看</span>
+        </template>
+      </van-cell>
       <van-cell title="我的申请" is-link to="/profile/adoptions" />
       <van-cell title="我的救助" is-link to="/profile/rescues" />
       <van-cell title="个人信息" is-link to="/profile/edit" />
@@ -50,6 +55,8 @@ function handleLogout() {
     router.push('/login')
   }).catch(() => {})
 }
+
+const unreadCount = ref(0)
 
 onMounted(() => {
   if (userStore.isLoggedIn && !userStore.userInfo) {
