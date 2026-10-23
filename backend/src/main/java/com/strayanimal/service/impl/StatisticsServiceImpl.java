@@ -79,6 +79,24 @@ public class StatisticsServiceImpl implements StatisticsService {
         // 近6个月用户增长趋势
         dto.setUserTrend(buildUserTrend());
 
+        java.util.Map<String, Long> statusCounts = new java.util.LinkedHashMap<>();
+        for (String st : new String[]{"待审核","审核通过","家访中","家访通过","已签署协议","已接宠","回访中","已完成","已拒绝"}) {
+            statusCounts.put(st, adoptionApplyMapper.selectCount(
+                    new LambdaQueryWrapper<AdoptionApply>().eq(AdoptionApply::getStatus, st)));
+        }
+        dto.setAdoptionStatusCounts(statusCounts);
+        dto.setPendingSign(statusCounts.getOrDefault("家访通过", 0L));
+        dto.setPendingPickup(statusCounts.getOrDefault("已签署协议", 0L));
+        dto.setFollowUpCount(statusCounts.getOrDefault("已接宠", 0L) + statusCounts.getOrDefault("回访中", 0L));
+        dto.setCompletedAdoptions(statusCounts.getOrDefault("已完成", 0L));
+        long overdue = adoptionApplyMapper.selectList(new LambdaQueryWrapper<AdoptionApply>()
+                        .in(AdoptionApply::getStatus, "已接宠", "回访中")
+                        .isNotNull(AdoptionApply::getPickTime))
+                .stream()
+                .filter(a -> a.getPickTime() != null
+                        && java.time.Duration.between(a.getPickTime(), java.time.LocalDateTime.now()).toDays() >= 15)
+                .count();
+        dto.setOverdueFollowUps(overdue);
         return dto;
     }
 

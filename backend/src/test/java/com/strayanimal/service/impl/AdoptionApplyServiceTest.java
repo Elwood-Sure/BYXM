@@ -53,7 +53,7 @@ class AdoptionApplyServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new AdoptionApplyServiceImpl(animalService, messageService);
+        service = new AdoptionApplyServiceImpl(animalService, messageService, org.mockito.Mockito.mock(com.strayanimal.mapper.AdoptionFollowUpMapper.class));
         ReflectionTestUtils.setField(service, "baseMapper", mapper);
     }
 
