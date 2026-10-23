@@ -68,3 +68,10 @@ _*.txt
 petsave.asia_nginx/
 ssl/*.bak
 ssl/*.pfx
+
+_pet_photos/
+_pet_upload/
+_upl_src/
+_upl_opt/
+*.log
+
