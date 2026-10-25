@@ -44,6 +44,9 @@ request.interceptors.response.use(
         showToast('登录已过期，请重新登录')
         window.location.href = (import.meta.env.BASE_URL || '/') + 'login'
       } else if (status === 403) {
+        if (!getToken()) {
+          return Promise.reject(error)
+        }
         showToast('没有权限访问')
       } else if (status === 500) {
         showToast('服务器错误，请稍后重试')

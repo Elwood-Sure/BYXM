@@ -162,6 +162,7 @@
 
 <script setup>
 import request from '@/api/request'
+import { getToken } from '@/utils/auth'
 import { ElNotification } from 'element-plus'
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
@@ -270,6 +271,10 @@ const unreadCount = ref(0)
 
 let unreadTimer = null
 async function fetchUnread() {
+  if (!getToken()) {
+    unreadCount.value = 0
+    return
+  }
   try {
     const res = await request.get('/api/messages/unread-count')
     if (res.code === 200) {

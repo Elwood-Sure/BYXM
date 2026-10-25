@@ -143,6 +143,7 @@
 
 <script setup>
 import { useMessageStore } from '@/stores/message'
+import { getToken } from '@/utils/auth'
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { getAnimalListApi } from '@/api/animal'
@@ -225,8 +226,10 @@ const messageStore = useMessageStore()
 const unreadCount = computed(() => messageStore.unreadCount)
 
 onMounted(() => {
-  messageStore.fetchUnreadCount?.()
-  messageStore.startPolling?.()
+  if (getToken()) {
+    messageStore.fetchUnreadCount?.()
+    messageStore.startPolling?.()
+  }
   loadBanners()
 })
 </script>
