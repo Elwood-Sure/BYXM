@@ -61,7 +61,9 @@ services:
     pull_policy: if_not_present
     build:
       context: ../backend
-      dockerfile: Dockerfile.runtime
+      # 多阶段构建：改代码后 docker compose up -d --build backend 即可带上新代码
+      # 若已本地 mvn package 可改回 Dockerfile.runtime 加快构建
+      dockerfile: Dockerfile
     container_name: stray_backend
     restart: always
     ports:
