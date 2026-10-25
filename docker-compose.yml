@@ -1,6 +1,8 @@
 services:
   # ==================== MySQL 8.0 数据库 ====================
   mysql:
+    env_file:
+      - .env
     image: mysql:8.0
     pull_policy: if_not_present
     container_name: stray_mysql
@@ -49,6 +51,8 @@ services:
   # 使用本地预构建的镜像（推荐：本地 mvn package 后再构建镜像）
   # 重新构建命令：docker build -f backend/Dockerfile.runtime -t byxm-backend:latest ./backend
   backend:
+    env_file:
+      - .env
     image: byxm-backend:latest
     pull_policy: if_not_present
     container_name: stray_backend
