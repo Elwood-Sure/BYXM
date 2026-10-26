@@ -222,3 +222,34 @@ export function staticMapUrl(lng, lat, opts = {}) {
     `&zoom=${zoom}&size=${size}&markers=${markers}&key=${key}`
   )
 }
+
+/**
+ * 预加载高德 JS SDK（空闲时调用，缩短首次建图等待）
+ */
+export function preloadAMap() {
+  if (typeof window === 'undefined') return
+  const run = () => {
+    loadAMap().catch(() => {})
+  }
+  if ('requestIdleCallback' in window) {
+    requestIdleCallback(run, { timeout: 3000 })
+  } else {
+    setTimeout(run, 300)
+  }
+}
+
+/**
+ * 在 HTML head 中加入 preconnect，降低 TLS/首包延迟
+ */
+export function addAMapPreconnect() {
+  if (typeof document === 'undefined') return
+  const hosts = ['https://webapi.amap.com', 'https://webst01.is.autonavi.com']
+  for (const href of hosts) {
+    if (document.querySelector(`link[data-amap-pre][href="${href}"]`)) continue
+    const l = document.createElement('link')
+    l.rel = 'preconnect'
+    l.href = href
+    l.setAttribute('data-amap-pre', '1')
+    document.head.appendChild(l)
+  }
+}

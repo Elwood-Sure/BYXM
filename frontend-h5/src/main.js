@@ -4,6 +4,7 @@ import router from './router'
 import App from './App.vue'
 import { redirectIfAdmin } from '@/utils/adminRedirect'
 import { mountPortalToken } from '@/utils/portal-entry'
+import { preloadAMap, addAMapPreconnect } from '@/utils/amap'
 
 // Vant 样式
 import 'vant/lib/index.css'
@@ -12,6 +13,8 @@ import './assets/styles/main.css'
 
 // 门户跳入：若 URL 携带登录 token，先落地本地存储再进入应用
 mountPortalToken()
+addAMapPreconnect()
+preloadAMap()
 
 redirectIfAdmin()
 
