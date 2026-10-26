@@ -72,6 +72,27 @@
         </van-cell-group>
       </div>
 
+      <!-- 健康与检疫 -->
+      <div class="detail-section" v-if="animal.healthStatus || animal.quarantineStatus">
+        <h4>健康与检疫</h4>
+        <van-cell-group inset>
+          <van-cell title="健康状况" :value="animal.healthStatus || '未知'" />
+          <van-cell title="疫苗" :value="animal.vaccinated === '是' ? '已完成' : '未完成'" />
+          <van-cell title="绝育" :value="animal.sterilized === '是' ? '已完成' : '未完成'" />
+          <van-cell title="驱虫" :value="animal.deworming || '未记录'" />
+          <van-cell title="检疫状态">
+            <template #value>
+              <van-tag :type="animal.quarantineStatus === '合格' ? 'success' : (animal.quarantineStatus === '不合格' ? 'danger' : 'primary')">
+                {{ animal.quarantineStatus || '未登记' }}
+              </van-tag>
+            </template>
+          </van-cell>
+          <van-cell v-if="animal.quarantineTime" title="检疫时间" :value="String(animal.quarantineTime).replace('T',' ').slice(0,16)" />
+          <van-cell v-if="animal.quarantineCertNo" title="检疫证号" :value="animal.quarantineCertNo" />
+          <van-cell v-if="animal.treatmentRecord" title="治疗记录" :value="animal.treatmentRecord" />
+        </van-cell-group>
+      </div>
+
       <!-- 描述 -->
       <div class="detail-section" v-if="animal.description">
         <h4>详情描述</h4>

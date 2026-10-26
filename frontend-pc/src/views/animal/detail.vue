@@ -88,6 +88,23 @@
 
         <!-- 详情信息 -->
         <el-card class="detail-card" shadow="never">
+          <template #header><h3>健康与检疫</h3></template>
+          <el-descriptions :column="2" border>
+            <el-descriptions-item label="健康状况">{{ animal.healthStatus || '未知' }}</el-descriptions-item>
+            <el-descriptions-item label="疫苗">{{ animal.vaccinated === '是' ? '已完成' : '未完成' }}</el-descriptions-item>
+            <el-descriptions-item label="绝育">{{ animal.sterilized === '是' ? '已完成' : '未完成' }}</el-descriptions-item>
+            <el-descriptions-item label="驱虫">{{ animal.deworming || '未记录' }}</el-descriptions-item>
+            <el-descriptions-item label="检疫状态">
+              <el-tag :type="animal.quarantineStatus === '合格' ? 'success' : (animal.quarantineStatus === '不合格' ? 'danger' : 'primary')">
+                {{ animal.quarantineStatus || '未登记' }}
+              </el-tag>
+            </el-descriptions-item>
+            <el-descriptions-item label="检疫证号">{{ animal.quarantineCertNo || '—' }}</el-descriptions-item>
+            <el-descriptions-item label="治疗记录" :span="2">{{ animal.treatmentRecord || '—' }}</el-descriptions-item>
+          </el-descriptions>
+        </el-card>
+
+        <el-card class="detail-card" shadow="never">
           <template #header><h3>详细信息</h3></template>
           <el-descriptions :column="2" border>
             <el-descriptions-item label="健康状况">{{ animal.healthStatus || '未知' }}</el-descriptions-item>

@@ -55,6 +55,18 @@ public class Animal {
 
     private String rescueStory;
 
+    /** 检疫状态：待检疫/检疫中/合格/不合格/免检疫 */
+    private String quarantineStatus;
+
+    /** 检疫时间 */
+    private LocalDateTime quarantineTime;
+
+    /** 检疫证号/说明 */
+    private String quarantineCertNo;
+
+    /** 检疫备注 */
+    private String quarantineNote;
+
     private String urgency;
 
     private LocalDateTime createTime;

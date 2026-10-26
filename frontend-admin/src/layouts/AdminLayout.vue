@@ -114,7 +114,7 @@ import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { ElMessageBox, ElMessage } from 'element-plus'
-import { DataAnalysis, Goods, Document, Van, User, Timer, Key, Reading, Picture, Setting, Fold, Expand, UserFilled, ArrowDown, Bell, Message } from '@element-plus/icons-vue'
+import { DataAnalysis, Goods, Document, Van, User, Timer, Key, Reading, Picture, Setting, Fold, Expand, UserFilled, ArrowDown, Bell, Message, FirstAidKit } from '@element-plus/icons-vue'
 import request from '@/api/request'
 import { ElNotification } from 'element-plus'
 
@@ -167,6 +167,7 @@ onBeforeUnmount(() => {
 const allMenus = [
   { index: '/admin/dashboard', title: '数据看板', icon: DataAnalysis, roles: ['SUPER_ADMIN', 'ADMIN'] },
   { index: '/admin/animals', title: '动物管理', icon: Goods, roles: ['SUPER_ADMIN', 'ADMIN'] },
+  { index: '/admin/animal-health', title: '健康与检疫', icon: FirstAidKit, roles: ['SUPER_ADMIN', 'ADMIN'] },
   { index: '/admin/adoptions', title: '领养审核', icon: Document, roles: ['SUPER_ADMIN', 'ADMIN'] },
   { index: '/admin/volunteers', title: '志愿者管理', icon: UserFilled, roles: ['SUPER_ADMIN', 'ADMIN'] },
   { index: '/admin/rescues', title: '救助管理', icon: Van, roles: ['SUPER_ADMIN', 'ADMIN'] },

@@ -68,6 +68,11 @@ const routes = [
         component: () => import('@/views/admin/banner/index.vue')
       },
       {
+        path: 'animal-health',
+        name: 'AnimalHealthManage',
+        component: () => import('@/views/admin/animal-health/index.vue')
+      },
+      {
         path: 'messages',
         name: 'MessagesManage',
         component: () => import('@/views/admin/messages/index.vue')
