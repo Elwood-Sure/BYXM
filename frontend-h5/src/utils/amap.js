@@ -27,6 +27,7 @@ export function loadAMap() {
   if (!mapPromise) {
     mapPromise = new Promise((resolve, reject) => {
       if (!AMAP_KEY) {
+        mapPromise = null
         reject(new Error('缺少高德 key：请在 .env 配置 VITE_AMAP_KEY'))
         return
       }
@@ -40,10 +41,17 @@ export function loadAMap() {
       const script = document.createElement('script')
       script.src = `https://webapi.amap.com/maps?v=2.0&key=${AMAP_KEY}`
       script.onload = () => {
-        if (window.AMap) resolve(window.AMap)
-        else reject(new Error('AMap 加载失败'))
+        if (window.AMap) {
+          resolve(window.AMap)
+        } else {
+          mapPromise = null
+          reject(new Error('AMap 加载失败'))
+        }
       }
-      script.onerror = () => reject(new Error('AMap 脚本加载失败'))
+      script.onerror = () => {
+        mapPromise = null
+        reject(new Error('AMap 脚本加载失败'))
+      }
       document.head.appendChild(script)
     })
   }

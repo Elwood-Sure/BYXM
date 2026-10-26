@@ -271,7 +271,11 @@ function goApply() {
 }
 
 async function initMap() {
-  if (!hasValidCoord.value || !mapContainer.value) return
+  if (!hasValidCoord.value) return
+  if (!mapContainer.value) {
+    console.warn('[amap] map container not ready')
+    return
+  }
   mapLoading.value = true
   mapError.value = false
   mapReady.value = false
@@ -315,11 +319,24 @@ function destroyMap() {
 }
 
 // 监听数据加载完成后初始化地图
-watch(hasValidCoord, (val) => {
-  if (val) {
-    nextTick(() => initMap())
-  }
-})
+watch(
+  [hasValidCoord, () => animal.value?.id],
+  async ([val]) => {
+    if (val) {
+      await nextTick()
+      // 容器可能晚一拍挂载，重试至多 3 次
+      for (let i = 0; i < 3; i++) {
+        if (mapContainer.value) {
+          await initMap()
+          return
+        }
+        await new Promise((r) => setTimeout(r, 100))
+      }
+      await initMap()
+    }
+  },
+  { immediate: true }
+)
 
 onMounted(() => {
   fetchDetail()
