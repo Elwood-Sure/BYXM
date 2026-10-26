@@ -30,7 +30,7 @@
       <van-button round block type="danger" @click="handleLogout" v-if="userStore.isLoggedIn">
         退出登录
       </van-button>
-      <van-button round block type="primary" to="/login" v-else>
+      <van-button round block type="primary" to="/portal/" v-else>
         去登录
       </van-button>
     </div>
@@ -38,6 +38,8 @@
 </template>
 
 <script setup>
+function goPortal() { window.location.href = '/portal/' }
+
 import { onMounted } from 'vue'
 import { useUserStore } from '@/stores/user'
 import { useRouter } from 'vue-router'
@@ -53,7 +55,7 @@ function handleLogout() {
     message: '确定要退出登录吗？'
   }).then(() => {
     userStore.logout()
-    router.push('/login')
+    goPortal()
   }).catch(() => {})
 }
 

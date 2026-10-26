@@ -3,8 +3,7 @@
 import { setToken } from '@/utils/auth'
 
 export function mountPortalToken() {
-  // 仅开发环境接受 URL token，避免生产会话注入
-  if (!import.meta.env.DEV) return
+  // 门户同域跳转：接受 URL token 落地本端会话
   const params = new URLSearchParams(window.location.search)
   const token = params.get('token')
   if (token) {

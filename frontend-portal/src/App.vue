@@ -134,17 +134,24 @@ function goBrowse() {
 
 // 登录后角色分流跳转（开发跨端口带 token；生产同域共享 localStorage）
 function redirectWithToken(target, role) {
-  // 同域部署：管理员会话写入 admin 端专用 key，跳转 /admin/ 后可直接进入
-  if (role === 'ADMIN' || role === 'SUPER_ADMIN') {
-    try {
+  if (!token) return
+  // 同域：把 token 写入目标端专用 key，跳转后立刻具备登录态
+  try {
+    if (role === 'ADMIN' || role === 'SUPER_ADMIN') {
       localStorage.setItem('stray_animal_token_admin', token)
-    } catch (e) {
-      // localStorage 不可用时仍走 URL token
     }
-  }
-  const base = import.meta.env.PROD
-    ? target
-    : `${target}?token=${encodeURIComponent(token)}${role ? `&role=${role}` : ''}`
+    const isH5 = String(target).includes('h5') || (isMobile.value && !String(target).includes('admin'))
+    const isPc = !String(target).includes('admin') && !isH5
+    if (String(target).includes('admin') || role === 'ADMIN' || role === 'SUPER_ADMIN') {
+      // already set admin
+    } else if (isH5) {
+      localStorage.setItem('stray_animal_token_h5', token)
+    } else if (isPc) {
+      localStorage.setItem('stray_animal_token_pc', token)
+    }
+  } catch (e) {}
+  // URL 带 token 便于跨端口开发；同域也会被目标端 mountPortalToken 吸收
+  const base = `${target}${String(target).includes('?') ? '&' : '?'}token=${encodeURIComponent(token)}${role ? `&role=${role}` : ''}`
   window.location.href = base
 }
 

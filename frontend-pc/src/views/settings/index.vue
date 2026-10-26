@@ -99,6 +99,8 @@
 </template>
 
 <script setup>
+function goPortal() { window.location.href = '/portal/' }
+
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Lock, Setting, ArrowRight, Delete, SwitchButton } from '@element-plus/icons-vue'
@@ -134,7 +136,7 @@ function handleLogout() {
   }).then(() => {
     userStore.logout()
     ElMessage.success('已退出登录')
-    router.push('/login')
+    goPortal()
   }).catch(() => {})
 }
 </script>

@@ -25,21 +25,9 @@ const routes = [
     name: 'Home',
     component: () => import('@/views/home/index.vue')
   },
-  {
-    path: '/login',
-    name: 'Login',
-    component: () => import('@/views/login/index.vue')
-  },
-  {
-    path: '/register',
-    name: 'Register',
-    component: () => import('@/views/register/index.vue')
-  },
-  {
-    path: '/forget-password',
-    name: 'ForgetPassword',
-    component: () => import('@/views/forget-password/index.vue')
-  },
+  
+  
+  
   {
     path: '/animals',
     name: 'AnimalList',
@@ -134,6 +122,13 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
+  // 统一登录/注册：一律去门户（保留管理端独立登录）
+  const portalPaths = ['/login', '/register', '/forget-password']
+  if (portalPaths.includes(to.path)) {
+    window.location.href = '/portal/'
+    return
+  }
+
   const token = getToken()
   if (to.meta.requiresAuth && !token) {
     window.location.href = '/portal/'

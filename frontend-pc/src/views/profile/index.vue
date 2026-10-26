@@ -172,6 +172,8 @@
 </template>
 
 <script setup>
+function goPortal() { window.location.href = '/portal/' }
+
 import { ref, reactive, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
@@ -379,7 +381,7 @@ function handleLogout() {
     type: 'warning'
   }).then(() => {
     userStore.logout()
-    router.push('/login')
+    goPortal()
   }).catch(() => {})
 }
 </script>

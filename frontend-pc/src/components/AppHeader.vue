@@ -13,8 +13,8 @@
         <el-button text @click="$router.push('/rescue/report')">救助上报</el-button>
         <el-button text @click="$router.push('/volunteer')">志愿者</el-button>
         <template v-if="!userStore.isLoggedIn">
-          <el-button text @click="$router.push('/login')">登录</el-button>
-          <el-button text type="primary" @click="$router.push('/register')">注册</el-button>
+          <el-button text @click="goPortal">登录</el-button>
+          <el-button text type="primary" @click="goPortal">登录</el-button>
         </template>
         <template v-else>
           <!-- 消息通知入口 -->
@@ -98,6 +98,8 @@
 </template>
 
 <script setup>
+function goPortal() { window.location.href = '/portal/' }
+
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -137,7 +139,7 @@ function handleLogout() {
     .then(() => {
       userStore.logout()
       ElMessage.success('已退出登录')
-      router.push('/login')
+      goPortal()
     })
     .catch(() => {})
 }

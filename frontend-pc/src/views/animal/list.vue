@@ -5,7 +5,7 @@
         <h1 class="logo" @click="$router.push('/')">流浪动物救助领养平台</h1>
         <div class="header-menu">
           <el-button text @click="$router.push('/')">首页</el-button>
-          <el-button v-if="!userStore.isLoggedIn" text @click="$router.push('/login')">登录</el-button>
+          <el-button v-if="!userStore.isLoggedIn" text @click="goPortal">登录</el-button>
           <el-dropdown v-else trigger="click">
             <span class="user-dropdown">
               {{ userStore.userInfo?.username || '用户' }}
@@ -127,6 +127,8 @@
 </template>
 
 <script setup>
+function goPortal() { window.location.href = '/portal/' }
+
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
@@ -214,7 +216,7 @@ function handleLogout() {
     type: 'warning'
   }).then(() => {
     userStore.logout()
-    router.push('/login')
+    goPortal()
   }).catch(() => {})
 }
 

@@ -81,6 +81,7 @@
           <span class="header-title">{{ currentTitle }}</span>
         </div>
         <div class="header-right">
+          <el-button text type="primary" @click="goPortal" class="back-portal">返回门户</el-button>
           <el-badge :value="unreadCount" :hidden="!unreadCount" :max="99" class="admin-msg-badge">
             <el-icon style="cursor:pointer;font-size:18px" @click="goMessages"><Bell /></el-icon>
           </el-badge>
@@ -125,6 +126,10 @@ const drawerVisible = ref(false)
 const unreadCount = ref(0)
 let pollTimer = null
 let lastUnread = 0
+
+function goPortal() {
+  window.location.href = '/portal/'
+}
 
 function goMessages() {
   router.push('/admin/messages')
@@ -240,6 +245,7 @@ const handleCommand = (cmd) => {
   background: #fff; border-bottom: 1px solid #e5e9e3; padding: 0 20px; height: 60px;
 }
 .header-left { display: flex; align-items: center; gap: 10px; }
+.back-portal { margin-right: 12px; }
 .admin-msg-badge { margin-right: 16px; }
 .header-right { display: flex; align-items: center; }
 .header-title { font-size: 16px; font-weight: 600; color: #2b3a33; }

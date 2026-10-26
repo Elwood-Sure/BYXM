@@ -36,6 +36,8 @@
 </template>
 
 <script setup>
+function goPortal() { window.location.href = '/portal/' }
+
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
@@ -98,7 +100,7 @@ async function handleSubmit() {
     })
     ElMessage.success('密码修改成功，请重新登录')
     userStore.logout()
-    router.push('/login')
+    goPortal()
   } catch (error) {
     ElMessage.error(error.message || '密码修改失败')
   } finally {

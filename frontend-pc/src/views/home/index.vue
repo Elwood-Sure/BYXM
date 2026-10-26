@@ -18,8 +18,8 @@
           <el-badge :value="unreadCount" :hidden="!unreadCount" :max="99" class="msg-badge">
             <el-button text @click="$router.push('/messages')">消息</el-button>
           </el-badge>
-          <el-button v-if="!userStore.isLoggedIn" text @click="$router.push('/login')">登录</el-button>
-          <el-button v-if="!userStore.isLoggedIn" type="primary" round class="header-cta" @click="$router.push('/register')">立即注册</el-button>
+          <el-button v-if="!userStore.isLoggedIn" text @click="goPortal">登录</el-button>
+          <el-button v-if="!userStore.isLoggedIn" type="primary" round class="header-cta" @click="goPortal">登录 / 注册</el-button>
           <el-dropdown v-else trigger="click">
             <span class="user-dropdown">
               {{ userStore.userInfo?.username || '用户' }}
@@ -161,6 +161,8 @@
 
 
 <script setup>
+function goPortal() { window.location.href = '/portal/' }
+
 import request from '@/api/request'
 import { getToken } from '@/utils/auth'
 import { ElNotification } from 'element-plus'
@@ -263,7 +265,7 @@ function handleLogout() {
     type: 'warning'
   }).then(() => {
     userStore.logout()
-    router.push('/login')
+    goPortal()
   }).catch(() => {})
 }
 

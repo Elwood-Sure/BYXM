@@ -9,8 +9,8 @@
           <el-button text @click="$router.push('/animals')">动物列表</el-button>
           <el-button text type="primary" @click="$router.push('/news')">救助资讯</el-button>
           <el-button text @click="$router.push('/rescue/report')">救助上报</el-button>
-          <el-button v-if="!userStore.isLoggedIn" text @click="$router.push('/login')">登录</el-button>
-          <el-button v-if="!userStore.isLoggedIn" text type="primary" @click="$router.push('/register')">注册</el-button>
+          <el-button v-if="!userStore.isLoggedIn" text @click="goPortal">登录</el-button>
+          <el-button v-if="!userStore.isLoggedIn" text type="primary" @click="goPortal">注册</el-button>
           <el-dropdown v-else trigger="click">
             <span class="user-dropdown">
               {{ userStore.userInfo?.username || '用户' }}
@@ -88,6 +88,8 @@
 </template>
 
 <script setup>
+function goPortal() { window.location.href = '/portal/' }
+
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
@@ -147,7 +149,7 @@ function handleLogout() {
     type: 'warning'
   }).then(() => {
     userStore.logout()
-    router.push('/login')
+    goPortal()
   }).catch(() => {})
 }
 
