@@ -290,6 +290,9 @@ async function fetchUnread() {
 }
 
 onMounted(() => {
+  if (userStore.isLoggedIn || getToken()) {
+    userStore.fetchUserInfo?.()
+  }
   fetchUnread()
   fetchBanners()
   fetchAnimals()

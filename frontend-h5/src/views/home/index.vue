@@ -229,6 +229,7 @@ onMounted(() => {
   if (getToken()) {
     messageStore.fetchUnreadCount?.()
     messageStore.startPolling?.()
+    import('@/stores/user').then((m) => m.useUserStore().fetchUserInfo?.()).catch(() => {})
   }
   loadBanners()
 })

@@ -7,10 +7,24 @@ import { setToken, removeToken, getToken } from '@/utils/auth'
 export const useUserStore = defineStore('user', () => {
   // state
   const token = ref(getToken() || '')
+  // 门户同域恢复
+  if (!token.value) {
+    try {
+      const portal = localStorage.getItem('stray_animal_token_portal')
+      if (portal) {
+        setToken(portal)
+        token.value = portal
+      }
+    } catch (e) {}
+  }
   const userInfo = ref(null)
 
   // getters
-  const isLoggedIn = computed(() => !!token.value)
+  const isLoggedIn = computed(() => {
+    // 每次访问时以 localStorage 为准，避免跨端跳转后 ref 过期
+    if (!token.value && getToken()) token.value = getToken()
+    return !!token.value || !!getToken()
+  })
 
   // actions
   async function login(loginData) {
