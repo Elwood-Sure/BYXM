@@ -1,372 +1,417 @@
-# 流浪动物救助领养平台
+# 流浪动物救助领养平台（BYXM）
 
-## 项目简介
-
-基于 **SpringBoot + Vue 3** 的流浪动物救助领养平台，采用前后端完全分离的三端架构（H5 移动端 + PC 用户端 + PC 管理后台），为流浪动物救助站提供完整的信息化解决方案。
-
-### 三端架构
-
-| 终端 | 技术栈 | 用户群体 | 核心功能 |
-|------|--------|----------|----------|
-| **H5 移动用户端** | Vue 3 + Vant UI | 手机端领养者 | 浏览动物、地图模式、领养申请、救助上报（地图选点）、收藏、消息通知、个人中心 |
-| **PC 用户端** | Vue 3 + Element Plus | 桌面端领养者 | 动物检索、领养流程、救助上报（地图选点）、资讯浏览、收藏、消息通知、个人设置 |
-| **PC 管理后台** | Vue 3 + Element Plus + ECharts + wangEditor | 救助站工作人员 | 动物管理、领养审核、救助管理（地图视图）、用户管理、资讯管理、操作日志、登录日志、轮播图管理、网站设置、数据看板 |
-
-### 后端
-
-SpringBoot 3.x 提供统一的 RESTful API 服务，Spring Security + JWT 无状态认证，MyBatis-Plus ORM，Redis 缓存，Knife4j API 文档，EasyExcel 数据导出。
+基于 **Spring Boot 3 + Vue 3** 的流浪动物救助与领养综合平台。面向校园/救助站场景，提供门户统一入口、移动端（H5）、桌面用户端（PC）、管理后台（Admin）四端应用，覆盖动物展示、领养全流程、救助上报、志愿者/工作人员派遣、家访与回访闭环、消息通知与数据看板。
 
 ---
 
-## 技术栈
+## 1. 项目简介
+
+| 端 | 路径（生产） | 本地开发端口 | 技术 | 使用者 |
+|----|--------------|--------------|------|--------|
+| **统一门户** | `/portal/` | 5176 | Vue 3 + Vite | 所有用户登录/注册/角色分流 |
+| **H5 移动端** | `/h5/` | 5173 | Vue 3 + Vant | 手机端领养者、志愿者 |
+| **PC 用户端** | `/` | 5174 | Vue 3 + Element Plus | 桌面领养者、志愿者 |
+| **管理后台** | `/admin/` | 5175 | Vue 3 + Element Plus + ECharts | 管理员/工作人员 |
+| **REST API** | `/api/` | 8080 | Spring Boot 3 + JWT | 四端共用 |
+
+**业务主线：**  
+门户登录 → 角色分流 → 动物浏览/救助上报 → 领养申请 → 管理端审核 → **发布家访任务** → 志愿者报名/投票 → 电子签协议 → 确认接宠 → **多次回访** → 归档结案 → 统计看板。
+
+---
+
+## 2. 技术栈
 
 ### 后端
 
-| 层级 | 技术 | 版本 |
+| 层级 | 技术 | 说明 |
 |------|------|------|
-| 后端语言 | Java | 17 |
-| 后端框架 | SpringBoot | 3.x |
-| ORM | MyBatis-Plus | 3.5.7 |
-| 安全框架 | Spring Security + JWT | 无状态认证 |
-| 数据库 | MySQL | 8.0 |
-| 缓存 | Redis | 7.x |
-| API 文档 | Knife4j | 4.5.0 |
-| 连接池 | Druid | 1.2.20 |
-| Excel 导出 | EasyExcel | 3.3.4 |
-| 容器化 | Docker + Docker Compose | - |
-| 反向代理 | Nginx | alpine |
+| 语言/框架 | Java 17 · Spring Boot 3 | REST API、依赖注入、定时任务 |
+| 安全 | Spring Security + JWT + `@RequireRole` | 无状态认证、角色回查 DB |
+| 持久层 | MyBatis-Plus 3.5 + MySQL 8 | Lambda 条件器、分页、逻辑删除 |
+| 缓存 | Redis 7 | 图形/邮箱验证码、JWT 黑名单、缓存 |
+| 文档 | Knife4j / Swagger | 在线接口文档 |
+| 其他 | Druid、EasyExcel、Jakarta Mail | 连接池、导出、QQ 邮箱验证码 |
+| 部署 | Docker Compose + Nginx | HTTPS、反向代理、静态托管 |
 
 ### 前端
 
-| 终端 | 框架 | UI 组件库 | 构建工具 | 状态管理 | 路由 | 其他 |
-|------|------|-----------|----------|----------|------|------|
-| H5 | Vue 3 | Vant UI | Vite | Pinia | Vue Router 4 | 高德地图 SDK |
-| PC | Vue 3 | Element Plus | Vite | Pinia | Vue Router 4 | 高德地图 SDK |
-| Admin | Vue 3 | Element Plus | Vite | Pinia | Vue Router 4 | ECharts / wangEditor / 高德地图 SDK |
+| 组件 | 用途 |
+|------|------|
+| Vue 3 + Vite + Pinia + Vue Router | 四端 SPA |
+| Vant | H5 |
+| Element Plus | PC / Admin |
+| ECharts | 管理端看板 |
+| 高德地图 JS API | 定位、测距、静态图 |
 
 ---
 
-## 项目结构
+## 3. 项目结构
 
-```
+```text
 BYXM/
-├── backend/                     # SpringBoot 后端
-│   ├── src/main/java/           # Java 源码
-│   ├── src/main/resources/      # 配置文件
-│   ├── Dockerfile               # 后端镜像构建
-│   └── pom.xml                  # Maven 依赖
-├── frontend-h5/                 # H5 移动用户端
-│   └── src/
-│       ├── api/                 # API 接口封装（按模块拆分）
-│       ├── components/          # 公共组件
-│       ├── views/               # 页面
-│       ├── stores/              # Pinia 状态管理
-│       ├── router/              # 路由配置
-│       └── utils/               # 工具函数（含高德地图封装）
-├── frontend-pc/                 # PC 用户端
-│   └── src/
-│       ├── api/
-│       ├── components/
-│       ├── views/
-│       ├── stores/
-│       ├── router/
-│       └── utils/
-├── frontend-admin/              # PC 管理后台
-│   └── src/
-│       ├── api/                 # 按模块拆分（auth/animal/adoption/...）
-│       ├── components/          # 公共组件（PageCard/SearchForm/StatusTag/...）
-│       ├── views/               # 管理页面
-│       ├── stores/
-│       └── router/
-├── frontend-portal/             # 统一入口门户（可选）
-├── sql/                         # 数据库脚本
-│   ├── init.sql                 # 建库建表 + 初始化数据
-│   ├── seed.sql                 # 测试数据
-│   └── add-map-fields.sql       # 地图坐标字段迁移脚本
-├── ssl/                         # SSL 证书目录
-│   ├── fullchain.pem            # 自签名证书（开发测试用）
-│   ├── privkey.pem              # 私钥
-│   └── README.md                # 证书使用说明
-├── docker-compose.yml           # Docker 容器编排
-├── nginx.conf                   # Nginx 配置
-├── .env.example                 # 环境变量模板
-├── .dockerignore                # Docker 构建忽略
-├── build-all.ps1                # 一键构建脚本（后端 JAR + 三端前端）
-├── start-all.ps1                # 一键启动脚本（开发环境）
-├── stop-all.ps1                 # 一键停止脚本
-├── check-status.ps1             # 服务状态检查脚本
-├── DEPLOY.md                    # Docker 部署说明
-├── 启动说明.md                   # 本地启动说明
-└── README.md                    # 项目说明（本文档）
+├── backend/                      # Spring Boot 后端
+│   ├── src/main/java/com/strayanimal/
+│   │   ├── controller/           # user/ + admin/ 分端接口
+│   │   ├── service/ | impl/      # 业务层（状态机、消息、家访、回访）
+│   │   ├── entity/ | mapper/     # MyBatis-Plus
+│   │   ├── security/             # JWT、RequireRole AOP
+│   │   └── task/                 # 定时任务（回访提醒）
+│   ├── Dockerfile                # 多阶段：源码 → JRE 镜像
+│   ├── Dockerfile.runtime        # 本地 JAR → 运行镜像
+│   └── pom.xml
+├── frontend-portal/              # 统一门户（登录/注册/分流）
+├── frontend-h5/                  # 移动端
+├── frontend-pc/                  # PC 用户端
+├── frontend-admin/               # 管理后台
+├── sql/                          # init.sql / seed.sql
+├── ssl/                          # HTTPS 证书
+├── deploy/                       # 部署与刷新脚本、Compose
+│   ├── docker-compose.backend.yml  # IDEA：MySQL+Redis+Backend
+│   ├── docker-compose.yml          # 全栈（可 build）
+│   ├── 一键部署.ps1 | .cmd
+│   └── 刷新后端.ps1                # 改代码后进 Docker
+├── nginx.conf
+├── docker-compose.yml            # 生产/演示全栈
+├── .env.example
+└── README.md
 ```
 
 ---
 
-## 功能总览
+## 4. 核心功能
 
-### H5 移动端功能
+### 4.1 用户与认证
+- 门户统一登录/注册（图形验证码 + QQ 邮箱验证码）
+- 按角色分流：管理员 → 后台；用户 → H5/PC
+- 各端独立 Token 键；生产禁止 URL 注入会话
+- 找回密码、修改资料、头像上传
 
-| 模块 | 功能 |
-|------|------|
-| 首页 | 轮播图（动态）、动物推荐、快捷入口、统计数据 |
-| 动物 | 列表/地图双视图、多维度筛选（物种/性别/年龄/体型）、搜索、详情、收藏 |
-| 领养 | 申请表单、我的申请列表、申请详情、撤回申请 |
-| 救助 | 地图选点上报、我的救助列表、救助详情（位置地图） |
-| 资讯 | 列表、搜索、详情（富文本渲染）、分享 |
-| 消息 | 消息列表、分类筛选、未读数量、标记已读、消息详情 |
-| 个人中心 | 个人信息、编辑资料（头像上传）、修改密码、我的收藏、我的申请、我的救助、消息通知、设置 |
-| 设置 | 修改密码、清除缓存、关于我们、用户协议、隐私政策、退出登录 |
-| 认证 | 图形验证码、邮箱验证码、注册、登录、忘记密码 |
-| 地图 | 动物列表地图模式、救助上报地图选点、救助详情位置地图、动物详情救助站位置 |
+### 4.2 动物与地图
+- 待领养/已领养、筛选搜索、图片预览
+- 救助站三校区坐标（GCJ-02），高德官方 API：回中、驾车距离、静态图
+- H5 测距+用户定位；PC 仅展示站址
 
-### PC 用户端功能
+### 4.3 领养全流程
+```text
+待审核 → 审核通过 → 家访中 → 家访通过(待签约) → 已签署协议
+      → 已接宠 → 回访中 → 已完成 | 已拒绝 | 已撤回
+```
+- 申请、撤回、拒后重申
+- **发布家访任务**、志愿者报名、**全员投票多数决**、平票管理员裁决
+- **电子签**（协议全文 + 手写签名画布）
+- 确认接宠、**多次回访**（方式/结论：良好|一般|异常）
+- 归档结案（可编辑档案）
 
-| 模块 | 功能 |
-|------|------|
-| 首页 | 轮播图（动态）、动物推荐、统计数据、快捷入口 |
-| 动物 | 列表、多维度筛选、搜索、详情、收藏、位置地图 |
-| 领养 | 申请表单、我的申请、申请详情 |
-| 救助 | 地图选点上报、我的救助、救助详情（位置地图+图片） |
-| 资讯 | 列表、分类筛选、搜索、分页、详情（富文本渲染）、分享 |
-| 消息 | 顶部消息铃铛、下拉面板、消息中心、全部已读 |
-| 个人中心 | 个人信息、编辑资料（头像上传）、修改密码、我的收藏、设置 |
-| 设置 | 账号安全、清除缓存、关于我们、用户协议、隐私政策 |
-| 认证 | 图形验证码、邮箱验证码、注册、登录、忘记密码 |
+### 4.4 救助与志愿者
+- 地图选点上报、处理流
+- 志愿者报名 → 审核通过 = **工作人员**
+- 工作台：被指派/可报名家访、投票录结果
+- 回访提醒定时任务（7/15 天）+ 站内消息 + 预约日程
 
-### PC 管理后台功能
+### 4.5 消息与日程
+- 站内信分类、已读/未读、红点、轮询推送提醒
+- 管理端消息管理与定向/全量推送
+- 「我的预约日程」：家访、签约、接宠、回访提醒
 
-| 模块 | 功能 |
-|------|------|
-| 数据看板 | 概览统计卡片、近6个月趋势折线图（ECharts）、动物状态饼图、领养状态饼图 |
-| 动物管理 | 列表、多条件筛选、新增/编辑/删除、状态切换、批量删除、批量改状态、Excel 导出、图片上传 |
-| 领养审核 | 列表、关键词搜索、详情、审核通过/拒绝、签署协议、批量审核、导出 |
-| 救助管理 | 列表、状态筛选、关键词搜索、详情、接单/处理/结案/无法处理、批量结案、**地图视图**（按状态着色+信息窗口+图例）、导出 |
-| 用户管理 | 列表、多条件筛选、启用/禁用、重置密码、新增管理员、批量操作、导出 |
-| 资讯管理 | 列表、搜索、新增/编辑/删除、发布/下架、**富文本编辑器**（wangEditor）、批量操作、导出 |
-| 操作日志 | 列表、多条件筛选（操作人/类型/目标/时间）、详情弹窗、导出 |
-| 登录日志 | 列表、多条件筛选（用户名/状态/类型/时间）、导出 |
-| 轮播图管理 | 列表、新增/编辑/删除、启用/禁用、图片上传、位置分类 |
-| 网站设置 | 基本信息、联系方式、功能设置（批量保存） |
-| 个人中心 | 个人信息、修改密码 |
-| 权限控制 | SUPER_ADMIN / ADMIN 角色菜单动态过滤 |
-
-### 后端功能模块
-
-| 模块 | Controller 数量 | 核心接口 |
-|------|----------------|----------|
-| 认证授权 | 1 | 登录、注册、验证码、忘记密码、登出、个人信息、修改密码 |
-| 动物管理 | 2（用户端+管理端） | CRUD、分页、状态、批量操作、导出 |
-| 领养申请 | 2（用户端+管理端） | 申请、撤回、审核、签署协议、批量审核、导出 |
-| 救助管理 | 2（用户端+管理端） | 上报、列表、详情、状态流转、批量处理、导出 |
-| 用户管理 | 2（用户端+管理端） | 个人信息、修改密码、CRUD、重置密码、批量操作、导出 |
-| 收藏 | 1 | 列表、添加、取消 |
-| 消息通知 | 1 | 列表、未读数量、详情、已读、删除 |
-| 资讯 | 2（用户端+管理端） | CRUD、分页、批量操作、导出 |
-| 文件上传 | 2（用户端+管理端） | 图片/文件上传 |
-| 操作日志 | 1 | AOP 自动记录、分页查询、导出 |
-| 登录日志 | 1 | 登录/登出自动记录、分页查询、导出 |
-| 轮播图 | 2（公开+管理端） | CRUD、状态切换、按位置查询 |
-| 系统配置 | 2（公开+管理端） | 获取配置、更新配置、批量更新 |
-| 数据统计 | 1 | 概览、趋势、分布统计 |
-| 图形验证码 | 1 | 生成验证码（Redis 存储） |
+### 4.6 管理端
+- 看板：领养漏斗、回访完成率、逾期列表、结论分布、一键催办
+- 动物/领养/救助/用户/志愿者/资讯/轮播/日志/设置
+- 消息管理；导出 Excel
 
 ---
 
-## 快速开始
+## 5. 快速开始
 
-### 环境要求
+### 5.1 环境要求
 
-- JDK 17+
-- Maven 3.8+
-- Node.js 18+
-- MySQL 8.0
-- Redis 7.x
-- Docker & Docker Compose（生产部署，可选）
+| 工具 | 版本 |
+|------|------|
+| JDK | 17+ |
+| Maven | 3.8+ |
+| Node.js | 18+ |
+| Docker Desktop | 可选（推荐） |
+| IDEA / VS Code | 开发 IDE |
 
-### 方式一：一键启动（开发环境，推荐 Windows）
+### 5.2 方式一：IDEA（后端 Docker + 前端本地）— **推荐开发**
 
-```powershell
-cd D:\BYXM
-.\start-all.ps1
-```
-
-脚本自动检测并启动 MySQL、Redis、后端、三个前端，每个服务在独立窗口运行。
-
-其他命令：
-```powershell
-.\check-status.ps1   # 检查所有服务运行状态
-.\stop-all.ps1       # 停止所有应用服务（保留 MySQL/Redis）
-```
-
-详见 [启动说明.md](启动说明.md)。
-
-### 方式二：手动启动
-
-**1. 导入数据库**
-
-```bash
-# 执行初始化脚本
-mysql -u root -p < sql/init.sql
-```
-
-**2. 启动后端**
-
-```bash
-cd backend
-# 修改 application-dev.yml 中数据库/Redis 连接信息
-mvn spring-boot:run -Dspring-boot.run.profiles=dev
-```
-
-**3. 启动前端（三个终端）**
-
-```bash
-# H5 移动端 (http://localhost:5173)
-cd frontend-h5 && npm install && npm run dev
-
-# PC 用户端 (http://localhost:5174)
-cd frontend-pc && npm install && npm run dev
-
-# PC 管理后台 (http://localhost:5175)
-cd frontend-admin && npm install && npm run dev
-```
-
-### 方式三：Docker 一键部署
-
-详见 [DEPLOY.md](DEPLOY.md)。
-
-```powershell
-# 1. 一键构建（后端 + 三个前端）
-.\build-all.ps1
-
-# 2. 配置环境变量
-Copy-Item .env.example .env
-# 编辑 .env 修改密码和 JWT 密钥
-
-# 3. 启动
-docker compose up -d
-```
-
----
-
-## 访问地址
-
-### 本地开发
-
-| 端 | 地址 | 说明 |
-|----|------|------|
-| H5 移动端 | `http://localhost:5173` | 建议用浏览器开发者工具切换移动端视图 |
-| PC 用户端 | `http://localhost:5174` | 电脑端用户页面 |
-| PC 管理后台 | `http://localhost:5175` | 管理员后台 |
-| API 文档 | `http://localhost:8080/doc.html` | Knife4j 在线接口文档，可直接调试 |
-| API 根路径 | `http://localhost:8080` | 后端 API 服务 |
-
-### Docker 部署
+1. 复制环境变量：`.env.example` → `.env`，填写 DB/邮件等  
+2. IDEA 运行 **「Compose · 后端全栈 (MySQL+Redis+Backend)」**  
+   （或 `docker compose --env-file .env -f deploy/docker-compose.backend.yml up -d`）  
+3. 运行 **「IDEA 本地开发 (前端四端)」** 或单独启动 Portal/PC/H5/Admin  
+4. 修改 Java 后运行 **「刷新后端进 Docker (改代码后)」**  
+5. 访问：
 
 | 端 | 地址 |
 |----|------|
-| PC 用户端 | `http://localhost/` |
-| H5 移动端 | `http://localhost/h5/` |
-| PC 管理后台 | `http://localhost/admin/` |
-| API | `http://localhost/api/` |
-| API 文档 | `http://localhost/doc.html` |
+| 门户 | http://localhost:5176 |
+| PC | http://localhost:5174 |
+| H5 | http://localhost:5173 |
+| Admin | http://localhost:5175 |
+| API | http://localhost:8080 |
+
+### 5.3 方式二：Docker 一键全栈
+
+```powershell
+# 双击 deploy\一键部署.cmd 或：
+powershell -ExecutionPolicy Bypass -File deploy\一键部署.ps1
+```
+
+入口：`https://localhost/` · `/h5/` · `/admin/` · `/portal/`
+
+### 5.4 方式三：手动
+
+```bash
+# 1. 后端
+cd backend && mvn -DskipTests package
+docker build -f Dockerfile.runtime -t byxm-backend:latest .
+cd .. && docker compose up -d
+
+# 2. 前端（任一端）
+cd frontend-pc && npm install && npm run dev
+```
+
+### 5.5 测试账号
+
+| 账号 | 密码 | 角色 |
+|------|------|------|
+| `admin` | `admin123` | SUPER_ADMIN |
+| `testuser` | `test123` | USER（演示申请人「张小明」） |
+| `elwood` | 注册时自设 | USER（已通过志愿者=工作人员） |
+
+数据库：Docker MySQL `localhost:3307`，库名 `stray_animal`。
 
 ---
 
-## 默认账号
+## 6. 接口约定（便于 Postman）
 
-数据库初始化时自动创建（`sql/init.sql`）:
+- Base URL 开发：`http://localhost:8080`  
+- 认证：`Authorization: Bearer <JWT>`  
+- 统一响应：
 
-| 角色 | 用户名 | 密码 |
+```json
+{ "code": 200, "message": "ok", "data": {} }
+```
+
+- 分页：`{ "total": 0, "page": 1, "size": 10, "records": [] }`  
+- 在线文档：`http://localhost:8080/doc.html`（Knife4j）
+
+---
+
+## 7. Postman 接口测试
+
+### 7.1 环境准备
+
+1. 新建 Environment：
+
+| Variable | Initial value |
+|----------|----------------|
+| `base_url` | `http://localhost:8080` |
+| `token` | （登录后自动写入） |
+| `captcha_uuid` | （获取验证码后写入） |
+| `animal_id` | `1` |
+| `apply_id` | （申请后写入） |
+
+2. Collection 根级 **Authorization** 选 `Bearer Token`，变量 `{{token}}`。
+3. 测试脚本（Tests）示例：登录后自动存 token：
+
+```javascript
+if (pm.response.code === 200) {
+  const json = pm.response.json();
+  if (json.data && json.data.token) {
+    pm.environment.set("token", json.data.token);
+  }
+}
+```
+
+### 7.2 建议 Collection 结构
+
+```text
+BYXM API
+├── 00 Auth          认证
+├── 01 Animals       动物
+├── 02 Adoption      领养全流程
+├── 03 HomeVisit     家访任务/投票
+├── 04 Rescue        救助
+├── 05 Volunteer     志愿者/工作台
+├── 06 Messages      消息
+├── 07 Admin         管理端
+└── 08 Config        配置/协议
+```
+
+### 7.3 核心用例（可直接导入手工执行）
+
+> 路径中 `{{base_url}}` 为环境变量。需要登录的请求放在登录之后跑。
+
+#### A. 认证
+
+| 用例名 | Method | Path | Body | 期望 |
+|--------|--------|------|------|------|
+| 获取图形验证码 | GET | `{{base_url}}/api/auth/captcha` | - | `data.uuid`、`imageBase64`；Redis `captcha:{uuid}` |
+| 发送邮箱验证码 | POST | `{{base_url}}/api/auth/send-code` | `{"email":"xx@yy.com"}` | code=200 |
+| 注册 | POST | `{{base_url}}/api/auth/register` | `{"username","password","email","code"}` | code=200 |
+| 登录 | POST | `{{base_url}}/api/auth/login` | `{"username","password","captchaKey","captchaCode"}` | 有 `token` 与 `userInfo.role` |
+| 当前用户 | GET | `{{base_url}}/api/user/profile` | Header: Bearer | code=200 |
+
+**登录示例（Tests 自动化）：**
+
+```javascript
+pm.test("登录成功", () => {
+  pm.response.to.have.status(200);
+  const j = pm.response.json();
+  pm.expect(j.code).to.eql(200);
+  pm.environment.set("token", j.data.token);
+  pm.environment.set("userId", j.data.userInfo.id);
+});
+```
+
+#### B. 动物
+
+| 用例 | Method | Path | 说明 |
+|------|--------|------|------|
+| 列表 | GET | `/api/animals?page=1&size=10` | 公开；status 可筛选 |
+| 详情 | GET | `/api/animals/{{animal_id}}` | 含 `imageUrls`、`lng`、`lat` |
+| 地图点位 | GET | `/api/animals?size=100` | 校验坐标非空 |
+
+#### C. 领养全流程（状态机）
+
+| 步骤 | Method | Path | Body / 条件 |
+|------|--------|------|-------------|
+| 提交申请 | POST | `/api/adoption/apply` | `{animalId,applicantName,phone,address,housingType,hasExperience,reason}` |
+| 我的申请 | GET | `/api/adoption/my?page=1&size=10` | 分页 |
+| 申请详情 | GET | `/api/adoption/{{apply_id}}` | 归档信息 `archiveResult` |
+| 撤回 | POST | `/api/adoption/{{apply_id}}/cancel` | 仅待审核 |
+| 电子签 | POST | `/api/adoption/{{apply_id}}/sign` | `{signature?,signedAt?}`；状态→已签署 |
+| 提交回访 | POST | `/api/adoption/{{apply_id}}/follow-up` | `{note,images?,followType,result}` |
+| 回访列表 | GET | `/api/adoption/{{apply_id}}/follow-ups` | 多次记录 |
+| 归档 | POST | `/api/adoption/{{apply_id}}/archive` | `{note,archiveResult}` |
+
+**管理端审核（Admin Token）：**
+
+| 用例 | Method | Path | Body |
+|------|--------|------|------|
+| 申请列表 | GET | `/api/admin/adoptions?page=1&size=10&status=&archiveResult=` | 筛选 |
+| 审核 | POST | `/api/admin/adoptions/{{apply_id}}/review` | `{"status":"审核通过\|已拒绝","comment":"..."}` |
+| 发布家访任务 | POST | `/api/admin/adoptions/{{apply_id}}/visit` | `{"visitTime":"2026-11-01 14:00:00","visitNote":"..."}` |
+| 家访结果（管理裁决） | POST | `/api/admin/adoptions/{{apply_id}}/visit-result` | `{"passed":true,"note":"..."}` |
+| 确认接宠 | POST | `/api/admin/adoptions/{{apply_id}}/pickup` | - |
+| 完成/归档 | POST | `/api/admin/adoptions/{{apply_id}}/complete` | `{"note":"...","archiveResult":"良好"}` |
+| 编辑归档 | PUT | `/api/admin/adoptions/{{apply_id}}/archive` | 同上 |
+| 批量审核 | POST | `/api/admin/adoptions/batch/review` | `{"ids":[1,2],"status":"审核通过","comment":""}` |
+
+#### D. 家访（工作人员）
+
+| 用例 | Method | Path | 说明 |
+|------|--------|------|------|
+| 可报名家访 | GET | `/api/home-visits/open?page=1&size=20` | 仅工作人员 |
+| 我的任务 | GET | `/api/home-visits/my` | assigned / joined |
+| 报名 | POST | `/api/home-visits/{{apply_id}}/signup` | - |
+| 取消报名 | DELETE | `/api/home-visits/{{apply_id}}/signup` | - |
+| 投票录结果 | POST | `/api/home-visits/{{apply_id}}/result` | `{"passed":false,"note":"居住空间不足"}`（不通过必填 note） |
+
+#### E. 救助
+
+| 用例 | Method | Path |
 |------|--------|------|
-| 超级管理员 | `admin` | `admin123`（首次登录后请立即修改） |
-| 普通用户 | `testuser` | `test123` |
+| 上报 | POST | `/api/rescues` |
+| 列表/详情 | GET | `/api/rescues` · `/api/rescues/{{id}}` |
+| 管理端处理 | POST | `/api/admin/rescues/{{id}}/handle\|resolve` |
+
+#### F. 消息
+
+| 用例 | Method | Path |
+|------|--------|------|
+| 列表 | GET | `/api/messages?page=1&size=10&type=&isRead=` |
+| 未读数 | GET | `/api/messages/unread-count` |
+| 已读/全读/删 | PATCH·DELETE | `/api/messages/{{id}}/read` · `/read-all` · `/{{id}}` |
+| 管理端推送 | POST | `/api/admin/messages/send` `{"title","content","all":true,"userIds":[]}` |
+| 消息管理 | GET | `/api/admin/messages?page=1&size=10` |
+
+#### G. 系统
+
+| 用例 | Method | Path |
+|------|--------|------|
+| 公开配置 | GET | `/api/config/all` |
+| 用户协议 | GET | `/api/config/agreement/user` |
+| 看板统计 | GET | `/api/admin/dashboard/stats` |
+| 文件上传 | POST | `/api/user/upload`（form-data `file`） |
+
+### 7.4 推荐断言（Tests）
+
+```javascript
+pm.test("业务成功", () => {
+  pm.expect(pm.response.json().code).to.eql(200);
+});
+
+pm.test("分页结构完整", () => {
+  const d = pm.response.json().data;
+  pm.expect(d).to.have.property("total");
+  pm.expect(d).to.have.property("records");
+});
+
+pm.test("状态合法", () => {
+  const st = pm.response.json().data.status;
+  pm.expect(["待审核","审核通过","家访中","家访通过","已签署协议","已接宠","回访中","已完成","已拒绝"])
+    .to.include(st);
+});
+```
+
+### 7.5 负面与安全用例
+
+| 用例 | 期望 |
+|------|------|
+| 无 Token 调 `/api/admin/**` | 401/403 |
+| USER Token 调 `/api/admin/adoptions` | 403 |
+| 重复提交申请（待审核中） | code=500/409 业务冲突文案 |
+| 不通过投票不填 reason | 业务失败 |
+| 错误验证码登录 | 失败并刷新验证码 |
+| 被拒后重新申请同一动物 | 允许（动物退回待领养） |
+
+### 7.6 导出建议
+- Collection 导出为 `BYXM-API.postman_collection.json` 交课程附件  
+- Environment 导出勿含真实密码，可用 `{{password}}` 占位  
 
 ---
 
-## 核心业务流程
+## 8. 部署说明
 
-### 动物状态流转
+| 方式 | 命令/入口 |
+|------|-----------|
+| IDEA 开发 | Compose 后端栈 + 前端 `npm run dev` |
+| 一键全栈 | `deploy\一键部署.cmd` |
+| 改后端热更新 | `deploy\刷新后端.ps1` 或 IDEA「刷新后端进 Docker」 |
+| 生产 | `docker compose up -d` + SSL 证书 |
 
-```
-待领养 ──(领养审核通过)──▶ 已领养
-```
-
-### 领养申请状态流转
-
-```
-待审核 ──▶ 审核通过 ──▶ 已签署协议
-        └──▶ 已拒绝（终态）
-```
-
-### 救助信息状态流转
-
-```
-待处理 ──▶ 处理中 ──▶ 已救助 ──▶ 已结案
-                  └──▶ 无法处理（终态）
-```
+Nginx：HTTPS、`/api` 反代、限流、gzip；前端 `dist` 卷挂载。详见 `DEPLOY.md` / `deploy/`。
 
 ---
 
-## 特色功能
+## 9. 测试与验收清单（课设用）
 
-### 🗺️ 高德地图集成
-
-三端均接入高德地图 SDK：
-- **H5 端**：动物列表地图模式、救助上报地图选点、救助详情位置地图
-- **PC 端**：救助上报地图选点、救助详情位置地图、动物详情位置
-- **管理后台**：救助管理地图视图（按状态着色 + 信息窗口 + 图例）
-
-### 📱 消息通知中心
-
-- 系统通知、领养审核结果通知、救助状态通知
-- 未读数量红点提醒
-- 支持分类筛选、全部已读
-
-### 📤 批量操作
-
-管理后台所有列表支持批量操作：
-- 批量删除、批量改状态
-- 批量审核（通过/拒绝）
-- 批量结案
-
-### 📊 Excel 导出
-
-所有管理列表支持按筛选条件导出 Excel（EasyExcel）：
-- 动物、用户、领养、救助、资讯、操作日志、登录日志
-
-### ✍️ 富文本编辑器
-
-资讯管理使用 wangEditor 富文本编辑器，支持：
-- 标题、加粗、颜色、列表
-- 图片上传、链接、表格、代码块
-
-### 🔐 安全机制
-
-- Spring Security + JWT 无状态认证
-- 图形验证码（Redis 存储，2分钟有效）
-- 邮箱验证码（QQ SMTP，注册/忘记密码）
-- BCrypt 密码加密
-- 操作日志 AOP 自动记录
-- 登录日志自动记录（成功/失败、IP、UA）
-- 角色权限控制（SUPER_ADMIN / ADMIN / USER）
-
-### ⚙️ 系统配置
-
-- 轮播图管理（按位置分类，支持启用/禁用）
-- 网站设置（基本信息、联系方式、功能开关）
-- 前端首页动态加载轮播图和配置
+- [ ] 注册/登录/角色分流  
+- [ ] 动物列表详情图片与地图  
+- [ ] 领养全状态机 + 拒后重申  
+- [ ] 家访发布、报名、投票、平票裁决  
+- [ ] 电子签与接宠  
+- [ ] 多次回访、归档、看板统计  
+- [ ] 消息红点、推送、日程  
+- [ ] 权限：USER 不可进 `/api/admin/**`  
+- [ ] Docker 一键部署脚本可重复执行  
 
 ---
 
-## 文档链接
+## 10. 相关文档
 
-- [Docker 部署说明](DEPLOY.md) — Docker Compose 一键部署完整指南
-- [启动说明.md](启动说明.md) — 本地开发环境启动说明
-- [SSL 证书说明](ssl/README.md) — SSL 证书配置和生成指南
-- API 文档 — 启动后访问 `http://localhost:8080/doc.html`
+| 文档 | 说明 |
+|------|------|
+| `QUICKSTART.md` | 最短路径启动 |
+| `DEPLOY.md` | Docker/Nginx 部署 |
+| `CLAUDE.md` | 项目约定与开发规范 |
+| `docs/` | 审查报告、设计与计划 |
 
 ---
 
-## 许可证
+## 11. 许可证与说明
 
-本项目为毕业设计 / 课程项目，仅供学习参考。
+本项目用于课程设计 / 学习交流。部署公网前请修改默认密码与 JWT 密钥，关闭或保护 `doc.html` 接口文档。
+
+**流浪动物救助领养平台** — 让每一个生命都能被温柔以待。

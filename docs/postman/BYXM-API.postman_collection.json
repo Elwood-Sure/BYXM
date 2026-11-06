@@ -1,0 +1,3482 @@
+{
+  "info": {
+    "name": "BYXM 流浪动物救助领养平台 API",
+    "description": "Spring Boot REST API collection. Set base_url and token in environment.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "00 Auth 认证",
+      "item": [
+        {
+          "name": "POST /api/auth/login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Controller: AuthController.java\nRoles: public/auth"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/auth/register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Controller: AuthController.java\nRoles: public/auth"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/auth/send-code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/send-code",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "send-code"
+              ]
+            },
+            "description": "Controller: AuthController.java\nRoles: public/auth"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/auth/captcha",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/captcha",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "captcha"
+              ]
+            },
+            "description": "Controller: AuthController.java\nRoles: public/auth"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/auth/forget-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/forget-password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "forget-password"
+              ]
+            },
+            "description": "Controller: AuthController.java\nRoles: public/auth"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/auth/logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Controller: AuthController.java\nRoles: public/auth"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/auth/refresh",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "Controller: AuthController.java\nRoles: public/auth"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01 Animals 动物",
+      "item": [
+        {
+          "name": "GET /api/animals",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/animals",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "animals"
+              ]
+            },
+            "description": "Controller: AnimalController.java\nRoles: public/auth"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/animals/{id}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/animals/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "animals",
+                ":id"
+              ]
+            },
+            "description": "Controller: AnimalController.java\nRoles: public/auth"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 Adoption 领养",
+      "item": [
+        {
+          "name": "POST /api/adoption/apply",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/adoption/apply",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "adoption",
+                "apply"
+              ]
+            },
+            "description": "Controller: AdoptionController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/adoption/my",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/adoption/my",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "adoption",
+                "my"
+              ]
+            },
+            "description": "Controller: AdoptionController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/adoption/{id}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/adoption/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "adoption",
+                ":id"
+              ]
+            },
+            "description": "Controller: AdoptionController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/adoption/{id}/cancel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/adoption/:id/cancel",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "adoption",
+                ":id",
+                "cancel"
+              ]
+            },
+            "description": "Controller: AdoptionController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/adoption/{id}/sign",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/adoption/:id/sign",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "adoption",
+                ":id",
+                "sign"
+              ]
+            },
+            "description": "Controller: AdoptionController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/adoption/{id}/follow-up",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/adoption/:id/follow-up",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "adoption",
+                ":id",
+                "follow-up"
+              ]
+            },
+            "description": "Controller: AdoptionController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/adoption/{id}/follow-ups",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/adoption/:id/follow-ups",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "adoption",
+                ":id",
+                "follow-ups"
+              ]
+            },
+            "description": "Controller: AdoptionController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/adoption/{id}/archive",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/adoption/:id/archive",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "adoption",
+                ":id",
+                "archive"
+              ]
+            },
+            "description": "Controller: AdoptionController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 HomeVisit 家访",
+      "item": [
+        {
+          "name": "GET /api/home-visits/open",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/home-visits/open",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "home-visits",
+                "open"
+              ]
+            },
+            "description": "Controller: HomeVisitController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/home-visits/my",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/home-visits/my",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "home-visits",
+                "my"
+              ]
+            },
+            "description": "Controller: HomeVisitController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/home-visits/{applyId}/signup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/home-visits/:applyId/signup",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "home-visits",
+                ":applyId",
+                "signup"
+              ]
+            },
+            "description": "Controller: HomeVisitController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/home-visits/{applyId}/signup",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/home-visits/:applyId/signup",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "home-visits",
+                ":applyId",
+                "signup"
+              ]
+            },
+            "description": "Controller: HomeVisitController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/home-visits/{applyId}/result",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/home-visits/:applyId/result",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "home-visits",
+                ":applyId",
+                "result"
+              ]
+            },
+            "description": "Controller: HomeVisitController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 Rescue 救助",
+      "item": [
+        {
+          "name": "POST /api/rescue/report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/rescue/report",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "rescue",
+                "report"
+              ]
+            },
+            "description": "Controller: RescueController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/rescue/my",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/rescue/my",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "rescue",
+                "my"
+              ]
+            },
+            "description": "Controller: RescueController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/rescue/{id}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/rescue/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "rescue",
+                ":id"
+              ]
+            },
+            "description": "Controller: RescueController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 Volunteer 志愿者",
+      "item": [
+        {
+          "name": "POST /api/volunteers/apply",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/volunteers/apply",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "volunteers",
+                "apply"
+              ]
+            },
+            "description": "Controller: VolunteerController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/volunteers/status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/volunteers/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "volunteers",
+                "status"
+              ]
+            },
+            "description": "Controller: VolunteerController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/volunteers/my",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/volunteers/my",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "volunteers",
+                "my"
+              ]
+            },
+            "description": "Controller: VolunteerController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 Messages 消息",
+      "item": [
+        {
+          "name": "GET /api/messages",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/messages",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "messages"
+              ]
+            },
+            "description": "Controller: MessageController.java\nRoles: public/auth"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/messages/unread-count",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/messages/unread-count",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "messages",
+                "unread-count"
+              ]
+            },
+            "description": "Controller: MessageController.java\nRoles: public/auth"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/messages/{id}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/messages/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "messages",
+                ":id"
+              ]
+            },
+            "description": "Controller: MessageController.java\nRoles: public/auth"
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /api/messages/{id}/read",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/messages/:id/read",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "messages",
+                ":id",
+                "read"
+              ]
+            },
+            "description": "Controller: MessageController.java\nRoles: public/auth"
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /api/messages/read-all",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/messages/read-all",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "messages",
+                "read-all"
+              ]
+            },
+            "description": "Controller: MessageController.java\nRoles: public/auth"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/messages/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/messages/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "messages",
+                ":id"
+              ]
+            },
+            "description": "Controller: MessageController.java\nRoles: public/auth"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07 Admin 管理端",
+      "item": [
+        {
+          "name": "GET /api/admin/adoptions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/adoptions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "adoptions"
+              ]
+            },
+            "description": "Controller: AdminAdoptionController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/admin/adoptions/{id}/archive",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/adoptions/:id/archive",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "adoptions",
+                ":id",
+                "archive"
+              ]
+            },
+            "description": "Controller: AdminAdoptionController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/adoptions/export",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/adoptions/export",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "adoptions",
+                "export"
+              ]
+            },
+            "description": "Controller: AdminAdoptionController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/adoptions/{id}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/adoptions/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "adoptions",
+                ":id"
+              ]
+            },
+            "description": "Controller: AdminAdoptionController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/admin/adoptions/{id}/review",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/adoptions/:id/review",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "adoptions",
+                ":id",
+                "review"
+              ]
+            },
+            "description": "Controller: AdminAdoptionController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/admin/adoptions/{id}/sign",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/adoptions/:id/sign",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "adoptions",
+                ":id",
+                "sign"
+              ]
+            },
+            "description": "Controller: AdminAdoptionController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/admin/adoptions/batch/review",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/adoptions/batch/review",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "adoptions",
+                "batch",
+                "review"
+              ]
+            },
+            "description": "Controller: AdminAdoptionController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/admin/adoptions/{id}/visit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/adoptions/:id/visit",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "adoptions",
+                ":id",
+                "visit"
+              ]
+            },
+            "description": "Controller: AdminAdoptionController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/admin/adoptions/{id}/visit-result",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/adoptions/:id/visit-result",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "adoptions",
+                ":id",
+                "visit-result"
+              ]
+            },
+            "description": "Controller: AdminAdoptionController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/admin/adoptions/{id}/pickup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/adoptions/:id/pickup",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "adoptions",
+                ":id",
+                "pickup"
+              ]
+            },
+            "description": "Controller: AdminAdoptionController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/admin/adoptions/{id}/complete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/adoptions/:id/complete",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "adoptions",
+                ":id",
+                "complete"
+              ]
+            },
+            "description": "Controller: AdminAdoptionController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/animals",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/animals",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "animals"
+              ]
+            },
+            "description": "Controller: AdminAnimalController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/animals/{id}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/animals/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "animals",
+                ":id"
+              ]
+            },
+            "description": "Controller: AdminAnimalController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/admin/animals",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/animals",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "animals"
+              ]
+            },
+            "description": "Controller: AdminAnimalController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/admin/animals/{id}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/animals/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "animals",
+                ":id"
+              ]
+            },
+            "description": "Controller: AdminAnimalController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/admin/animals/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/animals/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "animals",
+                ":id"
+              ]
+            },
+            "description": "Controller: AdminAnimalController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /api/admin/animals/{id}/status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/animals/:id/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "animals",
+                ":id",
+                "status"
+              ]
+            },
+            "description": "Controller: AdminAnimalController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/admin/animals/batch/remove",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/animals/batch/remove",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "animals",
+                "batch",
+                "remove"
+              ]
+            },
+            "description": "Controller: AdminAnimalController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/admin/animals/batch/status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/animals/batch/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "animals",
+                "batch",
+                "status"
+              ]
+            },
+            "description": "Controller: AdminAnimalController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/animals/export",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/animals/export",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "animals",
+                "export"
+              ]
+            },
+            "description": "Controller: AdminAnimalController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/admin/file/upload",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/file/upload",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "file",
+                "upload"
+              ]
+            },
+            "description": "Controller: AdminAnimalController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/banners",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/banners",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "banners"
+              ]
+            },
+            "description": "Controller: AdminBannerController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/banners/{id}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/banners/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "banners",
+                ":id"
+              ]
+            },
+            "description": "Controller: AdminBannerController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/admin/banners",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/banners",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "banners"
+              ]
+            },
+            "description": "Controller: AdminBannerController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/admin/banners/{id}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/banners/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "banners",
+                ":id"
+              ]
+            },
+            "description": "Controller: AdminBannerController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /api/admin/banners/{id}/status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/banners/:id/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "banners",
+                ":id",
+                "status"
+              ]
+            },
+            "description": "Controller: AdminBannerController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/admin/banners/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/banners/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "banners",
+                ":id"
+              ]
+            },
+            "description": "Controller: AdminBannerController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/config/list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/config/list",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "config",
+                "list"
+              ]
+            },
+            "description": "Controller: AdminConfigController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/admin/config/{key}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/config/:key",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "config",
+                ":key"
+              ]
+            },
+            "description": "Controller: AdminConfigController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/admin/config/batch",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/config/batch",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "config",
+                "batch"
+              ]
+            },
+            "description": "Controller: AdminConfigController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/dashboard/stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/dashboard/stats",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "dashboard",
+                "stats"
+              ]
+            },
+            "description": "Controller: AdminDashboardController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/statistics",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "statistics"
+              ]
+            },
+            "description": "Controller: AdminDashboardController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/logs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "logs"
+              ]
+            },
+            "description": "Controller: AdminLogController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/logs/export",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/logs/export",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "logs",
+                "export"
+              ]
+            },
+            "description": "Controller: AdminLogController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/login-logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/login-logs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "login-logs"
+              ]
+            },
+            "description": "Controller: AdminLoginLogController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/login-logs/export",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/login-logs/export",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "login-logs",
+                "export"
+              ]
+            },
+            "description": "Controller: AdminLoginLogController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/admin/messages/send",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/messages/send",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "messages",
+                "send"
+              ]
+            },
+            "description": "Controller: AdminMessageController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/messages",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/messages",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "messages"
+              ]
+            },
+            "description": "Controller: AdminMessageController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/news",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/news",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "news"
+              ]
+            },
+            "description": "Controller: AdminNewsController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/news/{id}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/news/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "news",
+                ":id"
+              ]
+            },
+            "description": "Controller: AdminNewsController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/admin/news",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/news",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "news"
+              ]
+            },
+            "description": "Controller: AdminNewsController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/admin/news/{id}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/news/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "news",
+                ":id"
+              ]
+            },
+            "description": "Controller: AdminNewsController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /api/admin/news/{id}/status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/news/:id/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "news",
+                ":id",
+                "status"
+              ]
+            },
+            "description": "Controller: AdminNewsController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/admin/news/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/news/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "news",
+                ":id"
+              ]
+            },
+            "description": "Controller: AdminNewsController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/admin/news/batch/remove",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/news/batch/remove",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "news",
+                "batch",
+                "remove"
+              ]
+            },
+            "description": "Controller: AdminNewsController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/admin/news/batch/status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/news/batch/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "news",
+                "batch",
+                "status"
+              ]
+            },
+            "description": "Controller: AdminNewsController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/news/export",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/news/export",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "news",
+                "export"
+              ]
+            },
+            "description": "Controller: AdminNewsController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/rescues",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/rescues",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "rescues"
+              ]
+            },
+            "description": "Controller: AdminRescueController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/rescues/export",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/rescues/export",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "rescues",
+                "export"
+              ]
+            },
+            "description": "Controller: AdminRescueController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/rescues/{id}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/rescues/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "rescues",
+                ":id"
+              ]
+            },
+            "description": "Controller: AdminRescueController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/admin/rescues/{id}/handle",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/rescues/:id/handle",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "rescues",
+                ":id",
+                "handle"
+              ]
+            },
+            "description": "Controller: AdminRescueController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/admin/rescues/{id}/resolve",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/rescues/:id/resolve",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "rescues",
+                ":id",
+                "resolve"
+              ]
+            },
+            "description": "Controller: AdminRescueController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/admin/rescues/batch/resolve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/rescues/batch/resolve",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "rescues",
+                "batch",
+                "resolve"
+              ]
+            },
+            "description": "Controller: AdminRescueController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            },
+            "description": "Controller: AdminUserController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/users/export",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/users/export",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "export"
+              ]
+            },
+            "description": "Controller: AdminUserController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/users/{id}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/users/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                ":id"
+              ]
+            },
+            "description": "Controller: AdminUserController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /api/admin/users/{id}/status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/users/:id/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                ":id",
+                "status"
+              ]
+            },
+            "description": "Controller: AdminUserController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/admin/users/{id}/reset-password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/users/:id/reset-password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                ":id",
+                "reset-password"
+              ]
+            },
+            "description": "Controller: AdminUserController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/admin/users/admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/users/admin",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "admin"
+              ]
+            },
+            "description": "Controller: AdminUserController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/admin/users/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/users/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                ":id"
+              ]
+            },
+            "description": "Controller: AdminUserController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/admin/users/batch/status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/users/batch/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "batch",
+                "status"
+              ]
+            },
+            "description": "Controller: AdminUserController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/admin/users/batch/remove",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/users/batch/remove",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "batch",
+                "remove"
+              ]
+            },
+            "description": "Controller: AdminUserController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/admin/volunteers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/volunteers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "volunteers"
+              ]
+            },
+            "description": "Controller: AdminVolunteerController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/admin/volunteers/{id}/review",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/volunteers/:id/review",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "volunteers",
+                ":id",
+                "review"
+              ]
+            },
+            "description": "Controller: AdminVolunteerController.java\nRoles: ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "08 Config 资讯配置",
+      "item": [
+        {
+          "name": "GET /api/config/all",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/config/all",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "config",
+                "all"
+              ]
+            },
+            "description": "Controller: ConfigController.java\nRoles: public/auth"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/config/agreement/{type}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/config/agreement/:type",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "config",
+                "agreement",
+                ":type"
+              ]
+            },
+            "description": "Controller: ConfigController.java\nRoles: public/auth"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/public/news",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/public/news",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "news"
+              ]
+            },
+            "description": "Controller: NewsController.java\nRoles: public/auth"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/public/news/{id}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/public/news/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "news",
+                ":id"
+              ]
+            },
+            "description": "Controller: NewsController.java\nRoles: public/auth"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "09 User 用户",
+      "item": [
+        {
+          "name": "GET /api/user/profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/profile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "profile"
+              ]
+            },
+            "description": "Controller: UserController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/user/profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/profile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "profile"
+              ]
+            },
+            "description": "Controller: UserController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/user/password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "password"
+              ]
+            },
+            "description": "Controller: UserController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/user/upload",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/upload",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "upload"
+              ]
+            },
+            "description": "Controller: UserFileController.java\nRoles: USER,ADMIN,SUPER_ADMIN"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "99 Other",
+      "item": [
+        {
+          "name": "GET /api/banners",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/banners",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "banners"
+              ]
+            },
+            "description": "Controller: BannerController.java\nRoles: public/auth"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
