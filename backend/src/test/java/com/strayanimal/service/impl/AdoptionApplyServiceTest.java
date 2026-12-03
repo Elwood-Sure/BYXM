@@ -1,12 +1,16 @@
 package com.strayanimal.service.impl;
 
+import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.strayanimal.common.constant.AdoptionApplyStatus;
 import com.strayanimal.entity.AdoptionApply;
 import com.strayanimal.exception.BusinessException;
 import com.strayanimal.mapper.AdoptionApplyMapper;
 import com.strayanimal.service.AnimalService;
 import com.strayanimal.service.MessageService;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -25,7 +29,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -46,6 +52,16 @@ class AdoptionApplyServiceTest {
 
     private AdoptionApplyServiceImpl service;
 
+    /**
+     * 纯单元测试不会加载 MyBatis 容器，LambdaUpdateWrapper 需要实体列缓存，
+     * 这里手动初始化一次，避免 "can not find lambda cache for this entity"。
+     */
+    @BeforeAll
+    static void initTableInfo() {
+        TableInfoHelper.initTableInfo(
+                new MapperBuilderAssistant(new MybatisConfiguration(), ""), AdoptionApply.class);
+    }
+
     @AfterEach
     void tearDown() {
         SecurityContextHolder.clearContext();
@@ -53,7 +69,8 @@ class AdoptionApplyServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new AdoptionApplyServiceImpl(animalService, messageService, org.mockito.Mockito.mock(com.strayanimal.mapper.AdoptionFollowUpMapper.class));
+        service = spy(new AdoptionApplyServiceImpl(animalService, messageService,
+                org.mockito.Mockito.mock(com.strayanimal.mapper.AdoptionFollowUpMapper.class)));
         ReflectionTestUtils.setField(service, "baseMapper", mapper);
     }
 
@@ -126,6 +143,8 @@ class AdoptionApplyServiceTest {
         AdoptionApply apply = pendingApply(1L, 100L, 200L);
         when(mapper.selectById(1L)).thenReturn(apply);
         when(animalService.markAdoptedIfPending(100L)).thenReturn(true);
+        // 单元测试无 MyBatis 容器，LambdaUpdateWrapper 无 lambda 缓存；直接 stub 状态更新结果
+        doReturn(true).when(service).update(any());
 
         assertDoesNotThrow(() -> service.review(1L, AdoptionApplyStatus.APPROVED, "ok"));
         verify(animalService).markAdoptedIfPending(100L);
