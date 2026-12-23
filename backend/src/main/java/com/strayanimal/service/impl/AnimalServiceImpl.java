@@ -52,15 +52,17 @@ public class AnimalServiceImpl extends ServiceImpl<AnimalMapper, Animal> impleme
     public Page<Animal> queryPage(AnimalPageQuery query) {
         String cacheKey = buildCacheKey(query);
 
-        // 1. 尝试命中缓存
-        String cached = redisService.get(cacheKey);
-        if (cached != null) {
-            try {
-                Page<Animal> cachedPage = objectMapper.readValue(cached, new TypeReference<Page<Animal>>() {});
-                log.debug("动物列表缓存命中: key={}", cacheKey);
-                return cachedPage;
-            } catch (Exception e) {
-                log.warn("动物列表缓存反序列化失败，回源数据库: {}", e.getMessage());
+        // 1. 尝试命中缓存（关键词搜索不缓存，cacheKey 为 null）
+        if (cacheKey != null) {
+            String cached = redisService.get(cacheKey);
+            if (cached != null) {
+                try {
+                    Page<Animal> cachedPage = objectMapper.readValue(cached, new TypeReference<Page<Animal>>() {});
+                    log.debug("动物列表缓存命中: key={}", cacheKey);
+                    return cachedPage;
+                } catch (Exception e) {
+                    log.warn("动物列表缓存反序列化失败，回源数据库: {}", e.getMessage());
+                }
             }
         }
 
@@ -69,17 +71,25 @@ public class AnimalServiceImpl extends ServiceImpl<AnimalMapper, Animal> impleme
                 .eq(StringUtils.hasText(query.getStatus()), Animal::getStatus, query.getStatus())
                 .eq(StringUtils.hasText(query.getSpecies()), Animal::getSpecies, query.getSpecies())
                 .like(StringUtils.hasText(query.getKeyword()), Animal::getName, query.getKeyword())
+                .eq(StringUtils.hasText(query.getUrgency()), Animal::getUrgency, query.getUrgency())
                 .orderByDesc(Animal::getCreateTime);
         Page<Animal> result = page(new Page<>(query.getPage(), query.getSize()), wrapper);
 
         // 3. 写入缓存
-        try {
-            redisService.set(cacheKey, objectMapper.writeValueAsString(result), LIST_CACHE_TTL);
-            log.debug("动物列表缓存写入: key={}, total={}", cacheKey, result.getTotal());
-        } catch (Exception e) {
-            log.warn("动物列表缓存序列化失败: {}", e.getMessage());
+        if (cacheKey != null) {
+            try {
+                redisService.set(cacheKey, objectMapper.writeValueAsString(result), LIST_CACHE_TTL);
+                log.debug("动物列表缓存写入: key={}, total={}", cacheKey, result.getTotal());
+            } catch (Exception e) {
+                log.warn("动物列表缓存序列化失败: {}", e.getMessage());
+            }
         }
         return result;
+    }
+
+    @Override
+    public Animal getByIdForUpdate(Long id) {
+        return baseMapper.selectByIdForUpdate(id);
     }
 
     @Override
@@ -196,17 +206,36 @@ public class AnimalServiceImpl extends ServiceImpl<AnimalMapper, Animal> impleme
 
     /**
      * 按查询条件构建缓存 key。
+     * 用户输入统一做归一化后哈希，不回显任何原始参数，避免分隔符冲突、长关键词截断碰撞与缓存污染。
+     * 关键词搜索结果分散、命中率低，且可被随机关键词刷爆 Redis，因此不参与缓存。
      */
     private String buildCacheKey(AnimalPageQuery query) {
-        String kw = query.getKeyword();
-        if (kw != null && kw.length() > 32) {
-            kw = kw.substring(0, 32);
+        if (StringUtils.hasText(query.getKeyword())) {
+            return null;
         }
-        return LIST_CACHE_PREFIX
-                + query.getPage() + ":" + query.getSize() + ":"
-                + (query.getStatus() == null ? "-" : query.getStatus()) + ":"
-                + (query.getSpecies() == null ? "-" : query.getSpecies()) + ":"
-                + (kw == null ? "-" : kw);
+        String raw = query.getPage() + "|" + query.getSize() + "|"
+                + normalizeFilter(query.getStatus()) + "|"
+                + normalizeFilter(query.getSpecies()) + "|"
+                + normalizeFilter(query.getUrgency());
+        return LIST_CACHE_PREFIX + sha256Hex(raw);
+    }
+
+    private String normalizeFilter(String value) {
+        return StringUtils.hasText(value) ? value.trim() : "-";
+    }
+
+    private String sha256Hex(String value) {
+        try {
+            java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder(hash.length * 2);
+            for (byte b : hash) {
+                sb.append(String.format("%02x", b));
+            }
+            return sb.toString();
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 unavailable", e);
+        }
     }
 
     @Override

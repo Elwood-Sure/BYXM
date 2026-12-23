@@ -23,7 +23,7 @@
       </van-form>
     </div>
     <van-popup v-model:show="showType" position="bottom">
-      <van-picker :columns="types" @confirm="({ selectedValues }) => { form.type = selectedValues[0]; showType = false }" @cancel="showType = false" />
+      <van-picker :columns="types" @confirm="onTypeConfirm" @cancel="showType = false" />
     </van-popup>
   </div>
 </template>
@@ -37,6 +37,12 @@ const loading = ref(false)
 const showType = ref(false)
 const types = ['遛狗', '送养', '拍照', '其他']
 const form = reactive({ name: '', phone: '', email: '', type: '', availableTime: '', message: '' })
+
+function onTypeConfirm({ selectedValues, selectedOptions }) {
+  const v = selectedValues?.[0] ?? selectedOptions?.[0]
+  form.type = (typeof v === 'string' ? v : v?.text) || ''
+  showType.value = false
+}
 
 async function handleSubmit() {
   loading.value = true

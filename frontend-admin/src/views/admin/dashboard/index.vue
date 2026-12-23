@@ -160,6 +160,7 @@
 <script setup>
 import { ref, reactive, onMounted, nextTick, onBeforeUnmount } from 'vue'
 import * as echarts from 'echarts'
+import { ElMessage } from 'element-plus'
 import { Goods, Document, Van, User, House, FirstAidKit, UserFilled } from '@element-plus/icons-vue'
 import request from '@/api/request'
 import { useMobile } from '@/composables/useMobile'
@@ -184,6 +185,8 @@ const initChart = (el) => {
   return chart
 }
 
+const reminding = ref(false)
+
 const stats = reactive({
   pendingAnimals: 0,
   pendingAdoptions: 0,
@@ -196,6 +199,49 @@ const stats = reactive({
   adoptionTrend: [],
   userTrend: []
 })
+
+function remindPayload(row) {
+  return {
+    userIds: [row.userId],
+    title: '回访逾期提醒',
+    content: `您领养的宠物（申请#${row.applyId}）已 ${row.days} 天未提交回访，请尽快在平台填写近况。`,
+    all: false
+  }
+}
+
+async function remindOne(row) {
+  if (!row?.userId) {
+    ElMessage.warning('缺少领养人信息，无法发送提醒')
+    return
+  }
+  try {
+    const res = await request.post('/api/admin/messages/send', remindPayload(row))
+    if (res.code === 200) {
+      ElMessage.success('提醒已发送')
+    }
+  } catch (e) {
+    // 请求拦截器已提示错误
+  }
+}
+
+async function remindAllOverdue() {
+  const list = stats.overdueFollowUpList || []
+  if (list.length === 0) {
+    ElMessage.info('暂无需要提醒的记录')
+    return
+  }
+  reminding.value = true
+  try {
+    for (const row of list) {
+      await request.post('/api/admin/messages/send', remindPayload(row))
+    }
+    ElMessage.success(`已发送 ${list.length} 条提醒`)
+  } catch (e) {
+    ElMessage.error('部分提醒发送失败，请稍后重试')
+  } finally {
+    reminding.value = false
+  }
+}
 
 const fetchStats = async () => {
   try {

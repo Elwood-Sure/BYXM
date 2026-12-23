@@ -44,7 +44,8 @@ public class AdminAnimalController {
     public Result<Animal> detail(@PathVariable Long id) {
         Animal animal = animalService.getById(id);
         if (animal == null) {
-            return Result.fail(404, "动物不存在");
+            throw new com.strayanimal.exception.BusinessException(
+                    com.strayanimal.common.constant.ErrorCode.NOT_FOUND, "动物不存在");
         }
         return Result.ok(animal);
     }

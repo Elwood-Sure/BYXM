@@ -90,7 +90,7 @@
           </div>
           <p class="fu-note">{{ f.note }}</p>
           <div v-if="f.images" class="fu-imgs">
-            <img v-for="(img, idx) in String(f.images).split(',')" :key="idx" :src="img" class="fu-img" />
+            <img v-for="(img, idx) in String(f.images).split(',')" :key="idx" :src="assetUrl(img)" class="fu-img" />
           </div>
         </div>
       </div>
@@ -106,7 +106,10 @@
       </div>
 
       <van-popup v-model:show="showType" position="bottom">
-        <van-picker :columns="followTypes" @confirm="onTypeConfirm" @cancel="showType = false" />
+        <van-picker :columns="followTypeOptions" @confirm="onTypeConfirm" @cancel="showType = false" />
+      </van-popup>
+      <van-popup v-model:show="showResult" position="bottom">
+        <van-picker :columns="followResultOptions" @confirm="onResultConfirm" @cancel="showResult = false" />
       </van-popup>
 
       <!-- 待签约提示 -->
@@ -168,11 +171,12 @@
 <script setup>
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { showDialog, showSuccessToast, showConfirmDialog } from 'vant'
+import { showDialog, showSuccessToast, showConfirmDialog, showToast } from 'vant'
 import request from '@/api/request'
 import { getAdoptionDetail, cancelAdoption, userSignAgreementApi, submitFollowUpApi } from '@/api/adoption'
 import AgreementSignDialog from '@/components/AgreementSignDialog.vue'
 import { formatDateTime } from '@/utils/format'
+import { assetUrl } from '@/utils/assetUrl'
 
 const route = useRoute()
 const router = useRouter()
@@ -186,6 +190,20 @@ const signing = ref(false)
 const signVisible = ref(false)
 const following = ref(false)
 const followNote = ref('')
+const followUps = ref([])
+const followType = ref('线上回访')
+const followResult = ref('良好')
+const showType = ref(false)
+const showResult = ref(false)
+const followTypeOptions = [
+  { text: '线上回访', value: '线上回访' },
+  { text: '实地回访', value: '实地回访' }
+]
+const followResultOptions = [
+  { text: '良好', value: '良好' },
+  { text: '一般', value: '一般' },
+  { text: '异常', value: '异常' }
+]
 
 const FLOW = ['待审核', '审核通过', '家访中', '待签约', '已签署协议', '已接宠', '回访中', '已完成']
 const flowSteps = FLOW
@@ -278,6 +296,54 @@ async function onSigned(payload) {
   } catch (e) {
   } finally {
     signing.value = false
+  }
+}
+
+function onTypeConfirm({ selectedValues, selectedOptions }) {
+  const v = selectedValues?.[0] ?? selectedOptions?.[0]
+  followType.value = (typeof v === 'string' ? v : v?.text) || '线上回访'
+  showType.value = false
+}
+
+function onResultConfirm({ selectedValues, selectedOptions }) {
+  const v = selectedValues?.[0] ?? selectedOptions?.[0]
+  followResult.value = (typeof v === 'string' ? v : v?.text) || '良好'
+  showResult.value = false
+}
+
+async function loadFollowUps() {
+  try {
+    const res = await request.get(`/api/adoption/${id}/follow-ups`)
+    if (res.code === 200) {
+      followUps.value = res.data || []
+    }
+  } catch (e) {
+    followUps.value = []
+  }
+}
+
+async function handleFollowUp() {
+  if (!followNote.value.trim()) {
+    showToast('请填写回访内容')
+    return
+  }
+  following.value = true
+  try {
+    const res = await submitFollowUpApi(id, {
+      note: followNote.value.trim(),
+      images: '',
+      followType: followType.value,
+      result: followResult.value
+    })
+    if (res.code === 200) {
+      showSuccessToast('回访已提交')
+      followNote.value = ''
+      fetchDetail()
+    }
+  } catch (e) {
+    // 请求拦截器已提示错误
+  } finally {
+    following.value = false
   }
 }
 

@@ -42,8 +42,8 @@ public class AdoptionApplyServiceImpl extends ServiceImpl<AdoptionApplyMapper, A
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void apply(AdoptionApplyDTO dto) {
-        // 检查动物是否存在且为待领养状态
-        Animal animal = animalService.getById(dto.getAnimalId());
+        // 对动物行加锁后再查重：同一动物的并发申请会在此串行化，避免“先查后插”产生重复待审核申请
+        Animal animal = animalService.getByIdForUpdate(dto.getAnimalId());
         if (animal == null) {
             throw new BusinessException(ErrorCode.NOT_FOUND, "动物不存在");
         }

@@ -3,7 +3,10 @@ package com.strayanimal.service.impl;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.strayanimal.common.constant.AdoptionApplyStatus;
+import com.strayanimal.common.constant.AnimalStatus;
+import com.strayanimal.dto.AdoptionApplyDTO;
 import com.strayanimal.entity.AdoptionApply;
+import com.strayanimal.entity.Animal;
 import com.strayanimal.exception.BusinessException;
 import com.strayanimal.mapper.AdoptionApplyMapper;
 import com.strayanimal.service.AnimalService;
@@ -81,6 +84,25 @@ class AdoptionApplyServiceTest {
         apply.setUserId(userId);
         apply.setStatus(AdoptionApplyStatus.PENDING);
         return apply;
+    }
+
+    @Test
+    @DisplayName("提交领养申请时锁定动物行并拦截重复待审核申请")
+    void apply_duplicatePending_shouldReject() {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(200L, null, List.of(() -> "ROLE_USER")));
+        AdoptionApplyDTO dto = new AdoptionApplyDTO();
+        dto.setAnimalId(100L);
+        Animal animal = new Animal();
+        animal.setId(100L);
+        animal.setStatus(AnimalStatus.AVAILABLE);
+        when(animalService.getByIdForUpdate(100L)).thenReturn(animal);
+        doReturn(1L).when(service).count(any());
+
+        BusinessException ex = assertThrows(BusinessException.class, () -> service.apply(dto));
+
+        assertEquals(4001, ex.getCode());
+        verify(animalService).getByIdForUpdate(100L);
     }
 
     @Test

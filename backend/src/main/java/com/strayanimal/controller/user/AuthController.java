@@ -9,6 +9,7 @@ import com.strayanimal.dto.CaptchaVO;
 import com.strayanimal.dto.ForgetPasswordRequest;
 import com.strayanimal.dto.LoginRequest;
 import com.strayanimal.dto.RegisterRequest;
+import com.strayanimal.dto.SendCodeDTO;
 import com.strayanimal.exception.BusinessException;
 import com.strayanimal.security.JwtTokenManager;
 import com.strayanimal.security.JwtUtil;
@@ -42,6 +43,9 @@ public class AuthController {
     private final LoginLogService loginLogService;
     private final com.strayanimal.common.LoginAttemptService loginAttemptService;
     private final org.springframework.data.redis.core.StringRedisTemplate redisTemplate;
+
+    /** 同一 IP 每日发送邮箱验证码上限（跨天自动失效） */
+    private static final long MAX_EMAIL_CODE_PER_IP_DAY = 10L;
 
     @Operation(summary = "用户登录")
     @PostMapping("/login")
@@ -95,30 +99,51 @@ public class AuthController {
         }
     }
 
-    @Operation(summary = "用户注册")
+    @Operation(summary = "用户注册（成功后自动登录）")
     @PostMapping("/register")
-    public Result<Void> register(@Valid @RequestBody RegisterRequest request) {
+    public Result<Object> register(@Valid @RequestBody RegisterRequest request) {
         // 校验邮箱验证码
         if (!verificationCodeService.verify(request.getEmail(), request.getCode())) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "验证码错误或已过期");
         }
         userService.register(request);
-        return Result.ok();
+        // 注册成功即自动登录，返回与 /login 一致的 token + userInfo 结构
+        LoginRequest loginRequest = new LoginRequest();
+        loginRequest.setUsername(request.getUsername());
+        loginRequest.setPassword(request.getPassword());
+        loginRequest.setCaptchaKey("register");
+        loginRequest.setCaptchaCode("register");
+        Map<String, Object> data = userService.login(loginRequest);
+        Object token = data.get("token");
+        if (token != null) {
+            jwtTokenManager.register(token.toString());
+        }
+        return Result.ok("注册成功", data);
     }
 
     @Operation(summary = "发送邮箱验证码")
     @PostMapping("/send-code")
-    public Result<Void> sendCode(@RequestBody Map<String, String> body, HttpServletRequest httpRequest) {
-        String email = body.get("email");
-        if (email == null || !email.matches("^[\\w.-]+@[\\w.-]+\\.\\w+$")) {
-            throw new BusinessException(ErrorCode.BAD_REQUEST, "邮箱格式不正确");
+    public Result<Void> sendCode(@Valid @RequestBody SendCodeDTO request, HttpServletRequest httpRequest) {
+        // 人机校验：图形验证码一次性有效
+        if (!captchaService.verifyCaptcha(request.getCaptchaKey(), request.getCaptchaCode())) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "图形验证码错误");
         }
+        String email = request.getEmail().trim();
         String ip = getClientIp(httpRequest);
         // IP 维度 60s 冷却，防轮换邮箱轰炸
         String ipKey = "email:ip:cooldown:" + ip;
         Boolean first = redisTemplate.opsForValue().setIfAbsent(ipKey, "1", 60, java.util.concurrent.TimeUnit.SECONDS);
         if (Boolean.FALSE.equals(first)) {
             throw new BusinessException(ErrorCode.TOO_MANY_REQUESTS, "发送过于频繁，请稍后再试");
+        }
+        // IP 维度每日配额，防止多邮箱轮换轰炸
+        String dailyKey = "email:ip:daily:" + ip;
+        Long dailyCount = redisTemplate.opsForValue().increment(dailyKey);
+        if (dailyCount != null && dailyCount == 1L) {
+            redisTemplate.expire(dailyKey, 24, java.util.concurrent.TimeUnit.HOURS);
+        }
+        if (dailyCount != null && dailyCount > MAX_EMAIL_CODE_PER_IP_DAY) {
+            throw new BusinessException(ErrorCode.TOO_MANY_REQUESTS, "今日验证码发送次数已达上限，请明天再试");
         }
         verificationCodeService.sendVerificationCode(email);
         return Result.ok();

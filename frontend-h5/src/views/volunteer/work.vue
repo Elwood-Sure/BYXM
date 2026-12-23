@@ -3,7 +3,10 @@
     <van-nav-bar title="工作人员工作台" left-text="返回" left-arrow @click-left="$router.back()" placeholder />
     <div class="body">
       <van-notice-bar left-icon="volume-o" text="您已通过志愿者申请，可参与家访等派遣任务。" />
-      <van-tabs v-model:active="tab" @change="load">
+      <van-empty v-if="error" description="加载失败，请稍后重试">
+        <van-button type="primary" size="small" @click="load">重试</van-button>
+      </van-empty>
+      <van-tabs v-else v-model:active="tab" @change="load">
         <van-tab title="我的任务">
           <van-cell-group inset>
             <van-cell
@@ -82,6 +85,7 @@ import request from '@/api/request'
 
 const tab = ref(0)
 const loading = ref(false)
+const error = ref(false)
 const joining = ref(null)
 const canceling = ref(null)
 const myAssigned = ref([])
@@ -119,6 +123,7 @@ function fmtTime(t) {
 
 async function load() {
   loading.value = true
+  error.value = false
   try {
     if (tab.value === 0) {
       const res = await request.get('/api/home-visits/my')
@@ -131,7 +136,7 @@ async function load() {
       if (res.code === 200) openList.value = res.data?.records || []
     }
   } catch (e) {
-    console.error('[home-visits]', e)
+    error.value = true
   } finally {
     loading.value = false
   }

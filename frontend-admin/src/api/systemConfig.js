@@ -18,5 +18,5 @@ export function updateConfigApi(key, value) {
  * 批量更新配置
  */
 export function batchUpdateConfigApi(configs) {
-  return request.post('/api/admin/config/batch', configs)
+  return request.post('/api/admin/config/batch', { configs })
 }

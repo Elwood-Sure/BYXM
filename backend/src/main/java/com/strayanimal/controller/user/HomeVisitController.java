@@ -3,9 +3,11 @@ package com.strayanimal.controller.user;
 import com.strayanimal.annotation.RequireRole;
 import com.strayanimal.common.PageResult;
 import com.strayanimal.common.Result;
+import com.strayanimal.dto.VisitResultDTO;
 import com.strayanimal.service.HomeVisitService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -50,10 +52,8 @@ public class HomeVisitController {
     @Operation(summary = "录入家访结果（参与人）")
     @PostMapping("/{applyId}/result")
     public Result<Void> result(@PathVariable Long applyId,
-                               @RequestBody java.util.Map<String, Object> body) {
-        boolean passed = Boolean.TRUE.equals(body.get("passed"));
-        String note = body.get("note") != null ? String.valueOf(body.get("note")) : null;
-        homeVisitService.submitVisitResult(applyId, passed, note);
+                               @Valid @RequestBody VisitResultDTO body) {
+        homeVisitService.submitVisitResult(applyId, Boolean.TRUE.equals(body.getPassed()), body.getNote());
         return Result.ok();
     }
 }

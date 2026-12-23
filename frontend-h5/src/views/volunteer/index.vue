@@ -3,6 +3,11 @@
     <van-nav-bar title="志愿工作台" left-text="返回" left-arrow @click-left="$router.back()" placeholder />
     <div class="body">
       <van-loading v-if="loading" vertical>加载中...</van-loading>
+      <div v-else-if="error" class="status-container">
+        <van-empty description="加载失败，请稍后重试">
+          <van-button type="primary" size="small" @click="loadStatus">重试</van-button>
+        </van-empty>
+      </div>
       <template v-else>
         <van-notice-bar
           v-if="status === '待审核'"
@@ -41,10 +46,13 @@ import request from '@/api/request'
 
 const router = useRouter()
 const loading = ref(true)
+const error = ref(false)
 const status = ref('')
 const approved = ref(false)
 
-onMounted(async () => {
+async function loadStatus() {
+  loading.value = true
+  error.value = false
   try {
     const res = await request.get('/api/volunteers/status')
     if (res.code === 200 && res.data) {
@@ -52,15 +60,18 @@ onMounted(async () => {
       approved.value = !!res.data.approved
     }
   } catch (e) {
-    console.error(e)
+    error.value = true
   } finally {
     loading.value = false
   }
-})
+}
+
+onMounted(loadStatus)
 </script>
 
 <style scoped>
 .body { padding: 16px; }
+.status-container { padding: 40px 16px; }
 .cards { display: flex; flex-direction: column; gap: 12px; }
 .card {
   background: #fff;

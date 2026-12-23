@@ -32,6 +32,6 @@ public class AnimalController {
     @Operation(summary = "动物详情（公开）")
     @GetMapping("/{id}")
     public Result<Animal> detail(@PathVariable Long id) {
-        return Result.ok(animalService.getById(id));
+        return Result.ok(animalService.getPublicDetail(id));
     }
 }

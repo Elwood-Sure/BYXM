@@ -5,8 +5,11 @@ import com.strayanimal.annotation.RequireRole;
 import com.strayanimal.common.LogOperation;
 import com.strayanimal.common.PageResult;
 import com.strayanimal.common.Result;
+import com.strayanimal.dto.ArchiveUpdateDTO;
 import com.strayanimal.dto.BatchOperationDTO;
 import com.strayanimal.dto.ReviewDTO;
+import com.strayanimal.dto.VisitResultDTO;
+import com.strayanimal.dto.VisitScheduleDTO;
 import com.strayanimal.entity.AdoptionApply;
 import com.strayanimal.service.AdoptionApplyService;
 import com.strayanimal.service.ExportService;
@@ -41,8 +44,8 @@ public class AdminAdoptionController {
 
     @Operation(summary = "编辑归档档案")
     @PutMapping("/{id}/archive")
-    public Result<Void> updateArchive(@PathVariable Long id, @RequestBody java.util.Map<String, String> body) {
-        adoptionApplyService.updateArchive(id, body.get("note"), body.get("archiveResult"));
+    public Result<Void> updateArchive(@PathVariable Long id, @Valid @RequestBody ArchiveUpdateDTO body) {
+        adoptionApplyService.updateArchive(id, body.getNote(), body.getArchiveResult());
         return Result.ok();
     }
 
@@ -89,25 +92,16 @@ public class AdminAdoptionController {
     @Operation(summary = "安排家访")
     @PostMapping("/{id}/visit")
     @LogOperation(action = "安排家访", targetType = "adoption")
-    public Result<Void> scheduleVisit(@PathVariable Long id, @RequestBody java.util.Map<String, Object> body) {
-        String visitTime = body.get("visitTime") != null ? String.valueOf(body.get("visitTime")) : null;
-        String visitNote = body.get("visitNote") != null ? String.valueOf(body.get("visitNote")) : null;
-        Long assigneeId = null;
-        Object aid = body.get("assigneeId");
-        if (aid != null && !String.valueOf(aid).isBlank() && !"null".equals(String.valueOf(aid))) {
-            assigneeId = Long.valueOf(String.valueOf(aid).trim());
-        }
-        adoptionApplyService.scheduleVisit(id, visitTime, visitNote, assigneeId);
+    public Result<Void> scheduleVisit(@PathVariable Long id, @Valid @RequestBody VisitScheduleDTO body) {
+        adoptionApplyService.scheduleVisit(id, body.getVisitTime(), body.getVisitNote(), body.getAssigneeId());
         return Result.ok();
     }
 
     @Operation(summary = "家访结果")
     @PostMapping("/{id}/visit-result")
     @LogOperation(action = "录入家访结果", targetType = "adoption")
-    public Result<Void> visitResult(@PathVariable Long id, @RequestBody java.util.Map<String, Object> body) {
-        boolean passed = Boolean.TRUE.equals(body.get("passed"));
-        String note = body.get("note") != null ? String.valueOf(body.get("note")) : null;
-        adoptionApplyService.visitResult(id, passed, note);
+    public Result<Void> visitResult(@PathVariable Long id, @Valid @RequestBody VisitResultDTO body) {
+        adoptionApplyService.visitResult(id, Boolean.TRUE.equals(body.getPassed()), body.getNote());
         return Result.ok();
     }
 
@@ -122,9 +116,10 @@ public class AdminAdoptionController {
     @Operation(summary = "完成领养/回访结案")
     @PostMapping("/{id}/complete")
     @LogOperation(action = "完成领养", targetType = "adoption")
-    public Result<Void> complete(@PathVariable Long id, @RequestBody(required = false) java.util.Map<String, String> body) {
-        String note = body != null ? body.get("note") : null;
-        String archiveResult = body != null ? body.get("archiveResult") : null;
+    public Result<Void> complete(@PathVariable Long id,
+                                 @Valid @RequestBody(required = false) ArchiveUpdateDTO body) {
+        String note = body != null ? body.getNote() : null;
+        String archiveResult = body != null ? body.getArchiveResult() : null;
         adoptionApplyService.completeAdoption(id, note, archiveResult);
         return Result.ok();
     }

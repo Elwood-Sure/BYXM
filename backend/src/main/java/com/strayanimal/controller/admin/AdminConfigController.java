@@ -3,6 +3,7 @@ package com.strayanimal.controller.admin;
 import com.strayanimal.annotation.RequireRole;
 import com.strayanimal.common.LogOperation;
 import com.strayanimal.common.Result;
+import com.strayanimal.dto.BatchConfigUpdateDTO;
 import com.strayanimal.dto.ConfigUpdateDTO;
 import com.strayanimal.entity.SystemConfig;
 import com.strayanimal.service.SystemConfigService;
@@ -46,8 +47,8 @@ public class AdminConfigController {
     @Operation(summary = "批量更新配置")
     @PostMapping("/batch")
     @LogOperation(action = "批量更新系统配置", targetType = "config")
-    public Result<Map<String, Object>> batchUpdateConfig(@RequestBody Map<String, String> configs) {
-        Map<String, Object> result = systemConfigService.batchUpdateConfig(configs);
+    public Result<Map<String, Object>> batchUpdateConfig(@Valid @RequestBody BatchConfigUpdateDTO body) {
+        Map<String, Object> result = systemConfigService.batchUpdateConfig(body.getConfigs());
         return Result.ok(result);
     }
 }

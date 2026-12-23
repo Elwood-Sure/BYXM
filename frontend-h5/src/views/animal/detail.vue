@@ -55,7 +55,6 @@
                 <div class="mf-label">{{ animal.shelterLocation || '救助站位置' }}</div>
               </div>
               </div>
-            <img v-if="staticMapImg" class="static-map" :src="staticMapImg" alt="救助站位置" />
             <p class="map-addr"><b>地址：</b>{{ animal.shelterLocation || '未知' }}</p>
             <p v-if="!distanceText" class="map-tip">点击上方按钮可定位并计算与救助点的距离</p>
           </div>
@@ -143,7 +142,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { getAnimalDetailApi } from '@/api/animal'
 import { getToken } from '@/utils/auth'
 import request from '@/api/request'
-import { loadAMap, isValidCoord, getBrowserPositionGCJ02, formatDistance, distanceViaAMap, drivingDistanceViaAMap, staticMapUrl, reverseGeocode } from '@/utils/amap'
+import { loadAMap, isValidCoord, getBrowserPositionGCJ02, formatDistance, distanceViaAMap, drivingDistanceViaAMap, reverseGeocode } from '@/utils/amap'
 import { showToast, showImagePreview } from 'vant'
 import { assetUrl } from '@/utils/assetUrl'
 

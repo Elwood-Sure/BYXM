@@ -12,6 +12,11 @@ public interface AnimalService extends IService<Animal> {
 
     Page<Animal> queryPage(AnimalPageQuery query);
 
+    /**
+     * 在当前事务内对动物加行锁后查询，用于领养申请防重复提交的并发串行化。
+     */
+    Animal getByIdForUpdate(Long id);
+
     Animal saveAnimal(AnimalSaveDTO dto);
 
     Animal updateAnimal(Long id, AnimalSaveDTO dto);

@@ -40,6 +40,10 @@ request.interceptors.response.use(
         ElMessage.error('登录已过期，请重新登录')
         window.location.href = (import.meta.env.BASE_URL || '/') + 'login'
       } else if (status === 403) {
+        // 未登录访问需登录接口时不弹「没有权限」，与 H5/PC 端保持一致
+        if (!getToken()) {
+          return Promise.reject(error)
+        }
         ElMessage.error('没有权限访问')
       } else if (status === 500) {
         ElMessage.error('服务器错误，请稍后重试')

@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.strayanimal.annotation.RequireRole;
 import com.strayanimal.common.PageResult;
 import com.strayanimal.common.Result;
+import com.strayanimal.dto.QuarantineDTO;
 import com.strayanimal.entity.Animal;
 import com.strayanimal.entity.AnimalHealthRecord;
 import com.strayanimal.exception.BusinessException;
@@ -13,6 +14,7 @@ import com.strayanimal.mapper.AnimalHealthRecordMapper;
 import com.strayanimal.mapper.AnimalMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -87,26 +89,24 @@ public class AdminAnimalHealthController {
 
     @Operation(summary = "登记检疫结果")
     @PostMapping("/quarantine")
-    public Result<Void> quarantine(@RequestBody java.util.Map<String, String> body) {
-        Long animalId = Long.valueOf(body.get("animalId"));
-        String status = body.get("quarantineStatus");
-        Animal animal = animalMapper.selectById(animalId);
+    public Result<Void> quarantine(@Valid @RequestBody QuarantineDTO body) {
+        Animal animal = animalMapper.selectById(body.getAnimalId());
         if (animal == null) {
             throw new BusinessException(ErrorCode.NOT_FOUND, "动物不存在");
         }
-        animal.setQuarantineStatus(status);
-        animal.setQuarantineCertNo(body.get("quarantineCertNo"));
-        animal.setQuarantineNote(body.get("quarantineNote"));
+        animal.setQuarantineStatus(body.getQuarantineStatus());
+        animal.setQuarantineCertNo(body.getQuarantineCertNo());
+        animal.setQuarantineNote(body.getQuarantineNote());
         animal.setQuarantineTime(LocalDateTime.now());
         animalMapper.updateById(animal);
 
         AnimalHealthRecord rec = new AnimalHealthRecord();
-        rec.setAnimalId(animalId);
+        rec.setAnimalId(body.getAnimalId());
         rec.setRecordType("检疫");
-        rec.setResult(status);
+        rec.setResult(body.getQuarantineStatus());
         rec.setRecordTime(LocalDateTime.now());
-        rec.setNote(body.getOrDefault("quarantineNote", ""));
-        rec.setOperator(body.getOrDefault("operator", "管理员"));
+        rec.setNote(body.getQuarantineNote() != null ? body.getQuarantineNote() : "");
+        rec.setOperator(body.getOperator() != null && !body.getOperator().isBlank() ? body.getOperator() : "管理员");
         healthMapper.insert(rec);
         return Result.ok();
     }

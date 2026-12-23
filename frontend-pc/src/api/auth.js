@@ -10,8 +10,8 @@ export function getCaptchaApi() {
 /**
  * 发送邮箱验证码
  */
-export function sendCodeApi(email) {
-  return request.post('/api/auth/send-code', { email })
+export function sendCodeApi(payload) {
+  return request.post('/api/auth/send-code', payload)
 }
 
 /**

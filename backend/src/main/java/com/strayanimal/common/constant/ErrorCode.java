@@ -29,7 +29,10 @@ public enum ErrorCode {
     SERVER_ERROR(500, "服务器内部错误"),
 
     /** 业务状态冲突（重复操作 / 状态不允许流转 / 数据已被占用） */
-    BIZ_CONFLICT(4001, "业务状态冲突，请刷新后重试");
+    BIZ_CONFLICT(4001, "业务状态冲突，请刷新后重试"),
+
+    /** 文件上传/处理失败 */
+    FILE_ERROR(4002, "文件处理失败");
 
     private final int code;
     private final String message;

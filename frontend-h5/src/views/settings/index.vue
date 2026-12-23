@@ -36,7 +36,24 @@ import { useUserStore } from '@/stores/user'
 
 const router = useRouter()
 const userStore = useUserStore()
-const cacheSize = ref('—')
+
+const TOKEN_KEY = 'stray_animal_token_h5'
+
+// 统计本端业务缓存实际占用（localStorage 按 UTF-16，每字符 2 字节）
+function calcCacheSize() {
+  let bytes = 0
+  Object.keys(localStorage).forEach((k) => {
+    if (k.startsWith('stray_animal_') && k !== TOKEN_KEY) {
+      bytes += (k.length + (localStorage.getItem(k) || '').length) * 2
+    }
+  })
+  if (bytes === 0) return '0 KB'
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / 1024 / 1024).toFixed(2)} MB`
+}
+
+const cacheSize = ref(calcCacheSize())
 
 function handleClearCache() {
   showDialog({
@@ -45,9 +62,9 @@ function handleClearCache() {
   }).then(() => {
     // 清除业务缓存 key，保留登录 token
     Object.keys(localStorage)
-      .filter((k) => k.startsWith('stray_animal_') && k !== 'stray_animal_token_h5')
+      .filter((k) => k.startsWith('stray_animal_') && k !== TOKEN_KEY)
       .forEach((k) => localStorage.removeItem(k))
-    cacheSize.value = '0 KB'
+    cacheSize.value = calcCacheSize()
     showToast('缓存已清除')
   }).catch(() => {})
 }

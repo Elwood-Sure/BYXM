@@ -1,5 +1,6 @@
 package com.strayanimal.common;
 
+import com.strayanimal.common.constant.ErrorCode;
 import com.strayanimal.exception.AuthException;
 import com.strayanimal.exception.BusinessException;
 import com.strayanimal.exception.FileException;
@@ -44,7 +45,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(FileException.class)
     public Result<Void> handleFileException(FileException e) {
         log.warn("文件异常: {}", e.getMessage());
-        return Result.fail(4002, e.getMessage());
+        return Result.fail(ErrorCode.FILE_ERROR.getCode(), e.getMessage());
     }
 
     /**

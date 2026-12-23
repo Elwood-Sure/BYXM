@@ -5,6 +5,8 @@ import com.strayanimal.annotation.RequireRole;
 import com.strayanimal.common.PageResult;
 import com.strayanimal.common.Result;
 import com.strayanimal.dto.AdoptionApplyDTO;
+import com.strayanimal.dto.ArchiveUpdateDTO;
+import com.strayanimal.dto.FollowUpDTO;
 import com.strayanimal.entity.AdoptionApply;
 import com.strayanimal.service.AdoptionApplyService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -60,8 +62,8 @@ public class AdoptionController {
 
     @Operation(summary = "提交领养回访（可多次）")
     @PostMapping("/{id}/follow-up")
-    public Result<Void> followUp(@PathVariable Long id, @RequestBody java.util.Map<String, String> body) {
-        adoptionApplyService.submitFollowUp(id, body.get("note"), body.get("images"), body.get("followType"), body.get("result"));
+    public Result<Void> followUp(@PathVariable Long id, @Valid @RequestBody FollowUpDTO body) {
+        adoptionApplyService.submitFollowUp(id, body.getNote(), body.getImages(), body.getFollowType(), body.getResult());
         return Result.ok();
     }
 
@@ -74,9 +76,9 @@ public class AdoptionController {
     @Operation(summary = "归档结案")
     @PostMapping("/{id}/archive")
     public Result<Void> archive(@PathVariable Long id,
-                                @RequestBody(required = false) java.util.Map<String, String> body) {
-        String note = body != null ? body.get("note") : null;
-        String archiveResult = body != null ? body.get("archiveResult") : null;
+                                @Valid @RequestBody(required = false) ArchiveUpdateDTO body) {
+        String note = body != null ? body.getNote() : null;
+        String archiveResult = body != null ? body.getArchiveResult() : null;
         adoptionApplyService.archiveAdoption(id, note, archiveResult);
         return Result.ok();
     }

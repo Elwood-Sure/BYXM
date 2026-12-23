@@ -63,6 +63,7 @@
           </button>
         </form>
         <p v-if="errorMsg" class="error">{{ errorMsg }}</p>
+        <p v-if="noticeMsg" class="tip">{{ noticeMsg }}</p>
         <p class="tip" v-if="!isRegister">管理员登录 → 管理后台；普通用户 → {{ isMobile ? '手机端' : '电脑端' }}用户端。</p>
         <p class="tip" v-else>注册成功后自动登录并按角色进入对应端。</p>
       </div>
@@ -93,6 +94,8 @@ const captchaImg = ref('')
 const captchaKey = ref('')
 const loading = ref(false)
 const errorMsg = ref('')
+const noticeMsg = ref('')
+let cooldownTimer = null
 
 async function loadCaptcha() {
   try {
@@ -193,6 +196,98 @@ async function handleLogin() {
   }
 }
 
+function startCodeCooldown() {
+  codeCooldown.value = 60
+  if (cooldownTimer) clearInterval(cooldownTimer)
+  cooldownTimer = setInterval(() => {
+    codeCooldown.value -= 1
+    if (codeCooldown.value <= 0) {
+      codeCooldown.value = 0
+      clearInterval(cooldownTimer)
+      cooldownTimer = null
+    }
+  }, 1000)
+}
+
+async function sendEmailCode() {
+  errorMsg.value = ''
+  noticeMsg.value = ''
+  if (!email.value) {
+    errorMsg.value = '请输入邮箱'
+    return
+  }
+  if (!captchaCode.value) {
+    errorMsg.value = '请输入图形验证码'
+    return
+  }
+  try {
+    await request.post('/api/auth/send-code', {
+      email: email.value,
+      captchaKey: captchaKey.value,
+      captchaCode: captchaCode.value
+    })
+    noticeMsg.value = '验证码已发送，请查收邮箱'
+    startCodeCooldown()
+  } catch (e) {
+    errorMsg.value = e.message || '发送失败，请稍后重试'
+  } finally {
+    // 图形验证码一次性有效，无论成功失败都刷新
+    loadCaptcha()
+  }
+}
+
+async function handleRegister() {
+  errorMsg.value = ''
+  noticeMsg.value = ''
+  if (!username.value || !password.value) {
+    errorMsg.value = '请输入用户名和密码'
+    return
+  }
+  if (username.value.length < 3 || username.value.length > 20) {
+    errorMsg.value = '用户名长度需在 3-20 个字符之间'
+    return
+  }
+  if (password.value.length < 6 || password.value.length > 20) {
+    errorMsg.value = '密码长度需在 6-20 个字符之间'
+    return
+  }
+  if (!email.value) {
+    errorMsg.value = '请输入邮箱'
+    return
+  }
+  if (!emailCode.value) {
+    errorMsg.value = '请输入邮箱验证码'
+    return
+  }
+  loading.value = true
+  try {
+    const res = await request.post('/api/auth/register', {
+      username: username.value,
+      password: password.value,
+      email: email.value,
+      code: emailCode.value
+    })
+    const data = res.data || {}
+    if (!data.token) {
+      errorMsg.value = '注册失败，请重试'
+      return
+    }
+    token = data.token
+    const role = data.user?.role || data.userInfo?.role || 'USER'
+    setToken(token)
+    if (role === 'ADMIN' || role === 'SUPER_ADMIN') {
+      redirectWithToken(ADMIN_URL, role)
+    } else {
+      redirectWithToken(userUrl())
+    }
+  } catch (e) {
+    errorMsg.value = e.message || '注册失败，请检查填写内容'
+    loadCaptcha()
+  } finally {
+    loading.value = false
+  }
+}
+
 onMounted(() => {
   if (redirectIfAdmin()) return
   detectDevice()
@@ -200,9 +295,13 @@ onMounted(() => {
   loadCaptcha()
 })
 
-// FE-8：组件卸载时移除 resize 监听
+// FE-8：组件卸载时移除 resize 监听与倒计时
 onBeforeUnmount(() => {
   window.removeEventListener('resize', detectDevice)
+  if (cooldownTimer) {
+    clearInterval(cooldownTimer)
+    cooldownTimer = null
+  }
 })
 </script>
 
